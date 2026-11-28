@@ -118,6 +118,10 @@ describe("the video's view", () => {
       { take: 0, start: 6, end: 7, at: 5 },
     ]);
   });
+  test("a clip's own level comes with it", () => {
+    const out = piecesInVideo([{ take: 0, start: 0, end: 4, at: 2, volume: 0.4 }], 3, 2);
+    expect(out).toEqual([{ take: 0, start: 1, end: 3, at: 0, volume: 0.4 }]);
+  });
 });
 
 describe("words follow their piece", () => {

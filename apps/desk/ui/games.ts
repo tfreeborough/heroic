@@ -13,3 +13,8 @@ export const loadVoicePreview = async (gameId: string): Promise<VoicePreview | u
   const g = GAMES.find((x) => x.id === gameId);
   return g ? (await g.templates()).VOICE_PREVIEW : undefined;
 };
+/** The editor's preview for a long cut of own footage (docs/design/desk-own-footage.md), if the game has one. */
+export const loadLongPreview = async (gameId: string): Promise<VoicePreview | undefined> => {
+  const g = GAMES.find((x) => x.id === gameId);
+  return g ? (await g.templates()).LONG_PREVIEW : undefined;
+};

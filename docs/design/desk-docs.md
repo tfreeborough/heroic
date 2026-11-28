@@ -32,6 +32,14 @@ done again after every edit.
   `gdrive-footage`. It's set in the game's `desk.config.ts` as
   `drive.scriptsFolderId` and `drive.scriptsRemote`. The Desk never
   writes to Drive, and it can't see anything outside that folder.
+- **More folders (11-22).** A game can list extra folders in
+  `drive.scriptsAlso` (`{ id, name }` each, the id from the folder's
+  URL). They're read through the same remote, re-rooted per call
+  (`gdrive-scripts,root_folder_id=…:`), so there's no second setup: the
+  remote's read-only token already reaches the whole Drive. The picker
+  shows every folder's Docs in one list, newest first, with the extra
+  folder's name in front of the path. BITS adds Free the Borough/Video
+  Scripts/Drafts.
 - **Format.** rclone exports each Doc as markdown
   (`--drive-export-formats md`), so headings, bold, italics and lists come
   with it. `cleanDocMarkdown` tidies Google's export: it undoes the
@@ -78,6 +86,52 @@ done again after every edit.
   chapter suggestions. `forRewrite` (and so `scriptText`) also drops them
   from what the rewrite reads and from the voice samples.
 
+## Tabs (Tom, 2026-11-27)
+
+> "A single doc often has multiple versions of the same script in separate
+> tabs."
+
+rclone only knows a Doc whole, so a Doc with tabs came in as every tab
+pasted one after another. Now the picker asks which tab.
+
+- **Picking.** Click a Doc and the Desk looks up its tabs. One tab: it's
+  pulled straight away, as before. More than one: the picker lists them
+  in the order Docs shows them, and only the one picked is pulled.
+- **A linked script** remembers its tab (`Script.doc.tab`, id and name).
+  **Pull the latest** keeps to that tab, the Doc's name is followed by
+  the tab's, and the link opens Docs on that tab. **a different Doc or
+  tab…** opens the picker again; picking the same Doc offers its tabs.
+- **A tab that's gone.** Asked for a tab it doesn't know, Drive quietly
+  sends the first tab instead. So every pull of a tab checks the tab is
+  still in the Doc first, and refuses with a message if it isn't. A
+  renamed tab is fine (it's found by id) and the new name is saved.
+- **Scripts linked before this** have no tab and still pull the whole
+  Doc. Choose the Doc again to pick a tab.
+- **Edited in Drive since** is the Doc's modified time, so an edit in
+  any tab raises it.
+
+How it's read, since neither rclone nor Drive's export names the tabs:
+
+- **One tab's words** come from Drive's own export link with a tab on
+  it (`…/document/d/<id>/export?format=md&tab=<tab id>`), asked with
+  rclone's read-only login. The Desk reads that login from `rclone
+  config show <remote>`. It lasts an hour, and rclone renews and saves
+  it on any call, so a stale one is renewed by running `rclone about`.
+- **The tabs' names** come from the Doc's own page (`…/edit`), fetched
+  the same way. The page holds the Doc as a list of commands: `mkch`
+  names the first tab (its id is always `t.0`) and an `ac` adds each
+  tab after it, with its id, name and place. `docTabs` reads those.
+  **This is Google's own page format, not a promise.** If it changes,
+  no tabs are found: new picks pull the whole Doc as they did before
+  tabs, and a script already on a tab is refused on Pull the latest
+  until `docTabs` is fixed. The proper source is the Docs API
+  (`documents.get?includeTabsContent=true`), which answers 403 today
+  because it isn't switched on for rclone's shared Google login. Once
+  the remotes are on your own client id (owed anyway, see below), turn
+  the Docs API on for it and `listTabs` can ask that instead.
+- Google answers 429 if it's asked about a dozen times in a few
+  seconds. A pick is two or three asks, so normal use is nowhere near.
+
 ## What the first real pull taught us
 
 - Drive labels exports `text/markdown; charset=utf-8`, so the listing
@@ -93,17 +147,20 @@ done again after every edit.
 
 ## Code
 
-- `apps/desk/lib/doc.ts`: the pure half. `ScriptDoc` and `DocEntry`,
-  `cleanDocMarkdown`, `stripMarks`, `spokenText`, `docHeadings`,
-  `docTitle`. Tests are in `doc.test.ts`.
+- `apps/desk/lib/doc.ts`: the pure half. `ScriptDoc`, `DocEntry` and
+  `DocTab`, `cleanDocMarkdown`, `stripMarks`, `spokenText`,
+  `docHeadings`, `docTitle`, `docTabs`, `docUrl`. Tests are in
+  `doc.test.ts`.
 - `apps/desk/lib/scriptDocs.ts`: the rclone side, always async through
   `exec`, never `spawnSync`. `listDocs` caches for 30 seconds, plus
   `pullDoc`, `unlinkDoc` and `docModified`. A missing remote is reported
-  with the setup command.
+  with the setup command. `listTabs` and a tab's pull go to Google
+  directly (`google`, with `accessToken` from rclone's config).
 - `Script.doc`, set in `lib/scripts.ts`.
-- Routes: `GET /api/:game/docs` lists the folder. `GET`, `POST` and
+- Routes: `GET /api/:game/docs` lists the folder, and
+  `GET /api/:game/docs/:doc/tabs` a Doc's tabs. `GET`, `POST` and
   `DELETE` on `/api/:game/scripts/:id/doc` give the modified time, pull
-  (or link and pull), and unlink.
+  (or link and pull, `{ id, tab? }`), and unlink.
 - `apps/desk/ui/DocPicker.tsx` is the picker. The Doc view uses
   `Markdown`, which now draws headings.
 

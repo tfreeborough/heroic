@@ -91,6 +91,8 @@ const config: GameConfig = {
     // "Video Scripts" (Heroic/BITS): the Google Docs the Scripts tab pulls in.
     scriptsFolderId: "1LyiDdAyVGfmpgVdKhKEamCihYkz44UYa",
     scriptsRemote: "gdrive-scripts",
+    // Looked in as well, through the same remote (Tom, 11-22).
+    scriptsAlso: [{ id: "1C3xAwW1mN2mvKM1tcSYlEiFniC_q5hYf", name: "Free the Borough/Drafts" }],
   },
   templates: () => import("./desk.templates"),
   post: { draft, ai },

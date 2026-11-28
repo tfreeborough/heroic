@@ -1,0 +1,20 @@
+{
+  "file": "Horror dials demo- rainy dark to green corridor.mp4",
+  "facts": {
+    "seconds": 41.8,
+    "width": 1920,
+    "height": 1080,
+    "fps": 30,
+    "recordedAt": "2026-11-23T11:06:56",
+    "bytes": 7055467
+  },
+  "title": "Horror dials demo: rainy dark to green corridor",
+  "line": "",
+  "note": "An early horror atmosphere tech demo that later became Bidewell, run in a browser at intensity level 4 of its corridor series. It opens with a near-black scene streaked with rain beside a 'Horror dials' settings panel listing space, light, weather, colour grade, set dressing, sound, camera and lo-fi options, drops to total darkness, then shows a dim green-tinted hospital corridor ending at a dark doorway under a glowing sign, with a faint light and papers on the floor beyond.",
+  "cropTop": 0,
+  "cropBottom": 0,
+  "muted": false,
+  "bank": {
+    "id": "mwt3fbhghme5"
+  }
+}

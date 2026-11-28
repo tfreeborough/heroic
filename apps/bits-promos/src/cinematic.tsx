@@ -191,7 +191,8 @@ export const TitleReveal: React.FC<{ title: string; until: number }> = ({ title,
 };
 
 /** The corner brand: icon + name, always on, quiet. */
-export const BrandMark: React.FC<{ from?: number }> = ({ from = 0 }) => {
+/** `studio` = the studio's name alone, no icon; `game` (default) = the app icon + the game's name. */
+export const BrandMark: React.FC<{ from?: number; kind?: "game" | "studio" }> = ({ from = 0, kind = "game" }) => {
   const frame = useCurrentFrame();
   const { format } = useFormat();
   const k = useType();
@@ -210,9 +211,9 @@ export const BrandMark: React.FC<{ from?: number }> = ({ from = 0 }) => {
         transform: `translateY(${(1 - o) * -8}px)`,
       }}
     >
-      <Img src={staticFile("assets/app-icon.png")} style={{ width: icon, height: icon, borderRadius: icon * 0.22, boxShadow: "0 8px 20px rgba(0,0,0,0.5)" }} />
+      {kind === "game" ? <Img src={staticFile("assets/app-icon.png")} style={{ width: icon, height: icon, borderRadius: icon * 0.22, boxShadow: "0 8px 20px rgba(0,0,0,0.5)" }} /> : null}
       <div style={{ fontFamily: CINZEL, fontWeight: 700, fontSize: Math.round(26 * k), letterSpacing: 3, color: palette.bone, textShadow: "0 2px 10px rgba(0,0,0,0.7)" }}>
-        {DEV.game}
+        {kind === "game" ? DEV.game : DEV.studio}
       </div>
     </div>
   );

@@ -141,9 +141,9 @@ const quieten = async (raw: string, level: number, tmp: string, signal?: AbortSi
  * first measures, the second applies one fixed gain (`linear`), so the
  * voice is never pumped up and down the way a one-pass leveller does it.
  */
-const makeWav = async (raw: string, out: string, sound: Sound, signal?: AbortSignal) => {
+const makeWav = async (raw: string, out: string, sound: Sound, signal?: AbortSignal, stereo = false) => {
   if (!ffmpegPath) throw new Error("ffmpeg-static has no binary for this machine");
-  const tail = ["-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", "-f", "wav"];
+  const tail = ["-ar", "48000", "-ac", stereo ? "2" : "1", "-c:a", "pcm_s16le", "-f", "wav"];
   const tmp = `${out}.partial`;
   const quiet = `${out}.quiet.partial`;
   try {
@@ -172,7 +172,7 @@ const makeWav = async (raw: string, out: string, sound: Sound, signal?: AbortSig
  * A recording off the mic (or any audio file ffmpeg reads) becomes the
  * voice-over's next take. Returns the take; the caller lays it on the row.
  */
-export const saveTake = async (g: GameConfig, id: string, bytes: Uint8Array, opts: { ext?: string; tidy?: boolean; denoise?: number; signal?: AbortSignal } = {}): Promise<Take> => {
+export const saveTake = async (g: GameConfig, id: string, bytes: Uint8Array, opts: { ext?: string; tidy?: boolean; denoise?: number; /** Music or a sound effect, not speech: kept in stereo, never tidied or quietened. */ sound?: boolean; signal?: AbortSignal } = {}): Promise<Take> => {
   ensure(g);
   const stem = voiceId(id);
   const ext = (opts.ext ?? "wav").replace(/[^a-z0-9]/gi, "").toLowerCase() || "wav";
@@ -183,12 +183,12 @@ export const saveTake = async (g: GameConfig, id: string, bytes: Uint8Array, opt
   let n = 1;
   while (taken.some((f) => f.startsWith(`${stem}-${n}.`))) n++;
   const raw = join(takesDir(g), `${stem}-${n}.raw.${ext}`);
-  const sound: Sound = { tidy: opts.tidy ?? true, denoise: strength(opts.denoise) };
+  const sound: Sound = opts.sound ? { tidy: false, denoise: 0 } : { tidy: opts.tidy ?? true, denoise: strength(opts.denoise) };
   const out = soundOf(g, `${stem}-${n}`, sound);
   writeFileSync(raw, bytes);
   try {
-    await makeWav(raw, out, sound, opts.signal);
-    return { file: relative(publicDir(g), out), seconds: await seconds(out), recordedAt: new Date().toISOString(), words: [] };
+    await makeWav(raw, out, sound, opts.signal, opts.sound);
+    return { file: relative(publicDir(g), out), seconds: await seconds(out), recordedAt: new Date().toISOString(), words: [], ...(opts.sound ? { sound: true, transcribed: true } : {}) };
   } catch (e) {
     rmSync(raw, { force: true });
     rmSync(out, { force: true });
@@ -201,6 +201,11 @@ export const resoundTakes = async (g: GameConfig, takes: Take[], sound: Sound, s
   ensure(g);
   const out: Take[] = [];
   for (const t of takes) {
+    // Music and sound effects stay as they came in.
+    if (t.sound) {
+      out.push(t);
+      continue;
+    }
     const raw = rawOf(g, t);
     const file = soundOf(g, stemOf(t), sound);
     if (!existsSync(file) && raw) await makeWav(raw, file, sound, signal);

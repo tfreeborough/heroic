@@ -18,12 +18,19 @@
  * one slides into the other (top in a tall frame, right in a wide one).
  * The sequence's cards (text, sketches) are drawn over the footage and
  * under the template's own overlays (cards.tsx).
+ *
+ * A sequence marked `layers: "cover"` (a long cut of the maker's own
+ * footage, docs/design/desk-own-footage.md) plays plain instead: every clip
+ * fills the frame with no card, fill or backdrop, every track shows with
+ * the higher one covering the ones under it, and an overlap on one track
+ * is a crossfade.
  */
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type * as React from "react";
 import { getVideoMetadata } from "@remotion/media-utils";
-import { AbsoluteFill, Easing, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, OffthreadVideo, Sequence, continueRender, delayRender, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { type Box, type Clip, type Playable, WHOLE, boxAspect, clipEnd, cropBox, frameBox, isLegacySequence, layersAt, sameBox, sortClips, splitAt, stackBox, stackIntervals, stackRegions, timeTrack, upgradeSequence } from "@heroic/voiceover";
+import { mediaSrc } from "@heroic/voiceover/remotion";
 import { ditherOverlay, palette } from "./brand";
 import { CardsLayer } from "./cards";
 import { Backdrop, useFormat } from "./components";
@@ -100,9 +107,9 @@ export const useSourceAspect = (src: string | null, given?: number): number => {
 
 /** Where the visible footage lands: fitted whole, centred, inset when the
  * shape leaves room for the frame treatment to read. */
-export const layoutStage = (frame: { width: number; height: number; format: string }, aspect: number, keep: number): StageLayout => {
+export const layoutStage = (frame: { width: number; height: number; format: string }, aspect: number, keep: number, bleed = false): StageLayout => {
   const shown = aspect / keep;
-  const pad = frame.format === "vertical" ? 0 : Math.round(frame.height * 0.06);
+  const pad = bleed || frame.format === "vertical" ? 0 : Math.round(frame.height * 0.06);
   const maxW = frame.width - pad * 2;
   const maxH = frame.height - pad * 2;
   const h = Math.min(maxH, maxW / shown);
@@ -167,7 +174,6 @@ const card = (format: string): React.CSSProperties => ({
   backgroundColor: palette.night,
 });
 
-const srcUrl = (src: string) => (/^(\/|https?:|blob:)/.test(src) ? src : staticFile(src));
 const ends = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 /**
@@ -191,9 +197,11 @@ const TrackLayer: React.FC<{ seq: Playable; track: number; offset: number; muted
   const timed = useMemo(() => timeTrack({ clips }), [clips]);
   const intervals = useMemo(() => stackIntervals(seq), [seq]);
   const now = (frame + offset) / fps;
-  const layers = still ? [] : layersAt(seq, now);
-  const role: "main" | "over" | "hidden" | "alone" = still ? "alone" : layers[0] === track ? (layers.length > 1 ? "main" : "alone") : layers[1] === track ? "over" : "hidden";
-  const split = still ? 0 : splitAt(intervals, now, STACK_IN);
+  // A long cut of own footage: no split screen, every track fills the frame and the higher one covers.
+  const cover = seq.layers === "cover";
+  const layers = still || cover ? [] : layersAt(seq, now);
+  const role: "main" | "over" | "hidden" | "alone" = still || cover ? "alone" : layers[0] === track ? (layers.length > 1 ? "main" : "alone") : layers[1] === track ? "over" : "hidden";
+  const split = still || cover ? 0 : splitAt(intervals, now, STACK_IN);
   const frameAspect = shape.width / shape.height;
   const regions = stackRegions(frameAspect);
   const mainHalf = regionPx(regions.main, shape.width, shape.height);
@@ -214,12 +222,14 @@ const TrackLayer: React.FC<{ seq: Playable; track: number; offset: number; muted
         const arriving = !still && t.arrive === "slide" && inD > 0;
         const leaving = !still && outD > 0;
         const local = frame - from;
-        const x = (arriving ? interpolate(local, [0, inD], [100, 0], ends) : 0) + (leaving ? interpolate(local, [frames - outD, frames], [0, -100], ends) : 0);
+        const x = cover ? 0 : (arriving ? interpolate(local, [0, inD], [100, 0], ends) : 0) + (leaving ? interpolate(local, [frames - outD, frames], [0, -100], ends) : 0);
+        // Covering: the next clip fades up over the one it overlaps (which stays whole underneath: a crossfade).
+        const fade = cover && arriving ? interpolate(local, [0, inD], [0, 1], ends) : 1;
         // The sound crossfades under a slide; it's silent while the clip isn't showing.
         const own = c.muted || seq.video[track]?.muted ? 0 : (c.volume ?? 1);
         const level = (f: number) => {
           const at = (from + f + offset) / fps;
-          const shown = layersAt(seq, at).slice(0, 2).includes(track) ? 1 : 0;
+          const shown = cover || layersAt(seq, at).slice(0, 2).includes(track) ? 1 : 0;
           return shown * own * (volume ? volume(from + f) : 1) * (arriving ? interpolate(f, [0, inD], [0, 1], ends) : 1) * (leaving ? interpolate(f, [frames - outD, frames], [1, 0], ends) : 1);
         };
         // Two halves of the same footage framed differently: the camera glides from one framing to the other (a pan).
@@ -229,7 +239,7 @@ const TrackLayer: React.FC<{ seq: Playable; track: number; offset: number; muted
         const glide = from0 && !sameBox(from0, settled) ? Math.min(Math.round(GLIDE * fps), Math.floor(frames / 2)) : 0;
         const k = glide ? interpolate(local, [0, glide], [0, 1], { ...ends, easing: Easing.inOut(Easing.cubic) }) : 1;
         const alone = glide && from0 ? { x: from0.x + (settled.x - from0.x) * k, y: from0.y + (settled.y - from0.y) * k, w: from0.w + (settled.w - from0.w) * k, h: from0.h + (settled.h - from0.h) * k } : settled;
-        const full = layoutStage(shape, boxAspect(alone, c.aspect), 1).box;
+        const full = layoutStage(shape, boxAspect(alone, c.aspect), 1, cover).box;
         // Where this card is right now.
         let at: Rect = full;
         let box: Box = alone;
@@ -252,16 +262,16 @@ const TrackLayer: React.FC<{ seq: Playable; track: number; offset: number; muted
             box = overBox;
           }
         } else if (role === "hidden") hidden = true;
-        const video = <OffthreadVideo src={srcUrl(c.src)} startFrom={Math.round(c.start * fps)} muted={muted || still || Boolean(c.muted) || Boolean(seq.video[track]?.muted)} volume={still ? undefined : level} style={still ? { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" } : boxStyle(box)} />;
+        const video = <OffthreadVideo src={mediaSrc(c.src)} startFrom={Math.round(c.start * fps)} muted={muted || still || Boolean(c.muted) || Boolean(seq.video[track]?.muted)} volume={still ? undefined : level} style={still ? { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" } : boxStyle(box)} />;
         return (
           <Sequence key={c.id} from={from} durationInFrames={frames} premountFor={fps}>
             {still ? (
               video
             ) : (
-              <AbsoluteFill style={{ transform: x ? `translateX(${x}%)` : undefined, opacity: hidden ? 0 : 1 }}>
-                <div style={{ ...card(shape.format), left: at.x, top: at.y, width: at.w, height: at.h }}>
+              <AbsoluteFill style={{ transform: x ? `translateX(${x}%)` : undefined, opacity: hidden ? 0 : fade, backgroundColor: cover ? "#000" : undefined }}>
+                <div style={cover ? { position: "absolute", overflow: "hidden", left: at.x, top: at.y, width: at.w, height: at.h } : { ...card(shape.format), left: at.x, top: at.y, width: at.w, height: at.h }}>
                   <div style={{ position: "absolute", inset: 0, transform: push ? `scale3d(${scale}, ${scale}, 1)` : undefined, transformOrigin: "50% 50%", willChange: push ? "transform" : undefined }}>{video}</div>
-                  <Dressing />
+                  {cover ? null : <Dressing />}
                 </div>
               </AbsoluteFill>
             )}
@@ -342,9 +352,10 @@ export const Stage: React.FC<{
   // Overlays hug the first clip's card.
   const first = sortClips(seq.video[0]?.clips ?? [])[0];
   const firstBox = first ? frameBox(first, shape.format, frameAspect) : WHOLE;
-  const layout = layoutStage(shape, first ? boxAspect(firstBox, first.aspect) : aspect, 1);
-  // The fill only earns its decode when some card leaves room to see it.
-  const fill = seq.video.some((t) =>
+  const cover = seq.layers === "cover";
+  const layout = layoutStage(shape, first ? boxAspect(firstBox, first.aspect) : aspect, 1, cover);
+  // The fill only earns its decode when some card leaves room to see it (a covering cut has no fill: its bars are black).
+  const fill = !cover && seq.video.some((t) =>
     t.clips.some((c) => {
       const b = layoutStage(shape, boxAspect(frameBox(c, shape.format, frameAspect), c.aspect), 1).box;
       return b.w < shape.width * 0.9 || b.h < shape.height * 0.9;
@@ -358,8 +369,8 @@ export const Stage: React.FC<{
 
   return (
     <StageContext.Provider value={layout}>
-      <AbsoluteFill style={{ overflow: "hidden", backgroundColor: palette.night }}>
-        <Backdrop glow={0.2} />
+      <AbsoluteFill style={{ overflow: "hidden", backgroundColor: cover ? "#000" : palette.night }}>
+        {cover ? null : <Backdrop glow={0.2} />}
         {fill ? (
           <>
             <AbsoluteFill style={{ transform: `scale(${fillScale})`, filter: "blur(42px) saturate(1.35) brightness(0.5)" }}>

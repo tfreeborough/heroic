@@ -1,0 +1,8328 @@
+{
+ "id": "how-my-youtube-script-turned-into-a-video-game-long-r1",
+ "name": "How my youtube script turned into a video game · long (run 1)",
+ "idea": "b2a0a866-1b84-472d-bb59-4cf7ca746f93",
+ "title": "I tried to make a video about horror games and accidentally made one",
+ "video": [
+  {
+   "id": "v1",
+   "clips": [
+    {
+     "id": "3igiyh6k",
+     "src": "bank:mx0xuueh1g63",
+     "start": 9.156,
+     "end": 77.489,
+     "at": 23.2,
+     "sourceSeconds": 1066.62,
+     "aspect": 1.7777777777777777,
+     "muted": true,
+     "volume": 0.2
+    },
+    {
+     "id": "0ky4btqo",
+     "src": "bank:mx0xuueh1g63",
+     "start": 77.489,
+     "end": 262.889,
+     "at": 171.2,
+     "sourceSeconds": 1066.62,
+     "aspect": 1.7777777777777777,
+     "volume": 0.15
+    },
+    {
+     "id": "7j4eu7hi",
+     "src": "bank:mx0xuueh1g63",
+     "start": 411.089,
+     "end": 524.356,
+     "at": 356.6,
+     "sourceSeconds": 1066.62,
+     "aspect": 1.7777777777777777,
+     "volume": 0.25
+    },
+    {
+     "id": "pwt1nf7b",
+     "src": "bank:mx0xuueh1g63",
+     "start": 608.575,
+     "end": 673.645,
+     "at": 467.531,
+     "sourceSeconds": 1066.62,
+     "aspect": 1.7777777777777777,
+     "volume": 0.25
+    }
+   ]
+  },
+  {
+   "id": "v2-7fzn37uk",
+   "clips": [
+    {
+     "id": "jm78xefa",
+     "src": "bank:mwt3fbk5ss33",
+     "start": 2.6,
+     "end": 21.433,
+     "at": 0,
+     "sourceSeconds": 117.87,
+     "aspect": 1.7777777777777777
+    },
+    {
+     "id": "323f23jp",
+     "src": "bank:mwt3fbk5ss33",
+     "start": 21.433,
+     "end": 23.167,
+     "at": 18.833,
+     "sourceSeconds": 117.87,
+     "aspect": 1.7777777777777777,
+     "frames": {
+      "landscape": {
+       "x": 0.005964505411570509,
+       "y": 0.005964505411570509,
+       "w": 0.988070989176859,
+       "h": 0.988070989176859
+      }
+     },
+     "volume": 0.7
+    },
+    {
+     "id": "iezkq3zx",
+     "src": "bank:mwt3fbk5ss33",
+     "start": 23.167,
+     "end": 25.933,
+     "at": 20.567,
+     "sourceSeconds": 117.87,
+     "aspect": 1.7777777777777777,
+     "frames": {
+      "landscape": {
+       "x": 0.005964505411570509,
+       "y": 0.005964505411570509,
+       "w": 0.988070989176859,
+       "h": 0.988070989176859
+      }
+     },
+     "volume": 0.5
+    },
+    {
+     "id": "rz0spvnd",
+     "src": "bank:mwt3fbedzc39",
+     "start": 4.116,
+     "end": 33.399,
+     "at": 52.017,
+     "sourceSeconds": 41.92,
+     "aspect": 1.7777777777777777,
+     "muted": true
+    }
+   ]
+  },
+  {
+   "id": "v3-ajb65lvy",
+   "clips": [
+    {
+     "id": "hbtx9opa",
+     "src": "bank:mwt3fbff82yr",
+     "start": 6.361,
+     "end": 14.078,
+     "at": 53.3,
+     "sourceSeconds": 40.1,
+     "aspect": 1.7777777777777777,
+     "muted": true
+    },
+    {
+     "id": "ozeieku8",
+     "src": "bank:mwt3fbff82yr",
+     "start": 15.345,
+     "end": 20.061,
+     "at": 62.284,
+     "sourceSeconds": 40.1,
+     "aspect": 1.7777777777777777,
+     "muted": true
+    },
+    {
+     "id": "zl4o2r5u",
+     "src": "bank:mwt3fbff82yr",
+     "start": 22.861,
+     "end": 34.361,
+     "at": 69.8,
+     "sourceSeconds": 40.1,
+     "aspect": 1.7777777777777777,
+     "muted": true
+    },
+    {
+     "id": "jnp2lrts",
+     "src": "bank:mwt3fbk5ss33",
+     "start": 14.095,
+     "end": 95.349,
+     "at": 90.346,
+     "sourceSeconds": 117.87,
+     "aspect": 1.7777777777777777,
+     "volume": 0.3
+    },
+    {
+     "id": "6l79elif",
+     "src": "bank:mx0z87r7waqf",
+     "start": 9.786,
+     "end": 17.514,
+     "at": 224.372,
+     "sourceSeconds": 39.27,
+     "aspect": 1.7777777777777777,
+     "muted": true
+    },
+    {
+     "id": "6jolprvy",
+     "src": "bank:mx0z87r7waqf",
+     "start": 26.181,
+     "end": 32.281,
+     "at": 232.1,
+     "sourceSeconds": 39.27,
+     "aspect": 1.7777777777777777,
+     "muted": true
+    }
+   ]
+  },
+  {
+   "id": "v4-tyue9dtn",
+   "clips": [
+    {
+     "id": "nbs48bcr",
+     "src": "bank:mwt3fbgc7pia",
+     "start": 22.403,
+     "end": 26.284,
+     "at": 55.833,
+     "sourceSeconds": 54.68,
+     "aspect": 1.7777777777777777,
+     "muted": true
+    },
+    {
+     "id": "868zff7n",
+     "src": "bank:mwt3fbgc7pia",
+     "start": 29.972,
+     "end": 31.737,
+     "at": 63.272,
+     "sourceSeconds": 54.68,
+     "aspect": 1.7777777777777777,
+     "muted": true
+    },
+    {
+     "id": "3bz3jgls",
+     "src": "bank:mwt3fbgc7pia",
+     "start": 38.117,
+     "end": 48.038,
+     "at": 71.547,
+     "sourceSeconds": 54.68,
+     "aspect": 1.7777777777777777,
+     "muted": true
+    }
+   ]
+  },
+  {
+   "id": "v5-euetj5tj",
+   "clips": []
+  }
+ ],
+ "audio": [
+  {
+   "id": "a1",
+   "clips": [
+    {
+     "id": "0w4nu9ti",
+     "take": 0,
+     "start": 0.47,
+     "end": 9.375,
+     "at": 17.133,
+     "beat": "zu4k898p"
+    },
+    {
+     "id": "7u48f8b1",
+     "take": 1,
+     "start": 0.3,
+     "end": 15.723,
+     "at": 26.538,
+     "beat": "tw66m1c6"
+    },
+    {
+     "id": "wd4s5o0n",
+     "take": 2,
+     "start": 0.61,
+     "end": 20.135,
+     "at": 42.461,
+     "beat": "zf2kyifu"
+    },
+    {
+     "id": "cgmea2pq",
+     "take": 3,
+     "start": 0.53,
+     "end": 15.545,
+     "at": 62.486,
+     "beat": "giq4roh9"
+    },
+    {
+     "id": "ui5i9xos",
+     "take": 4,
+     "start": 0.69,
+     "end": 12.265,
+     "at": 81.501,
+     "beat": "87cw7onc"
+    },
+    {
+     "id": "svpli24u",
+     "take": 5,
+     "start": 0.25,
+     "end": 15.845,
+     "at": 93.576,
+     "beat": "g33h6a3q"
+    },
+    {
+     "id": "m1oy6972",
+     "take": 6,
+     "start": 0.25,
+     "end": 17.325,
+     "at": 109.671,
+     "beat": "kjexe5ln"
+    },
+    {
+     "id": "fru6r06d",
+     "take": 7,
+     "start": 0.46,
+     "end": 13.095,
+     "at": 127.246,
+     "beat": "sct51idu"
+    },
+    {
+     "id": "oqfvhycu",
+     "take": 8,
+     "start": 0.15,
+     "end": 15.065,
+     "at": 140.381,
+     "beat": "vrf1b9jq"
+    },
+    {
+     "id": "nr7amb32",
+     "take": 9,
+     "start": 0.3,
+     "end": 11.475,
+     "at": 155.796,
+     "beat": "8zj1ln1w"
+    },
+    {
+     "id": "m3diha75",
+     "take": 10,
+     "start": 0.37,
+     "end": 12.995,
+     "at": 167.471,
+     "beat": "lofdgp59"
+    },
+    {
+     "id": "q8rn35lj",
+     "take": 11,
+     "start": 0.33,
+     "end": 13.855,
+     "at": 180.596,
+     "beat": "s0zesuot"
+    },
+    {
+     "id": "nn4hq7tt",
+     "take": 12,
+     "start": 0.87,
+     "end": 17.865,
+     "at": 198.121,
+     "beat": "r6sme9g1"
+    },
+    {
+     "id": "qb34x6xc",
+     "take": 13,
+     "start": 0.44,
+     "end": 15.475,
+     "at": 215.616,
+     "beat": "5d5emmen"
+    },
+    {
+     "id": "afmd6s06",
+     "take": 14,
+     "start": 0.44,
+     "end": 11.795,
+     "at": 231.151,
+     "beat": "g7nvyi52"
+    },
+    {
+     "id": "nmgz4yuv",
+     "take": 15,
+     "start": 0.32,
+     "end": 20.865,
+     "at": 243.006,
+     "beat": "t70wmema"
+    },
+    {
+     "id": "su59sdra",
+     "take": 16,
+     "start": 0.38,
+     "end": 14.195,
+     "at": 264.051,
+     "beat": "dcckv4w4"
+    },
+    {
+     "id": "tqkdeqtf",
+     "take": 17,
+     "start": 0.6,
+     "end": 14.475,
+     "at": 278.366,
+     "beat": "cfbj5aui"
+    },
+    {
+     "id": "y2kfzt0g",
+     "take": 18,
+     "start": 0.6,
+     "end": 12.545,
+     "at": 296.241,
+     "beat": "cpguxwc2"
+    },
+    {
+     "id": "lvvsl7nz",
+     "take": 19,
+     "start": 0.19,
+     "end": 18.775,
+     "at": 308.686,
+     "beat": "0rqop15f"
+    },
+    {
+     "id": "z50kc5wo",
+     "take": 20,
+     "start": 0.28,
+     "end": 23.765,
+     "at": 327.771,
+     "beat": "wbawsscj"
+    },
+    {
+     "id": "0pav44mx",
+     "take": 21,
+     "start": 0.15,
+     "end": 16.975,
+     "at": 351.756,
+     "beat": "q5opmxbj"
+    },
+    {
+     "id": "8el9ifw3",
+     "take": 22,
+     "start": 0.36,
+     "end": 20.335,
+     "at": 369.081,
+     "beat": "4harj8sg"
+    },
+    {
+     "id": "vc18cjk1",
+     "take": 23,
+     "start": 0.21,
+     "end": 23.795,
+     "at": 393.056,
+     "beat": "nv6kyrnu"
+    },
+    {
+     "id": "2oz9jdd8",
+     "take": 24,
+     "start": 0.58,
+     "end": 17.755,
+     "at": 417.141,
+     "beat": "61cljcnu"
+    },
+    {
+     "id": "vjyqdvxx",
+     "take": 25,
+     "start": 0.65,
+     "end": 14.545,
+     "at": 434.816,
+     "beat": "dhy17ewz"
+    },
+    {
+     "id": "s1oouu05",
+     "take": 26,
+     "start": 0.38,
+     "end": 17.895,
+     "at": 449.211,
+     "beat": "vaoshkkx"
+    },
+    {
+     "id": "18tmieie",
+     "take": 27,
+     "start": 0.45,
+     "end": 15.005,
+     "at": 470.726,
+     "beat": "xizvynvb"
+    },
+    {
+     "id": "wq4v9ciy",
+     "take": 28,
+     "start": 0.21,
+     "end": 17.485,
+     "at": 485.781,
+     "beat": "5s2ikpzy"
+    },
+    {
+     "id": "rlz01dk6",
+     "take": 29,
+     "start": 0.3,
+     "end": 18.415,
+     "at": 503.556,
+     "beat": "eo1ib5fq"
+    }
+   ]
+  }
+ ],
+ "takes": [
+  {
+   "file": "voice/takes/script-b2a0a866-1.n1v1.wav",
+   "seconds": 9.92,
+   "recordedAt": "2026-11-27T23:03:46.950Z",
+   "words": [
+    {
+     "text": "I",
+     "start": 0.82,
+     "end": 0.912
+    },
+    {
+     "text": "set",
+     "start": 0.912,
+     "end": 1.145
+    },
+    {
+     "text": "out",
+     "start": 1.145,
+     "end": 1.367
+    },
+    {
+     "text": "to",
+     "start": 1.367,
+     "end": 1.523
+    },
+    {
+     "text": "make",
+     "start": 1.523,
+     "end": 1.794
+    },
+    {
+     "text": "a",
+     "start": 1.794,
+     "end": 1.9
+    },
+    {
+     "text": "youtube",
+     "start": 1.9,
+     "end": 2.356
+    },
+    {
+     "text": "video",
+     "start": 2.356,
+     "end": 2.695
+    },
+    {
+     "text": "about",
+     "start": 2.76,
+     "end": 3.119
+    },
+    {
+     "text": "horror",
+     "start": 3.119,
+     "end": 3.488
+    },
+    {
+     "text": "games",
+     "start": 3.488,
+     "end": 3.865
+    },
+    {
+     "text": "and",
+     "start": 4.26,
+     "end": 4.502
+    },
+    {
+     "text": "I",
+     "start": 4.502,
+     "end": 4.628
+    },
+    {
+     "text": "ended",
+     "start": 4.628,
+     "end": 4.996
+    },
+    {
+     "text": "up",
+     "start": 4.996,
+     "end": 5.175
+    },
+    {
+     "text": "making",
+     "start": 5.175,
+     "end": 5.616
+    },
+    {
+     "text": "one.",
+     "start": 5.616,
+     "end": 5.995
+    },
+    {
+     "text": "That's",
+     "start": 6.71,
+     "end": 7.036
+    },
+    {
+     "text": "what",
+     "start": 7.036,
+     "end": 7.136
+    },
+    {
+     "text": "you're",
+     "start": 7.136,
+     "end": 7.27
+    },
+    {
+     "text": "looking",
+     "start": 7.27,
+     "end": 7.663
+    },
+    {
+     "text": "at",
+     "start": 7.663,
+     "end": 7.83
+    },
+    {
+     "text": "on",
+     "start": 7.83,
+     "end": 7.98
+    },
+    {
+     "text": "screen",
+     "start": 7.98,
+     "end": 8.323
+    },
+    {
+     "text": "right",
+     "start": 8.323,
+     "end": 8.691
+    },
+    {
+     "text": "now.",
+     "start": 8.691,
+     "end": 8.925
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-2.n1v1.wav",
+   "seconds": 15.723,
+   "recordedAt": "2026-11-27T23:04:19.537Z",
+   "words": [
+    {
+     "text": "It",
+     "start": 0.65,
+     "end": 0.823
+    },
+    {
+     "text": "started",
+     "start": 0.823,
+     "end": 1.128
+    },
+    {
+     "text": "as",
+     "start": 1.128,
+     "end": 1.301
+    },
+    {
+     "text": "a",
+     "start": 1.301,
+     "end": 1.382
+    },
+    {
+     "text": "simple",
+     "start": 1.382,
+     "end": 1.799
+    },
+    {
+     "text": "idea,",
+     "start": 1.799,
+     "end": 2.145
+    },
+    {
+     "text": "a",
+     "start": 2.56,
+     "end": 2.671
+    },
+    {
+     "text": "corridor",
+     "start": 2.671,
+     "end": 3.208
+    },
+    {
+     "text": "and",
+     "start": 3.208,
+     "end": 3.461
+    },
+    {
+     "text": "then",
+     "start": 3.461,
+     "end": 3.755
+    },
+    {
+     "text": "a",
+     "start": 3.755,
+     "end": 3.871
+    },
+    {
+     "text": "turn.",
+     "start": 3.871,
+     "end": 4.165
+    },
+    {
+     "text": "I",
+     "start": 4.71,
+     "end": 4.816
+    },
+    {
+     "text": "wanted",
+     "start": 4.816,
+     "end": 5.11
+    },
+    {
+     "text": "to",
+     "start": 5.11,
+     "end": 5.279
+    },
+    {
+     "text": "make",
+     "start": 5.279,
+     "end": 5.53
+    },
+    {
+     "text": "a",
+     "start": 5.53,
+     "end": 5.627
+    },
+    {
+     "text": "video",
+     "start": 5.627,
+     "end": 5.964
+    },
+    {
+     "text": "about",
+     "start": 5.964,
+     "end": 6.312
+    },
+    {
+     "text": "horror",
+     "start": 6.312,
+     "end": 6.717
+    },
+    {
+     "text": "in",
+     "start": 6.717,
+     "end": 6.881
+    },
+    {
+     "text": "video",
+     "start": 6.881,
+     "end": 7.218
+    },
+    {
+     "text": "games,",
+     "start": 7.218,
+     "end": 7.585
+    },
+    {
+     "text": "in",
+     "start": 7.69,
+     "end": 7.811
+    },
+    {
+     "text": "particular",
+     "start": 7.811,
+     "end": 8.346
+    },
+    {
+     "text": "the",
+     "start": 8.346,
+     "end": 8.544
+    },
+    {
+     "text": "different",
+     "start": 8.544,
+     "end": 9.053
+    },
+    {
+     "text": "types",
+     "start": 9.053,
+     "end": 9.355
+    },
+    {
+     "text": "of",
+     "start": 9.355,
+     "end": 9.501
+    },
+    {
+     "text": "horror",
+     "start": 9.501,
+     "end": 9.855
+    },
+    {
+     "text": "and",
+     "start": 9.94,
+     "end": 10.19
+    },
+    {
+     "text": "how",
+     "start": 10.19,
+     "end": 10.441
+    },
+    {
+     "text": "moving",
+     "start": 10.441,
+     "end": 10.887
+    },
+    {
+     "text": "a",
+     "start": 10.887,
+     "end": 11.045
+    },
+    {
+     "text": "dial",
+     "start": 11.045,
+     "end": 11.361
+    },
+    {
+     "text": "up",
+     "start": 11.361,
+     "end": 11.546
+    },
+    {
+     "text": "or",
+     "start": 11.546,
+     "end": 11.715
+    },
+    {
+     "text": "down",
+     "start": 11.76,
+     "end": 12.205
+    },
+    {
+     "text": "can",
+     "start": 12.62,
+     "end": 12.831
+    },
+    {
+     "text": "completely",
+     "start": 12.831,
+     "end": 13.428
+    },
+    {
+     "text": "change",
+     "start": 13.428,
+     "end": 13.805
+    },
+    {
+     "text": "the",
+     "start": 13.805,
+     "end": 14.007
+    },
+    {
+     "text": "way",
+     "start": 14.007,
+     "end": 14.2
+    },
+    {
+     "text": "a",
+     "start": 14.2,
+     "end": 14.301
+    },
+    {
+     "text": "game",
+     "start": 14.301,
+     "end": 14.558
+    },
+    {
+     "text": "feels",
+     "start": 14.558,
+     "end": 14.88
+    },
+    {
+     "text": "to",
+     "start": 14.88,
+     "end": 15.009
+    },
+    {
+     "text": "play.",
+     "start": 15.009,
+     "end": 15.275
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-4.n1v1.wav",
+   "seconds": 20.507,
+   "recordedAt": "2026-11-27T23:05:19.002Z",
+   "words": [
+    {
+     "text": "But",
+     "start": 0.96,
+     "end": 1.143
+    },
+    {
+     "text": "how",
+     "start": 1.143,
+     "end": 1.325
+    },
+    {
+     "text": "do",
+     "start": 1.325,
+     "end": 1.453
+    },
+    {
+     "text": "you",
+     "start": 1.453,
+     "end": 1.635
+    },
+    {
+     "text": "actually",
+     "start": 1.635,
+     "end": 2.017
+    },
+    {
+     "text": "show",
+     "start": 2.017,
+     "end": 2.263
+    },
+    {
+     "text": "that",
+     "start": 2.263,
+     "end": 2.493
+    },
+    {
+     "text": "to",
+     "start": 2.493,
+     "end": 2.62
+    },
+    {
+     "text": "an",
+     "start": 2.62,
+     "end": 2.731
+    },
+    {
+     "text": "audience",
+     "start": 2.731,
+     "end": 3.152
+    },
+    {
+     "text": "on",
+     "start": 3.152,
+     "end": 3.288
+    },
+    {
+     "text": "YouTube?",
+     "start": 3.288,
+     "end": 3.645
+    },
+    {
+     "text": "I",
+     "start": 4.09,
+     "end": 4.336
+    },
+    {
+     "text": "could",
+     "start": 4.336,
+     "end": 4.578
+    },
+    {
+     "text": "find",
+     "start": 4.578,
+     "end": 4.819
+    },
+    {
+     "text": "examples",
+     "start": 4.819,
+     "end": 5.311
+    },
+    {
+     "text": "from",
+     "start": 5.311,
+     "end": 5.553
+    },
+    {
+     "text": "loads",
+     "start": 5.553,
+     "end": 5.822
+    },
+    {
+     "text": "of",
+     "start": 5.822,
+     "end": 5.971
+    },
+    {
+     "text": "different",
+     "start": 5.971,
+     "end": 6.268
+    },
+    {
+     "text": "horror",
+     "start": 6.268,
+     "end": 6.546
+    },
+    {
+     "text": "games",
+     "start": 6.546,
+     "end": 6.825
+    },
+    {
+     "text": "and",
+     "start": 6.825,
+     "end": 6.992
+    },
+    {
+     "text": "clip",
+     "start": 6.992,
+     "end": 7.178
+    },
+    {
+     "text": "them",
+     "start": 7.178,
+     "end": 7.336
+    },
+    {
+     "text": "all",
+     "start": 7.336,
+     "end": 7.503
+    },
+    {
+     "text": "together,",
+     "start": 7.503,
+     "end": 7.865
+    },
+    {
+     "text": "but",
+     "start": 8.54,
+     "end": 8.766
+    },
+    {
+     "text": "it's",
+     "start": 8.766,
+     "end": 8.972
+    },
+    {
+     "text": "quite",
+     "start": 8.972,
+     "end": 9.178
+    },
+    {
+     "text": "a",
+     "start": 9.178,
+     "end": 9.301
+    },
+    {
+     "text": "hard",
+     "start": 9.301,
+     "end": 9.556
+    },
+    {
+     "text": "comparison.",
+     "start": 9.556,
+     "end": 10.185
+    },
+    {
+     "text": "If",
+     "start": 10.6,
+     "end": 10.76
+    },
+    {
+     "text": "I",
+     "start": 10.76,
+     "end": 10.853
+    },
+    {
+     "text": "wanted",
+     "start": 10.853,
+     "end": 11.149
+    },
+    {
+     "text": "to",
+     "start": 11.149,
+     "end": 11.28
+    },
+    {
+     "text": "show",
+     "start": 11.28,
+     "end": 11.468
+    },
+    {
+     "text": "you",
+     "start": 11.468,
+     "end": 11.637
+    },
+    {
+     "text": "how",
+     "start": 11.637,
+     "end": 11.853
+    },
+    {
+     "text": "a",
+     "start": 11.853,
+     "end": 11.956
+    },
+    {
+     "text": "simple",
+     "start": 11.956,
+     "end": 12.322
+    },
+    {
+     "text": "lighting",
+     "start": 12.322,
+     "end": 12.81
+    },
+    {
+     "text": "change,",
+     "start": 12.81,
+     "end": 13.195
+    },
+    {
+     "text": "for",
+     "start": 13.195,
+     "end": 13.374
+    },
+    {
+     "text": "example,",
+     "start": 13.374,
+     "end": 13.805
+    },
+    {
+     "text": "could",
+     "start": 13.805,
+     "end": 14.115
+    },
+    {
+     "text": "completely",
+     "start": 14.115,
+     "end": 14.725
+    },
+    {
+     "text": "transform",
+     "start": 14.725,
+     "end": 15.279
+    },
+    {
+     "text": "the",
+     "start": 15.279,
+     "end": 15.495
+    },
+    {
+     "text": "feel",
+     "start": 15.495,
+     "end": 15.739
+    },
+    {
+     "text": "of",
+     "start": 15.739,
+     "end": 15.861
+    },
+    {
+     "text": "a",
+     "start": 15.861,
+     "end": 15.936
+    },
+    {
+     "text": "scene,",
+     "start": 15.936,
+     "end": 16.255
+    },
+    {
+     "text": "I",
+     "start": 16.93,
+     "end": 17.055
+    },
+    {
+     "text": "kind",
+     "start": 17.26,
+     "end": 17.529
+    },
+    {
+     "text": "of",
+     "start": 17.529,
+     "end": 17.65
+    },
+    {
+     "text": "realised",
+     "start": 17.65,
+     "end": 17.929
+    },
+    {
+     "text": "I'd",
+     "start": 17.929,
+     "end": 18.087
+    },
+    {
+     "text": "have",
+     "start": 18.087,
+     "end": 18.328
+    },
+    {
+     "text": "to",
+     "start": 18.328,
+     "end": 18.449
+    },
+    {
+     "text": "program",
+     "start": 18.449,
+     "end": 18.877
+    },
+    {
+     "text": "my",
+     "start": 18.877,
+     "end": 19.035
+    },
+    {
+     "text": "own",
+     "start": 19.035,
+     "end": 19.183
+    },
+    {
+     "text": "tech",
+     "start": 19.183,
+     "end": 19.425
+    },
+    {
+     "text": "demo.",
+     "start": 19.425,
+     "end": 19.685
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-5.n1v1.wav",
+   "seconds": 16.272,
+   "recordedAt": "2026-11-27T23:05:42.470Z",
+   "words": [
+    {
+     "text": "So",
+     "start": 0.88,
+     "end": 1.026
+    },
+    {
+     "text": "if",
+     "start": 1.026,
+     "end": 1.181
+    },
+    {
+     "text": "I",
+     "start": 1.181,
+     "end": 1.282
+    },
+    {
+     "text": "could",
+     "start": 1.282,
+     "end": 1.601
+    },
+    {
+     "text": "show",
+     "start": 1.601,
+     "end": 1.784
+    },
+    {
+     "text": "you",
+     "start": 1.784,
+     "end": 1.967
+    },
+    {
+     "text": "how",
+     "start": 1.967,
+     "end": 2.131
+    },
+    {
+     "text": "a",
+     "start": 2.131,
+     "end": 2.273
+    },
+    {
+     "text": "simple",
+     "start": 2.273,
+     "end": 2.647
+    },
+    {
+     "text": "grey",
+     "start": 2.647,
+     "end": 2.912
+    },
+    {
+     "text": "box",
+     "start": 2.912,
+     "end": 3.122
+    },
+    {
+     "text": "could",
+     "start": 3.122,
+     "end": 3.432
+    },
+    {
+     "text": "be",
+     "start": 3.432,
+     "end": 3.569
+    },
+    {
+     "text": "changed",
+     "start": 3.569,
+     "end": 3.999
+    },
+    {
+     "text": "to",
+     "start": 3.999,
+     "end": 4.154
+    },
+    {
+     "text": "make",
+     "start": 4.154,
+     "end": 4.419
+    },
+    {
+     "text": "you",
+     "start": 4.419,
+     "end": 4.565
+    },
+    {
+     "text": "feel",
+     "start": 4.565,
+     "end": 4.811
+    },
+    {
+     "text": "scared",
+     "start": 4.811,
+     "end": 5.186
+    },
+    {
+     "text": "I",
+     "start": 5.186,
+     "end": 5.332
+    },
+    {
+     "text": "thought",
+     "start": 5.332,
+     "end": 5.615
+    },
+    {
+     "text": "well",
+     "start": 6.22,
+     "end": 6.488
+    },
+    {
+     "text": "I",
+     "start": 6.488,
+     "end": 6.69
+    },
+    {
+     "text": "might",
+     "start": 6.69,
+     "end": 6.884
+    },
+    {
+     "text": "just",
+     "start": 6.884,
+     "end": 7.032
+    },
+    {
+     "text": "have",
+     "start": 7.032,
+     "end": 7.235
+    },
+    {
+     "text": "something",
+     "start": 7.235,
+     "end": 7.585
+    },
+    {
+     "text": "here",
+     "start": 7.585,
+     "end": 7.843
+    },
+    {
+     "text": "that",
+     "start": 7.843,
+     "end": 8
+    },
+    {
+     "text": "people",
+     "start": 8,
+     "end": 8.203
+    },
+    {
+     "text": "would",
+     "start": 8.203,
+     "end": 8.397
+    },
+    {
+     "text": "enjoy",
+     "start": 8.397,
+     "end": 8.591
+    },
+    {
+     "text": "watching.",
+     "start": 8.591,
+     "end": 9.015
+    },
+    {
+     "text": "There",
+     "start": 9.66,
+     "end": 9.938
+    },
+    {
+     "text": "was",
+     "start": 9.938,
+     "end": 10.045
+    },
+    {
+     "text": "only",
+     "start": 10.045,
+     "end": 10.232
+    },
+    {
+     "text": "one",
+     "start": 10.232,
+     "end": 10.336
+    },
+    {
+     "text": "problem",
+     "start": 10.336,
+     "end": 10.64
+    },
+    {
+     "text": "though",
+     "start": 10.64,
+     "end": 10.905
+    },
+    {
+     "text": "and",
+     "start": 11.15,
+     "end": 11.381
+    },
+    {
+     "text": "that",
+     "start": 11.381,
+     "end": 11.649
+    },
+    {
+     "text": "was",
+     "start": 11.649,
+     "end": 11.852
+    },
+    {
+     "text": "that",
+     "start": 11.852,
+     "end": 12.12
+    },
+    {
+     "text": "I",
+     "start": 12.12,
+     "end": 12.212
+    },
+    {
+     "text": "underestimated",
+     "start": 12.212,
+     "end": 13.035
+    },
+    {
+     "text": "just",
+     "start": 13.035,
+     "end": 13.303
+    },
+    {
+     "text": "how",
+     "start": 13.303,
+     "end": 13.524
+    },
+    {
+     "text": "much",
+     "start": 13.524,
+     "end": 13.765
+    },
+    {
+     "text": "I",
+     "start": 13.765,
+     "end": 13.866
+    },
+    {
+     "text": "enjoy",
+     "start": 13.866,
+     "end": 14.19
+    },
+    {
+     "text": "making",
+     "start": 14.19,
+     "end": 14.596
+    },
+    {
+     "text": "things.",
+     "start": 14.596,
+     "end": 15.095
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-6.n1v1.wav",
+   "seconds": 12.725,
+   "recordedAt": "2026-11-27T23:06:02.101Z",
+   "words": [
+    {
+     "text": "So,",
+     "start": 1.04,
+     "end": 1.234
+    },
+    {
+     "text": "I",
+     "start": 1.234,
+     "end": 1.342
+    },
+    {
+     "text": "have",
+     "start": 1.342,
+     "end": 1.693
+    },
+    {
+     "text": "a",
+     "start": 1.693,
+     "end": 1.79
+    },
+    {
+     "text": "tech",
+     "start": 1.79,
+     "end": 2.086
+    },
+    {
+     "text": "demo,",
+     "start": 2.086,
+     "end": 2.425
+    },
+    {
+     "text": "I",
+     "start": 2.68,
+     "end": 2.833
+    },
+    {
+     "text": "have",
+     "start": 2.833,
+     "end": 3.236
+    },
+    {
+     "text": "a",
+     "start": 3.236,
+     "end": 3.375
+    },
+    {
+     "text": "script,",
+     "start": 3.46,
+     "end": 3.595
+    },
+    {
+     "text": "and",
+     "start": 3.67,
+     "end": 3.854
+    },
+    {
+     "text": "I'm",
+     "start": 3.854,
+     "end": 3.997
+    },
+    {
+     "text": "ready",
+     "start": 3.997,
+     "end": 4.269
+    },
+    {
+     "text": "to",
+     "start": 4.269,
+     "end": 4.393
+    },
+    {
+     "text": "get",
+     "start": 4.393,
+     "end": 4.552
+    },
+    {
+     "text": "this",
+     "start": 4.552,
+     "end": 4.784
+    },
+    {
+     "text": "thing",
+     "start": 4.784,
+     "end": 5.007
+    },
+    {
+     "text": "recorded",
+     "start": 5.007,
+     "end": 5.431
+    },
+    {
+     "text": "and",
+     "start": 5.431,
+     "end": 5.598
+    },
+    {
+     "text": "edited",
+     "start": 5.598,
+     "end": 5.926
+    },
+    {
+     "text": "together,",
+     "start": 5.926,
+     "end": 6.245
+    },
+    {
+     "text": "but",
+     "start": 6.88,
+     "end": 7.072
+    },
+    {
+     "text": "right",
+     "start": 7.072,
+     "end": 7.365
+    },
+    {
+     "text": "before",
+     "start": 7.365,
+     "end": 7.649
+    },
+    {
+     "text": "I",
+     "start": 7.649,
+     "end": 7.741
+    },
+    {
+     "text": "was",
+     "start": 7.741,
+     "end": 7.924
+    },
+    {
+     "text": "about",
+     "start": 7.924,
+     "end": 8.217
+    },
+    {
+     "text": "to",
+     "start": 8.217,
+     "end": 8.359
+    },
+    {
+     "text": "do",
+     "start": 8.359,
+     "end": 8.493
+    },
+    {
+     "text": "that,",
+     "start": 8.493,
+     "end": 8.735
+    },
+    {
+     "text": "I",
+     "start": 8.83,
+     "end": 8.899
+    },
+    {
+     "text": "had",
+     "start": 8.899,
+     "end": 9.116
+    },
+    {
+     "text": "a",
+     "start": 9.116,
+     "end": 9.195
+    },
+    {
+     "text": "thought,",
+     "start": 9.25,
+     "end": 9.525
+    },
+    {
+     "text": "what",
+     "start": 10.1,
+     "end": 10.466
+    },
+    {
+     "text": "if",
+     "start": 10.466,
+     "end": 10.649
+    },
+    {
+     "text": "it's",
+     "start": 10.649,
+     "end": 10.905
+    },
+    {
+     "text": "not",
+     "start": 10.905,
+     "end": 11.105
+    },
+    {
+     "text": "even",
+     "start": 11.105,
+     "end": 11.426
+    },
+    {
+     "text": "scary?",
+     "start": 11.426,
+     "end": 11.815
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-7.n1v1.wav",
+   "seconds": 16.085,
+   "recordedAt": "2026-11-27T23:06:25.955Z",
+   "words": [
+    {
+     "text": "I",
+     "start": 0.6,
+     "end": 0.728
+    },
+    {
+     "text": "mean,",
+     "start": 0.728,
+     "end": 1.135
+    },
+    {
+     "text": "if",
+     "start": 1.24,
+     "end": 1.405
+    },
+    {
+     "text": "I'm",
+     "start": 1.405,
+     "end": 1.556
+    },
+    {
+     "text": "going",
+     "start": 1.556,
+     "end": 1.841
+    },
+    {
+     "text": "to",
+     "start": 1.841,
+     "end": 1.952
+    },
+    {
+     "text": "tell",
+     "start": 1.952,
+     "end": 2.183
+    },
+    {
+     "text": "people",
+     "start": 2.183,
+     "end": 2.486
+    },
+    {
+     "text": "what",
+     "start": 2.486,
+     "end": 2.744
+    },
+    {
+     "text": "does",
+     "start": 2.744,
+     "end": 3.002
+    },
+    {
+     "text": "and",
+     "start": 3.002,
+     "end": 3.179
+    },
+    {
+     "text": "doesn't",
+     "start": 3.179,
+     "end": 3.544
+    },
+    {
+     "text": "make",
+     "start": 3.544,
+     "end": 3.784
+    },
+    {
+     "text": "a",
+     "start": 3.784,
+     "end": 3.882
+    },
+    {
+     "text": "game",
+     "start": 3.882,
+     "end": 4.114
+    },
+    {
+     "text": "scary,",
+     "start": 4.114,
+     "end": 4.425
+    },
+    {
+     "text": "I",
+     "start": 4.83,
+     "end": 4.932
+    },
+    {
+     "text": "should",
+     "start": 4.932,
+     "end": 5.198
+    },
+    {
+     "text": "probably",
+     "start": 5.198,
+     "end": 5.561
+    },
+    {
+     "text": "get",
+     "start": 5.561,
+     "end": 5.776
+    },
+    {
+     "text": "someone",
+     "start": 5.776,
+     "end": 6.167
+    },
+    {
+     "text": "to",
+     "start": 6.167,
+     "end": 6.326
+    },
+    {
+     "text": "play",
+     "start": 6.326,
+     "end": 6.549
+    },
+    {
+     "text": "my",
+     "start": 6.549,
+     "end": 6.708
+    },
+    {
+     "text": "tech",
+     "start": 6.708,
+     "end": 6.95
+    },
+    {
+     "text": "demo",
+     "start": 6.95,
+     "end": 7.155
+    },
+    {
+     "text": "first",
+     "start": 7.155,
+     "end": 7.481
+    },
+    {
+     "text": "and",
+     "start": 7.481,
+     "end": 7.695
+    },
+    {
+     "text": "give",
+     "start": 7.695,
+     "end": 7.919
+    },
+    {
+     "text": "their",
+     "start": 7.919,
+     "end": 8.198
+    },
+    {
+     "text": "thoughts.",
+     "start": 8.198,
+     "end": 8.655
+    },
+    {
+     "text": "Just",
+     "start": 9.38,
+     "end": 9.623
+    },
+    {
+     "text": "to",
+     "start": 9.623,
+     "end": 9.74
+    },
+    {
+     "text": "be",
+     "start": 9.74,
+     "end": 9.862
+    },
+    {
+     "text": "clear,",
+     "start": 9.862,
+     "end": 10.105
+    },
+    {
+     "text": "I",
+     "start": 10.18,
+     "end": 10.287
+    },
+    {
+     "text": "did",
+     "start": 10.287,
+     "end": 10.457
+    },
+    {
+     "text": "play",
+     "start": 10.457,
+     "end": 10.691
+    },
+    {
+     "text": "my",
+     "start": 10.691,
+     "end": 10.862
+    },
+    {
+     "text": "own",
+     "start": 10.862,
+     "end": 11.096
+    },
+    {
+     "text": "demo,",
+     "start": 11.096,
+     "end": 11.405
+    },
+    {
+     "text": "extensively,",
+     "start": 11.6,
+     "end": 12.515
+    },
+    {
+     "text": "but",
+     "start": 13.07,
+     "end": 13.268
+    },
+    {
+     "text": "it's",
+     "start": 13.268,
+     "end": 13.465
+    },
+    {
+     "text": "a",
+     "start": 13.465,
+     "end": 13.534
+    },
+    {
+     "text": "unique",
+     "start": 13.534,
+     "end": 13.886
+    },
+    {
+     "text": "sort",
+     "start": 13.886,
+     "end": 14.075
+    },
+    {
+     "text": "of",
+     "start": 14.14,
+     "end": 14.309
+    },
+    {
+     "text": "problem",
+     "start": 14.309,
+     "end": 14.697
+    },
+    {
+     "text": "as",
+     "start": 14.697,
+     "end": 14.866
+    },
+    {
+     "text": "a",
+     "start": 14.866,
+     "end": 14.936
+    },
+    {
+     "text": "game",
+     "start": 14.936,
+     "end": 15.175
+    },
+    {
+     "text": "developer.",
+     "start": 15.23,
+     "end": 15.395
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-8.n1v1.wav",
+   "seconds": 18.208,
+   "recordedAt": "2026-11-27T23:06:50.969Z",
+   "words": [
+    {
+     "text": "You",
+     "start": 0.6,
+     "end": 0.785
+    },
+    {
+     "text": "play",
+     "start": 0.83,
+     "end": 1.102
+    },
+    {
+     "text": "your",
+     "start": 1.102,
+     "end": 1.289
+    },
+    {
+     "text": "own",
+     "start": 1.289,
+     "end": 1.476
+    },
+    {
+     "text": "creation",
+     "start": 1.476,
+     "end": 1.972
+    },
+    {
+     "text": "so",
+     "start": 1.972,
+     "end": 2.132
+    },
+    {
+     "text": "much",
+     "start": 2.132,
+     "end": 2.394
+    },
+    {
+     "text": "that",
+     "start": 2.394,
+     "end": 2.656
+    },
+    {
+     "text": "it",
+     "start": 2.656,
+     "end": 2.787
+    },
+    {
+     "text": "starts",
+     "start": 2.787,
+     "end": 3.171
+    },
+    {
+     "text": "to",
+     "start": 3.171,
+     "end": 3.33
+    },
+    {
+     "text": "lose",
+     "start": 3.33,
+     "end": 3.574
+    },
+    {
+     "text": "all",
+     "start": 3.574,
+     "end": 3.789
+    },
+    {
+     "text": "of",
+     "start": 3.789,
+     "end": 3.948
+    },
+    {
+     "text": "its",
+     "start": 3.948,
+     "end": 4.145
+    },
+    {
+     "text": "meaning.",
+     "start": 4.145,
+     "end": 4.585
+    },
+    {
+     "text": "Like",
+     "start": 5.16,
+     "end": 5.41
+    },
+    {
+     "text": "when",
+     "start": 5.41,
+     "end": 5.652
+    },
+    {
+     "text": "you",
+     "start": 5.652,
+     "end": 5.794
+    },
+    {
+     "text": "say",
+     "start": 5.794,
+     "end": 5.95
+    },
+    {
+     "text": "a",
+     "start": 5.95,
+     "end": 6.049
+    },
+    {
+     "text": "word",
+     "start": 6.049,
+     "end": 6.299
+    },
+    {
+     "text": "over",
+     "start": 6.299,
+     "end": 6.506
+    },
+    {
+     "text": "and",
+     "start": 6.506,
+     "end": 6.662
+    },
+    {
+     "text": "over",
+     "start": 6.662,
+     "end": 6.878
+    },
+    {
+     "text": "again",
+     "start": 6.878,
+     "end": 7.145
+    },
+    {
+     "text": "and",
+     "start": 7.145,
+     "end": 7.3
+    },
+    {
+     "text": "it",
+     "start": 7.3,
+     "end": 7.404
+    },
+    {
+     "text": "stops",
+     "start": 7.404,
+     "end": 7.672
+    },
+    {
+     "text": "looking",
+     "start": 7.672,
+     "end": 8.043
+    },
+    {
+     "text": "like",
+     "start": 8.043,
+     "end": 8.258
+    },
+    {
+     "text": "a",
+     "start": 8.258,
+     "end": 8.345
+    },
+    {
+     "text": "word.",
+     "start": 8.345,
+     "end": 8.595
+    },
+    {
+     "text": "There's",
+     "start": 9.21,
+     "end": 9.52
+    },
+    {
+     "text": "actually",
+     "start": 9.52,
+     "end": 9.695
+    },
+    {
+     "text": "a",
+     "start": 9.695,
+     "end": 9.778
+    },
+    {
+     "text": "name",
+     "start": 9.778,
+     "end": 9.967
+    },
+    {
+     "text": "for",
+     "start": 9.967,
+     "end": 10.103
+    },
+    {
+     "text": "that,",
+     "start": 10.103,
+     "end": 10.285
+    },
+    {
+     "text": "semantic",
+     "start": 10.45,
+     "end": 11.11
+    },
+    {
+     "text": "satiation.",
+     "start": 11.11,
+     "end": 11.935
+    },
+    {
+     "text": "Psychologists",
+     "start": 12.3,
+     "end": 13.055
+    },
+    {
+     "text": "describe",
+     "start": 13.055,
+     "end": 13.51
+    },
+    {
+     "text": "it",
+     "start": 13.51,
+     "end": 13.646
+    },
+    {
+     "text": "as",
+     "start": 13.646,
+     "end": 13.811
+    },
+    {
+     "text": "a",
+     "start": 13.811,
+     "end": 13.917
+    },
+    {
+     "text": "temporary",
+     "start": 13.917,
+     "end": 14.382
+    },
+    {
+     "text": "loss",
+     "start": 14.382,
+     "end": 14.634
+    },
+    {
+     "text": "of",
+     "start": 14.634,
+     "end": 14.789
+    },
+    {
+     "text": "meaning",
+     "start": 14.789,
+     "end": 15.205
+    },
+    {
+     "text": "after",
+     "start": 15.25,
+     "end": 15.484
+    },
+    {
+     "text": "you",
+     "start": 15.484,
+     "end": 15.593
+    },
+    {
+     "text": "repeat",
+     "start": 15.593,
+     "end": 15.858
+    },
+    {
+     "text": "a",
+     "start": 15.858,
+     "end": 15.971
+    },
+    {
+     "text": "word",
+     "start": 15.971,
+     "end": 16.158
+    },
+    {
+     "text": "lots",
+     "start": 16.158,
+     "end": 16.345
+    },
+    {
+     "text": "of",
+     "start": 16.39,
+     "end": 16.514
+    },
+    {
+     "text": "times.",
+     "start": 16.514,
+     "end": 16.875
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-9.n1v1.wav",
+   "seconds": 13.413,
+   "recordedAt": "2026-11-27T23:07:11.001Z",
+   "words": [
+    {
+     "text": "So,",
+     "start": 0.81,
+     "end": 1.275
+    },
+    {
+     "text": "to",
+     "start": 1.33,
+     "end": 1.484
+    },
+    {
+     "text": "work",
+     "start": 1.484,
+     "end": 1.782
+    },
+    {
+     "text": "out",
+     "start": 1.782,
+     "end": 1.967
+    },
+    {
+     "text": "if",
+     "start": 1.967,
+     "end": 2.142
+    },
+    {
+     "text": "my",
+     "start": 2.142,
+     "end": 2.317
+    },
+    {
+     "text": "dials",
+     "start": 2.317,
+     "end": 2.676
+    },
+    {
+     "text": "for",
+     "start": 2.676,
+     "end": 2.902
+    },
+    {
+     "text": "turning",
+     "start": 2.902,
+     "end": 3.375
+    },
+    {
+     "text": "up",
+     "start": 3.42,
+     "end": 3.538
+    },
+    {
+     "text": "the",
+     "start": 3.538,
+     "end": 3.7
+    },
+    {
+     "text": "horror",
+     "start": 3.7,
+     "end": 4.002
+    },
+    {
+     "text": "in",
+     "start": 4.002,
+     "end": 4.127
+    },
+    {
+     "text": "my",
+     "start": 4.127,
+     "end": 4.237
+    },
+    {
+     "text": "corridor",
+     "start": 4.237,
+     "end": 4.627
+    },
+    {
+     "text": "were",
+     "start": 4.627,
+     "end": 4.841
+    },
+    {
+     "text": "actually",
+     "start": 4.841,
+     "end": 5.231
+    },
+    {
+     "text": "scary,",
+     "start": 5.231,
+     "end": 5.555
+    },
+    {
+     "text": "I",
+     "start": 5.98,
+     "end": 6.228
+    },
+    {
+     "text": "asked",
+     "start": 6.228,
+     "end": 6.505
+    },
+    {
+     "text": "my",
+     "start": 6.505,
+     "end": 6.667
+    },
+    {
+     "text": "wife,",
+     "start": 6.667,
+     "end": 6.97
+    },
+    {
+     "text": "who",
+     "start": 6.97,
+     "end": 7.172
+    },
+    {
+     "text": "is",
+     "start": 7.172,
+     "end": 7.344
+    },
+    {
+     "text": "not",
+     "start": 7.344,
+     "end": 7.576
+    },
+    {
+     "text": "a",
+     "start": 7.576,
+     "end": 7.687
+    },
+    {
+     "text": "video",
+     "start": 7.687,
+     "end": 8.041
+    },
+    {
+     "text": "gamer,",
+     "start": 8.041,
+     "end": 8.425
+    },
+    {
+     "text": "and",
+     "start": 8.57,
+     "end": 8.838
+    },
+    {
+     "text": "my",
+     "start": 8.838,
+     "end": 9.066
+    },
+    {
+     "text": "friend,",
+     "start": 9.066,
+     "end": 9.497
+    },
+    {
+     "text": "who",
+     "start": 9.497,
+     "end": 9.707
+    },
+    {
+     "text": "very",
+     "start": 9.707,
+     "end": 9.987
+    },
+    {
+     "text": "much",
+     "start": 9.987,
+     "end": 10.267
+    },
+    {
+     "text": "is,",
+     "start": 10.267,
+     "end": 10.465
+    },
+    {
+     "text": "to",
+     "start": 11.01,
+     "end": 11.159
+    },
+    {
+     "text": "play",
+     "start": 11.159,
+     "end": 11.368
+    },
+    {
+     "text": "through",
+     "start": 11.368,
+     "end": 11.526
+    },
+    {
+     "text": "it",
+     "start": 11.526,
+     "end": 11.666
+    },
+    {
+     "text": "and",
+     "start": 11.666,
+     "end": 11.823
+    },
+    {
+     "text": "give",
+     "start": 11.823,
+     "end": 12.033
+    },
+    {
+     "text": "their",
+     "start": 12.033,
+     "end": 12.295
+    },
+    {
+     "text": "feedback.",
+     "start": 12.295,
+     "end": 12.645
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-10.n1v1.wav",
+   "seconds": 15.653,
+   "recordedAt": "2026-11-27T23:07:33.196Z",
+   "words": [
+    {
+     "text": "And",
+     "start": 0.5,
+     "end": 0.696
+    },
+    {
+     "text": "the",
+     "start": 0.696,
+     "end": 0.816
+    },
+    {
+     "text": "feedback",
+     "start": 0.816,
+     "end": 1.215
+    },
+    {
+     "text": "was",
+     "start": 1.29,
+     "end": 1.865
+    },
+    {
+     "text": "not",
+     "start": 1.91,
+     "end": 2.545
+    },
+    {
+     "text": "positive.",
+     "start": 2.64,
+     "end": 3.415
+    },
+    {
+     "text": "My",
+     "start": 4.09,
+     "end": 4.269
+    },
+    {
+     "text": "wife",
+     "start": 4.269,
+     "end": 4.573
+    },
+    {
+     "text": "said",
+     "start": 4.573,
+     "end": 4.878
+    },
+    {
+     "text": "it",
+     "start": 4.878,
+     "end": 5.004
+    },
+    {
+     "text": "was",
+     "start": 5.004,
+     "end": 5.245
+    },
+    {
+     "text": "basically",
+     "start": 5.32,
+     "end": 5.866
+    },
+    {
+     "text": "not",
+     "start": 5.866,
+     "end": 6.097
+    },
+    {
+     "text": "scary",
+     "start": 6.097,
+     "end": 6.449
+    },
+    {
+     "text": "at",
+     "start": 6.449,
+     "end": 6.615
+    },
+    {
+     "text": "all,",
+     "start": 6.615,
+     "end": 6.828
+    },
+    {
+     "text": "and",
+     "start": 6.828,
+     "end": 7.004
+    },
+    {
+     "text": "my",
+     "start": 7.004,
+     "end": 7.152
+    },
+    {
+     "text": "friend",
+     "start": 7.152,
+     "end": 7.504
+    },
+    {
+     "text": "said",
+     "start": 7.504,
+     "end": 7.735
+    },
+    {
+     "text": "pretty",
+     "start": 7.79,
+     "end": 8.014
+    },
+    {
+     "text": "much",
+     "start": 8.014,
+     "end": 8.187
+    },
+    {
+     "text": "the",
+     "start": 8.187,
+     "end": 8.37
+    },
+    {
+     "text": "same,",
+     "start": 8.37,
+     "end": 8.664
+    },
+    {
+     "text": "with",
+     "start": 8.664,
+     "end": 8.888
+    },
+    {
+     "text": "the",
+     "start": 8.888,
+     "end": 9.051
+    },
+    {
+     "text": "thought",
+     "start": 9.051,
+     "end": 9.315
+    },
+    {
+     "text": "that",
+     "start": 9.315,
+     "end": 9.61
+    },
+    {
+     "text": "it",
+     "start": 9.61,
+     "end": 9.783
+    },
+    {
+     "text": "wasn't",
+     "start": 9.783,
+     "end": 10.118
+    },
+    {
+     "text": "long",
+     "start": 10.118,
+     "end": 10.342
+    },
+    {
+     "text": "enough",
+     "start": 10.342,
+     "end": 10.678
+    },
+    {
+     "text": "for",
+     "start": 10.678,
+     "end": 10.911
+    },
+    {
+     "text": "the",
+     "start": 10.911,
+     "end": 11.069
+    },
+    {
+     "text": "tension",
+     "start": 11.069,
+     "end": 11.415
+    },
+    {
+     "text": "to",
+     "start": 11.415,
+     "end": 11.587
+    },
+    {
+     "text": "build",
+     "start": 11.587,
+     "end": 11.872
+    },
+    {
+     "text": "up.",
+     "start": 11.872,
+     "end": 12.045
+    },
+    {
+     "text": "And",
+     "start": 12.63,
+     "end": 12.876
+    },
+    {
+     "text": "to",
+     "start": 12.876,
+     "end": 13.043
+    },
+    {
+     "text": "be",
+     "start": 13.043,
+     "end": 13.17
+    },
+    {
+     "text": "fair,",
+     "start": 13.17,
+     "end": 13.455
+    },
+    {
+     "text": "they",
+     "start": 13.455,
+     "end": 13.74
+    },
+    {
+     "text": "were",
+     "start": 13.74,
+     "end": 13.996
+    },
+    {
+     "text": "both",
+     "start": 13.996,
+     "end": 14.281
+    },
+    {
+     "text": "right.",
+     "start": 14.281,
+     "end": 14.615
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-11.n1v1.wav",
+   "seconds": 11.504,
+   "recordedAt": "2026-11-27T23:07:51.287Z",
+   "words": [
+    {
+     "text": "The",
+     "start": 0.65,
+     "end": 0.831
+    },
+    {
+     "text": "tech",
+     "start": 0.831,
+     "end": 1.046
+    },
+    {
+     "text": "demo",
+     "start": 1.046,
+     "end": 1.252
+    },
+    {
+     "text": "was",
+     "start": 1.252,
+     "end": 1.45
+    },
+    {
+     "text": "only",
+     "start": 1.45,
+     "end": 1.665
+    },
+    {
+     "text": "ever",
+     "start": 1.665,
+     "end": 1.88
+    },
+    {
+     "text": "designed",
+     "start": 1.88,
+     "end": 2.293
+    },
+    {
+     "text": "to",
+     "start": 2.293,
+     "end": 2.439
+    },
+    {
+     "text": "be",
+     "start": 2.439,
+     "end": 2.542
+    },
+    {
+     "text": "a",
+     "start": 2.542,
+     "end": 2.628
+    },
+    {
+     "text": "couple",
+     "start": 2.628,
+     "end": 2.955
+    },
+    {
+     "text": "of",
+     "start": 2.955,
+     "end": 3.076
+    },
+    {
+     "text": "runs",
+     "start": 3.076,
+     "end": 3.316
+    },
+    {
+     "text": "down",
+     "start": 3.316,
+     "end": 3.531
+    },
+    {
+     "text": "the",
+     "start": 3.531,
+     "end": 3.695
+    },
+    {
+     "text": "corridor,",
+     "start": 3.695,
+     "end": 4.125
+    },
+    {
+     "text": "lasting",
+     "start": 4.58,
+     "end": 4.995
+    },
+    {
+     "text": "about",
+     "start": 4.995,
+     "end": 5.225
+    },
+    {
+     "text": "two",
+     "start": 5.225,
+     "end": 5.401
+    },
+    {
+     "text": "to",
+     "start": 5.401,
+     "end": 5.543
+    },
+    {
+     "text": "three",
+     "start": 5.543,
+     "end": 5.816
+    },
+    {
+     "text": "minutes.",
+     "start": 5.816,
+     "end": 6.205
+    },
+    {
+     "text": "That's",
+     "start": 6.96,
+     "end": 7.332
+    },
+    {
+     "text": "basically",
+     "start": 7.332,
+     "end": 7.703
+    },
+    {
+     "text": "no",
+     "start": 7.703,
+     "end": 7.861
+    },
+    {
+     "text": "time",
+     "start": 7.861,
+     "end": 8.131
+    },
+    {
+     "text": "at",
+     "start": 8.131,
+     "end": 8.261
+    },
+    {
+     "text": "all",
+     "start": 8.261,
+     "end": 8.475
+    },
+    {
+     "text": "to",
+     "start": 8.475,
+     "end": 8.632
+    },
+    {
+     "text": "set",
+     "start": 8.632,
+     "end": 8.818
+    },
+    {
+     "text": "the",
+     "start": 8.818,
+     "end": 9.004
+    },
+    {
+     "text": "player",
+     "start": 9.004,
+     "end": 9.366
+    },
+    {
+     "text": "up",
+     "start": 9.366,
+     "end": 9.524
+    },
+    {
+     "text": "for",
+     "start": 9.524,
+     "end": 9.71
+    },
+    {
+     "text": "a",
+     "start": 9.71,
+     "end": 9.812
+    },
+    {
+     "text": "whole",
+     "start": 9.812,
+     "end": 10.128
+    },
+    {
+     "text": "feeling",
+     "start": 10.128,
+     "end": 10.519
+    },
+    {
+     "text": "I",
+     "start": 10.519,
+     "end": 10.644
+    },
+    {
+     "text": "wanted.",
+     "start": 10.644,
+     "end": 11.025
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-12.n1v1.wav",
+   "seconds": 13.749,
+   "recordedAt": "2026-11-27T23:08:12.267Z",
+   "words": [
+    {
+     "text": "So",
+     "start": 0.72,
+     "end": 0.925
+    },
+    {
+     "text": "the",
+     "start": 0.925,
+     "end": 1.21
+    },
+    {
+     "text": "solution,",
+     "start": 1.21,
+     "end": 1.755
+    },
+    {
+     "text": "I",
+     "start": 1.94,
+     "end": 2.088
+    },
+    {
+     "text": "thought,",
+     "start": 2.088,
+     "end": 2.655
+    },
+    {
+     "text": "is",
+     "start": 2.88,
+     "end": 3.046
+    },
+    {
+     "text": "that",
+     "start": 3.046,
+     "end": 3.27
+    },
+    {
+     "text": "it",
+     "start": 3.27,
+     "end": 3.436
+    },
+    {
+     "text": "needs",
+     "start": 3.436,
+     "end": 3.671
+    },
+    {
+     "text": "to",
+     "start": 3.671,
+     "end": 3.798
+    },
+    {
+     "text": "be",
+     "start": 3.798,
+     "end": 3.915
+    },
+    {
+     "text": "longer.",
+     "start": 3.915,
+     "end": 4.315
+    },
+    {
+     "text": "But",
+     "start": 5.02,
+     "end": 5.209
+    },
+    {
+     "text": "how",
+     "start": 5.209,
+     "end": 5.397
+    },
+    {
+     "text": "do",
+     "start": 5.397,
+     "end": 5.537
+    },
+    {
+     "text": "you",
+     "start": 5.537,
+     "end": 5.619
+    },
+    {
+     "text": "make",
+     "start": 5.619,
+     "end": 5.865
+    },
+    {
+     "text": "a",
+     "start": 5.91,
+     "end": 6.048
+    },
+    {
+     "text": "game",
+     "start": 6.048,
+     "end": 6.337
+    },
+    {
+     "text": "longer?",
+     "start": 6.337,
+     "end": 6.865
+    },
+    {
+     "text": "Well,",
+     "start": 7.28,
+     "end": 7.596
+    },
+    {
+     "text": "I",
+     "start": 7.596,
+     "end": 7.661
+    },
+    {
+     "text": "thought",
+     "start": 7.661,
+     "end": 7.879
+    },
+    {
+     "text": "the",
+     "start": 7.879,
+     "end": 8.086
+    },
+    {
+     "text": "best",
+     "start": 8.086,
+     "end": 8.369
+    },
+    {
+     "text": "way",
+     "start": 8.369,
+     "end": 8.587
+    },
+    {
+     "text": "would",
+     "start": 8.587,
+     "end": 8.826
+    },
+    {
+     "text": "be",
+     "start": 8.826,
+     "end": 8.995
+    },
+    {
+     "text": "to",
+     "start": 8.995,
+     "end": 9.169
+    },
+    {
+     "text": "do",
+     "start": 9.169,
+     "end": 9.338
+    },
+    {
+     "text": "something",
+     "start": 9.338,
+     "end": 9.719
+    },
+    {
+     "text": "I",
+     "start": 9.719,
+     "end": 9.899
+    },
+    {
+     "text": "really",
+     "start": 9.899,
+     "end": 10.313
+    },
+    {
+     "text": "enjoy",
+     "start": 10.313,
+     "end": 10.661
+    },
+    {
+     "text": "doing,",
+     "start": 10.661,
+     "end": 11.031
+    },
+    {
+     "text": "and",
+     "start": 11.031,
+     "end": 11.238
+    },
+    {
+     "text": "that",
+     "start": 11.238,
+     "end": 11.391
+    },
+    {
+     "text": "is",
+     "start": 11.391,
+     "end": 11.587
+    },
+    {
+     "text": "writing",
+     "start": 11.587,
+     "end": 12.044
+    },
+    {
+     "text": "a",
+     "start": 12.044,
+     "end": 12.164
+    },
+    {
+     "text": "story.",
+     "start": 12.164,
+     "end": 12.545
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-13.n1v1.wav",
+   "seconds": 14.603,
+   "recordedAt": "2026-11-27T23:08:33.415Z",
+   "words": [
+    {
+     "text": "And",
+     "start": 0.68,
+     "end": 0.858
+    },
+    {
+     "text": "just",
+     "start": 0.858,
+     "end": 1.062
+    },
+    {
+     "text": "to",
+     "start": 1.062,
+     "end": 1.186
+    },
+    {
+     "text": "be",
+     "start": 1.186,
+     "end": 1.297
+    },
+    {
+     "text": "clear,",
+     "start": 1.297,
+     "end": 1.546
+    },
+    {
+     "text": "I'm",
+     "start": 1.546,
+     "end": 1.644
+    },
+    {
+     "text": "definitely",
+     "start": 1.644,
+     "end": 2.159
+    },
+    {
+     "text": "not",
+     "start": 2.159,
+     "end": 2.363
+    },
+    {
+     "text": "the",
+     "start": 2.363,
+     "end": 2.506
+    },
+    {
+     "text": "first",
+     "start": 2.506,
+     "end": 2.763
+    },
+    {
+     "text": "person",
+     "start": 2.763,
+     "end": 3.119
+    },
+    {
+     "text": "to",
+     "start": 3.119,
+     "end": 3.256
+    },
+    {
+     "text": "hit",
+     "start": 3.256,
+     "end": 3.381
+    },
+    {
+     "text": "this",
+     "start": 3.381,
+     "end": 3.585
+    },
+    {
+     "text": "problem.",
+     "start": 3.63,
+     "end": 4.045
+    },
+    {
+     "text": "Even",
+     "start": 4.4,
+     "end": 4.695
+    },
+    {
+     "text": "Valve",
+     "start": 4.695,
+     "end": 5.093
+    },
+    {
+     "text": "said",
+     "start": 5.093,
+     "end": 5.434
+    },
+    {
+     "text": "Early",
+     "start": 5.434,
+     "end": 5.843
+    },
+    {
+     "text": "Portal",
+     "start": 5.843,
+     "end": 6.32
+    },
+    {
+     "text": "had",
+     "start": 6.32,
+     "end": 6.627
+    },
+    {
+     "text": "no",
+     "start": 6.627,
+     "end": 6.831
+    },
+    {
+     "text": "GLaDOS,",
+     "start": 6.831,
+     "end": 7.445
+    },
+    {
+     "text": "and",
+     "start": 7.54,
+     "end": 7.765
+    },
+    {
+     "text": "the",
+     "start": 7.765,
+     "end": 7.903
+    },
+    {
+     "text": "playtest",
+     "start": 7.903,
+     "end": 8.334
+    },
+    {
+     "text": "response",
+     "start": 8.334,
+     "end": 8.746
+    },
+    {
+     "text": "they",
+     "start": 8.746,
+     "end": 8.981
+    },
+    {
+     "text": "kept",
+     "start": 8.981,
+     "end": 9.197
+    },
+    {
+     "text": "getting",
+     "start": 9.197,
+     "end": 9.559
+    },
+    {
+     "text": "was",
+     "start": 9.559,
+     "end": 9.736
+    },
+    {
+     "text": "basically,",
+     "start": 9.736,
+     "end": 10.265
+    },
+    {
+     "text": "this",
+     "start": 10.66,
+     "end": 10.959
+    },
+    {
+     "text": "is",
+     "start": 10.959,
+     "end": 11.135
+    },
+    {
+     "text": "really",
+     "start": 11.135,
+     "end": 11.475
+    },
+    {
+     "text": "fun,",
+     "start": 11.475,
+     "end": 11.713
+    },
+    {
+     "text": "but",
+     "start": 11.713,
+     "end": 11.95
+    },
+    {
+     "text": "when",
+     "start": 11.95,
+     "end": 12.249
+    },
+    {
+     "text": "does",
+     "start": 12.249,
+     "end": 12.548
+    },
+    {
+     "text": "the",
+     "start": 12.548,
+     "end": 12.765
+    },
+    {
+     "text": "game",
+     "start": 12.765,
+     "end": 13.044
+    },
+    {
+     "text": "start?",
+     "start": 13.044,
+     "end": 13.405
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-14.n1v1.wav",
+   "seconds": 18.587,
+   "recordedAt": "2026-11-27T23:08:58.417Z",
+   "words": [
+    {
+     "text": "So",
+     "start": 1.22,
+     "end": 1.381
+    },
+    {
+     "text": "I",
+     "start": 1.381,
+     "end": 1.475
+    },
+    {
+     "text": "did",
+     "start": 1.475,
+     "end": 1.67
+    },
+    {
+     "text": "what",
+     "start": 1.67,
+     "end": 1.874
+    },
+    {
+     "text": "I",
+     "start": 1.874,
+     "end": 1.958
+    },
+    {
+     "text": "said",
+     "start": 1.958,
+     "end": 2.205
+    },
+    {
+     "text": "I",
+     "start": 2.205,
+     "end": 2.298
+    },
+    {
+     "text": "would.",
+     "start": 2.298,
+     "end": 2.595
+    },
+    {
+     "text": "I",
+     "start": 3.1,
+     "end": 3.211
+    },
+    {
+     "text": "wrote",
+     "start": 3.211,
+     "end": 3.555
+    },
+    {
+     "text": "a",
+     "start": 3.555,
+     "end": 3.712
+    },
+    {
+     "text": "story,",
+     "start": 3.712,
+     "end": 4.035
+    },
+    {
+     "text": "without",
+     "start": 4.37,
+     "end": 4.79
+    },
+    {
+     "text": "an",
+     "start": 4.79,
+     "end": 4.964
+    },
+    {
+     "text": "ending",
+     "start": 4.964,
+     "end": 5.331
+    },
+    {
+     "text": "yet,",
+     "start": 5.331,
+     "end": 5.545
+    },
+    {
+     "text": "and",
+     "start": 5.63,
+     "end": 5.844
+    },
+    {
+     "text": "then",
+     "start": 5.844,
+     "end": 6.114
+    },
+    {
+     "text": "I",
+     "start": 6.114,
+     "end": 6.216
+    },
+    {
+     "text": "started",
+     "start": 6.216,
+     "end": 6.653
+    },
+    {
+     "text": "to",
+     "start": 6.653,
+     "end": 6.811
+    },
+    {
+     "text": "add",
+     "start": 6.811,
+     "end": 6.97
+    },
+    {
+     "text": "more",
+     "start": 6.97,
+     "end": 7.239
+    },
+    {
+     "text": "and",
+     "start": 7.239,
+     "end": 7.407
+    },
+    {
+     "text": "more",
+     "start": 7.407,
+     "end": 7.611
+    },
+    {
+     "text": "to",
+     "start": 7.611,
+     "end": 7.76
+    },
+    {
+     "text": "my",
+     "start": 7.76,
+     "end": 7.895
+    },
+    {
+     "text": "demo.",
+     "start": 7.895,
+     "end": 8.165
+    },
+    {
+     "text": "The",
+     "start": 8.76,
+     "end": 8.947
+    },
+    {
+     "text": "dials",
+     "start": 8.947,
+     "end": 9.223
+    },
+    {
+     "text": "I",
+     "start": 9.223,
+     "end": 9.305
+    },
+    {
+     "text": "had",
+     "start": 9.305,
+     "end": 9.447
+    },
+    {
+     "text": "baked",
+     "start": 9.447,
+     "end": 9.683
+    },
+    {
+     "text": "into",
+     "start": 9.683,
+     "end": 9.894
+    },
+    {
+     "text": "my",
+     "start": 9.894,
+     "end": 10.032
+    },
+    {
+     "text": "original",
+     "start": 10.032,
+     "end": 10.455
+    },
+    {
+     "text": "tech",
+     "start": 10.455,
+     "end": 10.682
+    },
+    {
+     "text": "demo",
+     "start": 10.682,
+     "end": 10.91
+    },
+    {
+     "text": "actually",
+     "start": 10.91,
+     "end": 11.341
+    },
+    {
+     "text": "became",
+     "start": 11.341,
+     "end": 11.658
+    },
+    {
+     "text": "really",
+     "start": 11.658,
+     "end": 11.975
+    },
+    {
+     "text": "important",
+     "start": 11.975,
+     "end": 12.454
+    },
+    {
+     "text": "jumping",
+     "start": 12.454,
+     "end": 12.828
+    },
+    {
+     "text": "off",
+     "start": 12.828,
+     "end": 13.015
+    },
+    {
+     "text": "points",
+     "start": 13.06,
+     "end": 13.425
+    },
+    {
+     "text": "as",
+     "start": 13.425,
+     "end": 13.58
+    },
+    {
+     "text": "I",
+     "start": 13.58,
+     "end": 13.672
+    },
+    {
+     "text": "was",
+     "start": 13.672,
+     "end": 13.845
+    },
+    {
+     "text": "building",
+     "start": 13.845,
+     "end": 14.32
+    },
+    {
+     "text": "it",
+     "start": 14.32,
+     "end": 14.475
+    },
+    {
+     "text": "out,",
+     "start": 14.475,
+     "end": 14.685
+    },
+    {
+     "text": "and",
+     "start": 15.16,
+     "end": 15.459
+    },
+    {
+     "text": "I",
+     "start": 15.459,
+     "end": 15.562
+    },
+    {
+     "text": "decided",
+     "start": 15.562,
+     "end": 15.891
+    },
+    {
+     "text": "to",
+     "start": 15.891,
+     "end": 16.066
+    },
+    {
+     "text": "tackle",
+     "start": 16.066,
+     "end": 16.468
+    },
+    {
+     "text": "them",
+     "start": 16.468,
+     "end": 16.735
+    },
+    {
+     "text": "in",
+     "start": 16.735,
+     "end": 16.91
+    },
+    {
+     "text": "sequence.",
+     "start": 16.91,
+     "end": 17.415
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-16.n1v1.wav",
+   "seconds": 15.728,
+   "recordedAt": "2026-11-27T23:09:45.145Z",
+   "words": [
+    {
+     "text": "For",
+     "start": 0.79,
+     "end": 1.018
+    },
+    {
+     "text": "example,",
+     "start": 1.018,
+     "end": 1.455
+    },
+    {
+     "text": "what",
+     "start": 1.89,
+     "end": 2.134
+    },
+    {
+     "text": "is",
+     "start": 2.134,
+     "end": 2.252
+    },
+    {
+     "text": "the",
+     "start": 2.252,
+     "end": 2.399
+    },
+    {
+     "text": "setting?",
+     "start": 2.399,
+     "end": 2.795
+    },
+    {
+     "text": "Should",
+     "start": 3.14,
+     "end": 3.53
+    },
+    {
+     "text": "there",
+     "start": 3.53,
+     "end": 3.72
+    },
+    {
+     "text": "be",
+     "start": 3.72,
+     "end": 3.872
+    },
+    {
+     "text": "music?",
+     "start": 3.872,
+     "end": 4.205
+    },
+    {
+     "text": "Where",
+     "start": 4.63,
+     "end": 4.91
+    },
+    {
+     "text": "should",
+     "start": 4.91,
+     "end": 5.054
+    },
+    {
+     "text": "the",
+     "start": 5.054,
+     "end": 5.207
+    },
+    {
+     "text": "camera",
+     "start": 5.207,
+     "end": 5.511
+    },
+    {
+     "text": "sit?",
+     "start": 5.511,
+     "end": 5.695
+    },
+    {
+     "text": "I",
+     "start": 6.41,
+     "end": 6.526
+    },
+    {
+     "text": "did",
+     "start": 6.526,
+     "end": 6.736
+    },
+    {
+     "text": "briefly",
+     "start": 6.736,
+     "end": 7.084
+    },
+    {
+     "text": "experiment",
+     "start": 7.084,
+     "end": 7.673
+    },
+    {
+     "text": "with",
+     "start": 7.673,
+     "end": 7.979
+    },
+    {
+     "text": "doing",
+     "start": 7.979,
+     "end": 8.168
+    },
+    {
+     "text": "the",
+     "start": 8.168,
+     "end": 8.336
+    },
+    {
+     "text": "camera",
+     "start": 8.336,
+     "end": 8.715
+    },
+    {
+     "text": "Resident",
+     "start": 8.715,
+     "end": 9.031
+    },
+    {
+     "text": "Evil",
+     "start": 9.031,
+     "end": 9.337
+    },
+    {
+     "text": "style,",
+     "start": 9.337,
+     "end": 9.705
+    },
+    {
+     "text": "where",
+     "start": 9.96,
+     "end": 10.254
+    },
+    {
+     "text": "it",
+     "start": 10.254,
+     "end": 10.39
+    },
+    {
+     "text": "looks",
+     "start": 10.39,
+     "end": 10.668
+    },
+    {
+     "text": "like",
+     "start": 10.668,
+     "end": 10.878
+    },
+    {
+     "text": "it's",
+     "start": 10.878,
+     "end": 11.119
+    },
+    {
+     "text": "kind",
+     "start": 11.119,
+     "end": 11.423
+    },
+    {
+     "text": "of",
+     "start": 11.423,
+     "end": 11.612
+    },
+    {
+     "text": "CCTV",
+     "start": 11.612,
+     "end": 11.917
+    },
+    {
+     "text": "in",
+     "start": 11.917,
+     "end": 12.158
+    },
+    {
+     "text": "a",
+     "start": 12.158,
+     "end": 12.252
+    },
+    {
+     "text": "room,",
+     "start": 12.252,
+     "end": 12.525
+    },
+    {
+     "text": "but",
+     "start": 13.11,
+     "end": 13.235
+    },
+    {
+     "text": "it",
+     "start": 13.32,
+     "end": 13.478
+    },
+    {
+     "text": "was",
+     "start": 13.478,
+     "end": 13.693
+    },
+    {
+     "text": "just",
+     "start": 13.693,
+     "end": 13.963
+    },
+    {
+     "text": "nauseating",
+     "start": 13.963,
+     "end": 14.596
+    },
+    {
+     "text": "to",
+     "start": 14.596,
+     "end": 14.755
+    },
+    {
+     "text": "play.",
+     "start": 14.755,
+     "end": 15.025
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-18.n1v1.wav",
+   "seconds": 12.139,
+   "recordedAt": "2026-11-27T23:10:22.834Z",
+   "words": [
+    {
+     "text": "And",
+     "start": 0.79,
+     "end": 1.024
+    },
+    {
+     "text": "I",
+     "start": 1.024,
+     "end": 1.136
+    },
+    {
+     "text": "decided",
+     "start": 1.136,
+     "end": 1.614
+    },
+    {
+     "text": "my",
+     "start": 1.614,
+     "end": 1.787
+    },
+    {
+     "text": "story",
+     "start": 1.787,
+     "end": 2.143
+    },
+    {
+     "text": "would",
+     "start": 2.143,
+     "end": 2.499
+    },
+    {
+     "text": "centre",
+     "start": 2.499,
+     "end": 2.916
+    },
+    {
+     "text": "around",
+     "start": 2.916,
+     "end": 3.333
+    },
+    {
+     "text": "a",
+     "start": 3.333,
+     "end": 3.445
+    },
+    {
+     "text": "fictional",
+     "start": 3.49,
+     "end": 4.04
+    },
+    {
+     "text": "hospital",
+     "start": 4.04,
+     "end": 4.552
+    },
+    {
+     "text": "in",
+     "start": 4.552,
+     "end": 4.716
+    },
+    {
+     "text": "Yorkshire,",
+     "start": 4.716,
+     "end": 5.285
+    },
+    {
+     "text": "where",
+     "start": 5.86,
+     "end": 6.169
+    },
+    {
+     "text": "something",
+     "start": 6.169,
+     "end": 6.549
+    },
+    {
+     "text": "horrible",
+     "start": 6.549,
+     "end": 6.921
+    },
+    {
+     "text": "had",
+     "start": 6.921,
+     "end": 7.098
+    },
+    {
+     "text": "happened",
+     "start": 7.098,
+     "end": 7.425
+    },
+    {
+     "text": "in",
+     "start": 7.425,
+     "end": 7.575
+    },
+    {
+     "text": "the",
+     "start": 7.575,
+     "end": 7.699
+    },
+    {
+     "text": "past.",
+     "start": 7.699,
+     "end": 7.955
+    },
+    {
+     "text": "The",
+     "start": 8.59,
+     "end": 8.807
+    },
+    {
+     "text": "game",
+     "start": 8.807,
+     "end": 9.075
+    },
+    {
+     "text": "slowly",
+     "start": 9.075,
+     "end": 9.461
+    },
+    {
+     "text": "started",
+     "start": 9.461,
+     "end": 9.904
+    },
+    {
+     "text": "to",
+     "start": 9.904,
+     "end": 10.064
+    },
+    {
+     "text": "form",
+     "start": 10.064,
+     "end": 10.365
+    },
+    {
+     "text": "around",
+     "start": 10.365,
+     "end": 10.752
+    },
+    {
+     "text": "the",
+     "start": 10.752,
+     "end": 10.968
+    },
+    {
+     "text": "story.",
+     "start": 10.968,
+     "end": 11.345
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-19.n1v1.wav",
+   "seconds": 21.232,
+   "recordedAt": "2026-11-27T23:10:50.618Z",
+   "words": [
+    {
+     "text": "Eventually,",
+     "start": 0.67,
+     "end": 1.096
+    },
+    {
+     "text": "one",
+     "start": 1.096,
+     "end": 1.326
+    },
+    {
+     "text": "corridor",
+     "start": 1.326,
+     "end": 1.857
+    },
+    {
+     "text": "became",
+     "start": 1.857,
+     "end": 2.298
+    },
+    {
+     "text": "a",
+     "start": 2.298,
+     "end": 2.453
+    },
+    {
+     "text": "corridor",
+     "start": 2.453,
+     "end": 2.984
+    },
+    {
+     "text": "and",
+     "start": 2.984,
+     "end": 3.214
+    },
+    {
+     "text": "a",
+     "start": 3.214,
+     "end": 3.324
+    },
+    {
+     "text": "ward,",
+     "start": 3.324,
+     "end": 3.625
+    },
+    {
+     "text": "then",
+     "start": 4.08,
+     "end": 4.309
+    },
+    {
+     "text": "side",
+     "start": 4.309,
+     "end": 4.679
+    },
+    {
+     "text": "rooms,",
+     "start": 4.679,
+     "end": 5.125
+    },
+    {
+     "text": "then",
+     "start": 5.47,
+     "end": 5.769
+    },
+    {
+     "text": "dialogue,",
+     "start": 5.769,
+     "end": 6.265
+    },
+    {
+     "text": "then",
+     "start": 6.75,
+     "end": 6.998
+    },
+    {
+     "text": "events",
+     "start": 6.998,
+     "end": 7.309
+    },
+    {
+     "text": "and",
+     "start": 7.309,
+     "end": 7.463
+    },
+    {
+     "text": "triggers,",
+     "start": 7.463,
+     "end": 7.915
+    },
+    {
+     "text": "then",
+     "start": 8.41,
+     "end": 8.674
+    },
+    {
+     "text": "a",
+     "start": 8.674,
+     "end": 8.834
+    },
+    {
+     "text": "whole",
+     "start": 8.834,
+     "end": 9.053
+    },
+    {
+     "text": "system",
+     "start": 9.053,
+     "end": 9.427
+    },
+    {
+     "text": "for",
+     "start": 9.427,
+     "end": 9.637
+    },
+    {
+     "text": "unlocking",
+     "start": 9.637,
+     "end": 10.12
+    },
+    {
+     "text": "areas",
+     "start": 10.12,
+     "end": 10.439
+    },
+    {
+     "text": "of",
+     "start": 10.439,
+     "end": 10.585
+    },
+    {
+     "text": "the",
+     "start": 10.585,
+     "end": 10.758
+    },
+    {
+     "text": "game",
+     "start": 10.758,
+     "end": 10.996
+    },
+    {
+     "text": "on",
+     "start": 10.996,
+     "end": 11.151
+    },
+    {
+     "text": "a",
+     "start": 11.151,
+     "end": 11.242
+    },
+    {
+     "text": "second",
+     "start": 11.242,
+     "end": 11.597
+    },
+    {
+     "text": "playthrough.",
+     "start": 11.597,
+     "end": 12.245
+    },
+    {
+     "text": "In",
+     "start": 12.98,
+     "end": 13.119
+    },
+    {
+     "text": "the",
+     "start": 13.119,
+     "end": 13.284
+    },
+    {
+     "text": "end,",
+     "start": 13.284,
+     "end": 13.448
+    },
+    {
+     "text": "I",
+     "start": 13.448,
+     "end": 13.513
+    },
+    {
+     "text": "think",
+     "start": 13.513,
+     "end": 13.792
+    },
+    {
+     "text": "I",
+     "start": 13.792,
+     "end": 13.882
+    },
+    {
+     "text": "had",
+     "start": 13.882,
+     "end": 14.046
+    },
+    {
+     "text": "something",
+     "start": 14.046,
+     "end": 14.53
+    },
+    {
+     "text": "playable",
+     "start": 14.53,
+     "end": 14.965
+    },
+    {
+     "text": "that",
+     "start": 14.965,
+     "end": 15.162
+    },
+    {
+     "text": "would",
+     "start": 15.162,
+     "end": 15.441
+    },
+    {
+     "text": "take",
+     "start": 15.441,
+     "end": 15.662
+    },
+    {
+     "text": "about",
+     "start": 15.662,
+     "end": 15.925
+    },
+    {
+     "text": "20",
+     "start": 15.99,
+     "end": 16.176
+    },
+    {
+     "text": "minutes",
+     "start": 16.176,
+     "end": 16.67
+    },
+    {
+     "text": "to",
+     "start": 16.67,
+     "end": 16.856
+    },
+    {
+     "text": "complete,",
+     "start": 16.856,
+     "end": 17.295
+    },
+    {
+     "text": "but",
+     "start": 18.06,
+     "end": 18.205
+    },
+    {
+     "text": "to",
+     "start": 18.29,
+     "end": 18.469
+    },
+    {
+     "text": "be",
+     "start": 18.469,
+     "end": 18.617
+    },
+    {
+     "text": "honest,",
+     "start": 18.617,
+     "end": 18.975
+    },
+    {
+     "text": "something",
+     "start": 19.07,
+     "end": 19.604
+    },
+    {
+     "text": "felt",
+     "start": 19.604,
+     "end": 19.913
+    },
+    {
+     "text": "missing.",
+     "start": 19.913,
+     "end": 20.415
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-20.n1v1.wav",
+   "seconds": 14.581,
+   "recordedAt": "2026-11-27T23:11:12.035Z",
+   "words": [
+    {
+     "text": "At",
+     "start": 0.73,
+     "end": 0.885
+    },
+    {
+     "text": "this",
+     "start": 0.93,
+     "end": 1.145
+    },
+    {
+     "text": "point,",
+     "start": 1.21,
+     "end": 1.615
+    },
+    {
+     "text": "I",
+     "start": 1.68,
+     "end": 1.78
+    },
+    {
+     "text": "still",
+     "start": 1.78,
+     "end": 2.1
+    },
+    {
+     "text": "hadn't",
+     "start": 2.1,
+     "end": 2.446
+    },
+    {
+     "text": "figured",
+     "start": 2.446,
+     "end": 2.847
+    },
+    {
+     "text": "out",
+     "start": 2.847,
+     "end": 3.039
+    },
+    {
+     "text": "how",
+     "start": 3.039,
+     "end": 3.239
+    },
+    {
+     "text": "to",
+     "start": 3.239,
+     "end": 3.385
+    },
+    {
+     "text": "end",
+     "start": 3.385,
+     "end": 3.586
+    },
+    {
+     "text": "the",
+     "start": 3.586,
+     "end": 3.787
+    },
+    {
+     "text": "story.",
+     "start": 3.787,
+     "end": 4.115
+    },
+    {
+     "text": "I",
+     "start": 4.69,
+     "end": 4.79
+    },
+    {
+     "text": "literally",
+     "start": 4.79,
+     "end": 5.324
+    },
+    {
+     "text": "could",
+     "start": 5.324,
+     "end": 5.641
+    },
+    {
+     "text": "not",
+     "start": 5.641,
+     "end": 5.85
+    },
+    {
+     "text": "finish",
+     "start": 5.85,
+     "end": 6.104
+    },
+    {
+     "text": "the",
+     "start": 6.104,
+     "end": 6.258
+    },
+    {
+     "text": "game",
+     "start": 6.258,
+     "end": 6.511
+    },
+    {
+     "text": "because",
+     "start": 6.511,
+     "end": 6.892
+    },
+    {
+     "text": "I",
+     "start": 6.892,
+     "end": 6.992
+    },
+    {
+     "text": "had",
+     "start": 6.992,
+     "end": 7.2
+    },
+    {
+     "text": "no",
+     "start": 7.2,
+     "end": 7.354
+    },
+    {
+     "text": "ending,",
+     "start": 7.354,
+     "end": 7.635
+    },
+    {
+     "text": "and",
+     "start": 8.16,
+     "end": 8.392
+    },
+    {
+     "text": "not",
+     "start": 8.392,
+     "end": 8.625
+    },
+    {
+     "text": "for",
+     "start": 8.625,
+     "end": 8.802
+    },
+    {
+     "text": "lack",
+     "start": 8.802,
+     "end": 9.054
+    },
+    {
+     "text": "of",
+     "start": 9.054,
+     "end": 9.216
+    },
+    {
+     "text": "trying",
+     "start": 9.216,
+     "end": 9.631
+    },
+    {
+     "text": "either,",
+     "start": 9.631,
+     "end": 10.045
+    },
+    {
+     "text": "I'd",
+     "start": 10.42,
+     "end": 10.621
+    },
+    {
+     "text": "gone",
+     "start": 10.621,
+     "end": 10.861
+    },
+    {
+     "text": "through",
+     "start": 10.861,
+     "end": 11.052
+    },
+    {
+     "text": "tons",
+     "start": 11.052,
+     "end": 11.321
+    },
+    {
+     "text": "of",
+     "start": 11.321,
+     "end": 11.484
+    },
+    {
+     "text": "endings",
+     "start": 11.484,
+     "end": 11.896
+    },
+    {
+     "text": "and",
+     "start": 11.896,
+     "end": 12.116
+    },
+    {
+     "text": "none",
+     "start": 12.116,
+     "end": 12.384
+    },
+    {
+     "text": "of",
+     "start": 12.384,
+     "end": 12.518
+    },
+    {
+     "text": "them",
+     "start": 12.518,
+     "end": 12.787
+    },
+    {
+     "text": "felt",
+     "start": 12.787,
+     "end": 13.065
+    },
+    {
+     "text": "satisfying.",
+     "start": 13.065,
+     "end": 13.745
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-21.n1v1.wav",
+   "seconds": 15.493,
+   "recordedAt": "2026-11-27T23:11:34.549Z",
+   "words": [
+    {
+     "text": "And",
+     "start": 0.95,
+     "end": 1.146
+    },
+    {
+     "text": "then",
+     "start": 1.146,
+     "end": 1.398
+    },
+    {
+     "text": "I",
+     "start": 1.398,
+     "end": 1.494
+    },
+    {
+     "text": "realised",
+     "start": 1.494,
+     "end": 1.825
+    },
+    {
+     "text": "it",
+     "start": 1.87,
+     "end": 2
+    },
+    {
+     "text": "was",
+     "start": 2,
+     "end": 2.168
+    },
+    {
+     "text": "the",
+     "start": 2.168,
+     "end": 2.335
+    },
+    {
+     "text": "same",
+     "start": 2.335,
+     "end": 2.557
+    },
+    {
+     "text": "problem",
+     "start": 2.557,
+     "end": 2.915
+    },
+    {
+     "text": "as",
+     "start": 2.915,
+     "end": 3.045
+    },
+    {
+     "text": "before.",
+     "start": 3.09,
+     "end": 3.515
+    },
+    {
+     "text": "Just",
+     "start": 4.1,
+     "end": 4.395
+    },
+    {
+     "text": "like",
+     "start": 4.395,
+     "end": 4.578
+    },
+    {
+     "text": "a",
+     "start": 4.578,
+     "end": 4.689
+    },
+    {
+     "text": "tech",
+     "start": 4.689,
+     "end": 4.984
+    },
+    {
+     "text": "demo",
+     "start": 4.984,
+     "end": 5.289
+    },
+    {
+     "text": "can't",
+     "start": 5.289,
+     "end": 5.715
+    },
+    {
+     "text": "scare",
+     "start": 5.715,
+     "end": 6.071
+    },
+    {
+     "text": "you",
+     "start": 6.071,
+     "end": 6.244
+    },
+    {
+     "text": "in",
+     "start": 6.244,
+     "end": 6.406
+    },
+    {
+     "text": "two",
+     "start": 6.406,
+     "end": 6.579
+    },
+    {
+     "text": "minutes,",
+     "start": 6.579,
+     "end": 6.965
+    },
+    {
+     "text": "you",
+     "start": 7.07,
+     "end": 7.251
+    },
+    {
+     "text": "can't",
+     "start": 7.251,
+     "end": 7.544
+    },
+    {
+     "text": "tell",
+     "start": 7.544,
+     "end": 7.806
+    },
+    {
+     "text": "a",
+     "start": 7.806,
+     "end": 7.916
+    },
+    {
+     "text": "satisfying",
+     "start": 7.916,
+     "end": 8.45
+    },
+    {
+     "text": "story",
+     "start": 8.45,
+     "end": 8.803
+    },
+    {
+     "text": "in",
+     "start": 8.803,
+     "end": 8.974
+    },
+    {
+     "text": "20",
+     "start": 8.974,
+     "end": 9.297
+    },
+    {
+     "text": "minutes",
+     "start": 9.297,
+     "end": 9.73
+    },
+    {
+     "text": "of",
+     "start": 9.73,
+     "end": 9.891
+    },
+    {
+     "text": "gameplay.",
+     "start": 9.891,
+     "end": 10.385
+    },
+    {
+     "text": "Like",
+     "start": 10.95,
+     "end": 11.238
+    },
+    {
+     "text": "a",
+     "start": 11.238,
+     "end": 11.358
+    },
+    {
+     "text": "good",
+     "start": 11.358,
+     "end": 11.537
+    },
+    {
+     "text": "wine,",
+     "start": 11.537,
+     "end": 11.885
+    },
+    {
+     "text": "it",
+     "start": 12.16,
+     "end": 12.37
+    },
+    {
+     "text": "needs",
+     "start": 12.37,
+     "end": 12.877
+    },
+    {
+     "text": "time",
+     "start": 12.877,
+     "end": 13.297
+    },
+    {
+     "text": "to",
+     "start": 13.297,
+     "end": 13.506
+    },
+    {
+     "text": "breathe.",
+     "start": 13.506,
+     "end": 14.025
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-22.n1v1.wav",
+   "seconds": 13.104,
+   "recordedAt": "2026-11-27T23:11:59.009Z",
+   "words": [
+    {
+     "text": "So,",
+     "start": 0.95,
+     "end": 1.272
+    },
+    {
+     "text": "I",
+     "start": 1.272,
+     "end": 1.432
+    },
+    {
+     "text": "went",
+     "start": 1.432,
+     "end": 2.015
+    },
+    {
+     "text": "back",
+     "start": 2.07,
+     "end": 2.325
+    },
+    {
+     "text": "to",
+     "start": 2.325,
+     "end": 2.475
+    },
+    {
+     "text": "the",
+     "start": 2.475,
+     "end": 2.677
+    },
+    {
+     "text": "drawing",
+     "start": 2.677,
+     "end": 3.091
+    },
+    {
+     "text": "board",
+     "start": 3.091,
+     "end": 3.372
+    },
+    {
+     "text": "on",
+     "start": 3.372,
+     "end": 3.496
+    },
+    {
+     "text": "the",
+     "start": 3.496,
+     "end": 3.698
+    },
+    {
+     "text": "story",
+     "start": 3.698,
+     "end": 4.006
+    },
+    {
+     "text": "and",
+     "start": 4.006,
+     "end": 4.217
+    },
+    {
+     "text": "started",
+     "start": 4.217,
+     "end": 4.631
+    },
+    {
+     "text": "to",
+     "start": 4.631,
+     "end": 4.781
+    },
+    {
+     "text": "seriously",
+     "start": 4.781,
+     "end": 5.3
+    },
+    {
+     "text": "reshape",
+     "start": 5.3,
+     "end": 5.775
+    },
+    {
+     "text": "it.",
+     "start": 6.44,
+     "end": 6.572
+    },
+    {
+     "text": "For",
+     "start": 6.572,
+     "end": 6.839
+    },
+    {
+     "text": "starters,",
+     "start": 6.839,
+     "end": 7.165
+    },
+    {
+     "text": "there",
+     "start": 7.25,
+     "end": 7.535
+    },
+    {
+     "text": "wasn't",
+     "start": 7.535,
+     "end": 7.891
+    },
+    {
+     "text": "enough",
+     "start": 7.891,
+     "end": 8.237
+    },
+    {
+     "text": "mystery.",
+     "start": 8.237,
+     "end": 8.685
+    },
+    {
+     "text": "Why",
+     "start": 9.13,
+     "end": 9.367
+    },
+    {
+     "text": "is",
+     "start": 9.367,
+     "end": 9.536
+    },
+    {
+     "text": "the",
+     "start": 9.536,
+     "end": 9.706
+    },
+    {
+     "text": "player",
+     "start": 9.706,
+     "end": 10.077
+    },
+    {
+     "text": "here?",
+     "start": 10.077,
+     "end": 10.375
+    },
+    {
+     "text": "Who",
+     "start": 10.375,
+     "end": 10.581
+    },
+    {
+     "text": "are",
+     "start": 10.581,
+     "end": 10.807
+    },
+    {
+     "text": "they?",
+     "start": 10.807,
+     "end": 11.075
+    },
+    {
+     "text": "What",
+     "start": 11.17,
+     "end": 11.474
+    },
+    {
+     "text": "did",
+     "start": 11.474,
+     "end": 11.638
+    },
+    {
+     "text": "they",
+     "start": 11.638,
+     "end": 11.896
+    },
+    {
+     "text": "do?",
+     "start": 11.896,
+     "end": 12.095
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-24.n1v1.wav",
+   "seconds": 19.12,
+   "recordedAt": "2026-11-27T23:12:36.084Z",
+   "words": [
+    {
+     "text": "All",
+     "start": 0.54,
+     "end": 0.727
+    },
+    {
+     "text": "of",
+     "start": 0.727,
+     "end": 0.849
+    },
+    {
+     "text": "these",
+     "start": 0.849,
+     "end": 0.988
+    },
+    {
+     "text": "were",
+     "start": 0.988,
+     "end": 1.222
+    },
+    {
+     "text": "answered",
+     "start": 1.222,
+     "end": 1.683
+    },
+    {
+     "text": "very",
+     "start": 1.683,
+     "end": 1.909
+    },
+    {
+     "text": "succinctly",
+     "start": 1.909,
+     "end": 2.474
+    },
+    {
+     "text": "in",
+     "start": 2.474,
+     "end": 2.622
+    },
+    {
+     "text": "the",
+     "start": 2.622,
+     "end": 2.796
+    },
+    {
+     "text": "first",
+     "start": 2.796,
+     "end": 3.082
+    },
+    {
+     "text": "version",
+     "start": 3.082,
+     "end": 3.491
+    },
+    {
+     "text": "of",
+     "start": 3.491,
+     "end": 3.578
+    },
+    {
+     "text": "the",
+     "start": 3.578,
+     "end": 3.752
+    },
+    {
+     "text": "game,",
+     "start": 3.752,
+     "end": 3.995
+    },
+    {
+     "text": "but",
+     "start": 4.49,
+     "end": 4.732
+    },
+    {
+     "text": "that",
+     "start": 4.732,
+     "end": 4.874
+    },
+    {
+     "text": "doesn't",
+     "start": 4.874,
+     "end": 5.2
+    },
+    {
+     "text": "make",
+     "start": 5.2,
+     "end": 5.406
+    },
+    {
+     "text": "a",
+     "start": 5.406,
+     "end": 5.485
+    },
+    {
+     "text": "game",
+     "start": 5.485,
+     "end": 5.675
+    },
+    {
+     "text": "intriguing",
+     "start": 5.675,
+     "end": 6.191
+    },
+    {
+     "text": "and",
+     "start": 6.191,
+     "end": 6.373
+    },
+    {
+     "text": "fun.",
+     "start": 6.373,
+     "end": 6.575
+    },
+    {
+     "text": "Video",
+     "start": 7.1,
+     "end": 7.423
+    },
+    {
+     "text": "games",
+     "start": 7.423,
+     "end": 7.766
+    },
+    {
+     "text": "have",
+     "start": 7.766,
+     "end": 8.058
+    },
+    {
+     "text": "the",
+     "start": 8.058,
+     "end": 8.26
+    },
+    {
+     "text": "unique",
+     "start": 8.26,
+     "end": 8.654
+    },
+    {
+     "text": "ability",
+     "start": 8.654,
+     "end": 9.118
+    },
+    {
+     "text": "that",
+     "start": 9.118,
+     "end": 9.34
+    },
+    {
+     "text": "films",
+     "start": 9.34,
+     "end": 9.652
+    },
+    {
+     "text": "don't,",
+     "start": 9.652,
+     "end": 9.985
+    },
+    {
+     "text": "which",
+     "start": 9.985,
+     "end": 10.298
+    },
+    {
+     "text": "is",
+     "start": 10.298,
+     "end": 10.469
+    },
+    {
+     "text": "you",
+     "start": 10.469,
+     "end": 10.701
+    },
+    {
+     "text": "can",
+     "start": 10.701,
+     "end": 10.893
+    },
+    {
+     "text": "let",
+     "start": 10.893,
+     "end": 11.115
+    },
+    {
+     "text": "the",
+     "start": 11.17,
+     "end": 11.37
+    },
+    {
+     "text": "player",
+     "start": 11.37,
+     "end": 11.781
+    },
+    {
+     "text": "choose",
+     "start": 11.781,
+     "end": 12.182
+    },
+    {
+     "text": "how",
+     "start": 12.182,
+     "end": 12.413
+    },
+    {
+     "text": "they",
+     "start": 12.413,
+     "end": 12.683
+    },
+    {
+     "text": "discover",
+     "start": 12.683,
+     "end": 13.164
+    },
+    {
+     "text": "a",
+     "start": 13.164,
+     "end": 13.274
+    },
+    {
+     "text": "story.",
+     "start": 13.274,
+     "end": 13.625
+    },
+    {
+     "text": "So",
+     "start": 14.31,
+     "end": 14.465
+    },
+    {
+     "text": "rather",
+     "start": 14.465,
+     "end": 14.811
+    },
+    {
+     "text": "than",
+     "start": 14.811,
+     "end": 15.058
+    },
+    {
+     "text": "telling",
+     "start": 15.058,
+     "end": 15.486
+    },
+    {
+     "text": "it",
+     "start": 15.486,
+     "end": 15.632
+    },
+    {
+     "text": "to",
+     "start": 15.632,
+     "end": 15.76
+    },
+    {
+     "text": "them,",
+     "start": 15.76,
+     "end": 16.015
+    },
+    {
+     "text": "I",
+     "start": 16.12,
+     "end": 16.239
+    },
+    {
+     "text": "wanted",
+     "start": 16.239,
+     "end": 16.566
+    },
+    {
+     "text": "the",
+     "start": 16.566,
+     "end": 16.708
+    },
+    {
+     "text": "player",
+     "start": 16.708,
+     "end": 17.07
+    },
+    {
+     "text": "to",
+     "start": 17.07,
+     "end": 17.211
+    },
+    {
+     "text": "seek",
+     "start": 17.211,
+     "end": 17.468
+    },
+    {
+     "text": "it",
+     "start": 17.468,
+     "end": 17.574
+    },
+    {
+     "text": "out",
+     "start": 17.574,
+     "end": 17.751
+    },
+    {
+     "text": "for",
+     "start": 17.751,
+     "end": 17.936
+    },
+    {
+     "text": "themselves.",
+     "start": 17.936,
+     "end": 18.325
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-25.n1v1.wav",
+   "seconds": 24.117,
+   "recordedAt": "2026-11-27T23:13:06.503Z",
+   "words": [
+    {
+     "text": "I",
+     "start": 0.63,
+     "end": 0.716
+    },
+    {
+     "text": "started",
+     "start": 0.716,
+     "end": 1.134
+    },
+    {
+     "text": "to",
+     "start": 1.134,
+     "end": 1.297
+    },
+    {
+     "text": "make",
+     "start": 1.297,
+     "end": 1.575
+    },
+    {
+     "text": "the",
+     "start": 1.64,
+     "end": 1.771
+    },
+    {
+     "text": "conscious",
+     "start": 1.771,
+     "end": 2.225
+    },
+    {
+     "text": "choice",
+     "start": 2.3,
+     "end": 2.795
+    },
+    {
+     "text": "to",
+     "start": 2.97,
+     "end": 3.053
+    },
+    {
+     "text": "cut",
+     "start": 3.053,
+     "end": 3.165
+    },
+    {
+     "text": "dialogue",
+     "start": 3.23,
+     "end": 3.715
+    },
+    {
+     "text": "and",
+     "start": 3.78,
+     "end": 4.275
+    },
+    {
+     "text": "explanations,",
+     "start": 4.32,
+     "end": 5.065
+    },
+    {
+     "text": "wherever",
+     "start": 5.19,
+     "end": 5.561
+    },
+    {
+     "text": "I",
+     "start": 5.561,
+     "end": 5.643
+    },
+    {
+     "text": "reasonably",
+     "start": 5.643,
+     "end": 6.11
+    },
+    {
+     "text": "could",
+     "start": 6.11,
+     "end": 6.325
+    },
+    {
+     "text": "give",
+     "start": 6.39,
+     "end": 6.615
+    },
+    {
+     "text": "the",
+     "start": 6.615,
+     "end": 6.775
+    },
+    {
+     "text": "player,",
+     "start": 6.775,
+     "end": 7.085
+    },
+    {
+     "text": "the",
+     "start": 7.37,
+     "end": 7.561
+    },
+    {
+     "text": "tools",
+     "start": 7.561,
+     "end": 7.789
+    },
+    {
+     "text": "to",
+     "start": 7.789,
+     "end": 7.933
+    },
+    {
+     "text": "figure",
+     "start": 7.933,
+     "end": 8.23
+    },
+    {
+     "text": "it",
+     "start": 8.23,
+     "end": 8.366
+    },
+    {
+     "text": "out",
+     "start": 8.366,
+     "end": 8.535
+    },
+    {
+     "text": "in-game.",
+     "start": 8.6,
+     "end": 9.225
+    },
+    {
+     "text": "This",
+     "start": 10.2,
+     "end": 10.471
+    },
+    {
+     "text": "turned",
+     "start": 10.471,
+     "end": 10.714
+    },
+    {
+     "text": "my",
+     "start": 10.714,
+     "end": 10.873
+    },
+    {
+     "text": "short",
+     "start": 10.873,
+     "end": 11.2
+    },
+    {
+     "text": "one-shot",
+     "start": 11.2,
+     "end": 11.676
+    },
+    {
+     "text": "game",
+     "start": 11.676,
+     "end": 11.947
+    },
+    {
+     "text": "into",
+     "start": 11.947,
+     "end": 12.209
+    },
+    {
+     "text": "a",
+     "start": 12.209,
+     "end": 12.311
+    },
+    {
+     "text": "complex",
+     "start": 12.311,
+     "end": 12.685
+    },
+    {
+     "text": "set",
+     "start": 12.685,
+     "end": 12.9
+    },
+    {
+     "text": "of",
+     "start": 12.9,
+     "end": 12.993
+    },
+    {
+     "text": "interconnected",
+     "start": 12.993,
+     "end": 13.825
+    },
+    {
+     "text": "rooms",
+     "start": 13.89,
+     "end": 14.284
+    },
+    {
+     "text": "and",
+     "start": 14.284,
+     "end": 14.521
+    },
+    {
+     "text": "conversations.",
+     "start": 14.521,
+     "end": 15.455
+    },
+    {
+     "text": "It's",
+     "start": 16.07,
+     "end": 16.308
+    },
+    {
+     "text": "on",
+     "start": 16.308,
+     "end": 16.434
+    },
+    {
+     "text": "the",
+     "start": 16.434,
+     "end": 16.545
+    },
+    {
+     "text": "player",
+     "start": 16.59,
+     "end": 17.022
+    },
+    {
+     "text": "to",
+     "start": 17.022,
+     "end": 17.205
+    },
+    {
+     "text": "piece",
+     "start": 17.25,
+     "end": 17.55
+    },
+    {
+     "text": "the",
+     "start": 17.55,
+     "end": 17.747
+    },
+    {
+     "text": "whole",
+     "start": 17.747,
+     "end": 17.986
+    },
+    {
+     "text": "story",
+     "start": 17.986,
+     "end": 18.295
+    },
+    {
+     "text": "together",
+     "start": 18.295,
+     "end": 18.748
+    },
+    {
+     "text": "themselves,",
+     "start": 18.748,
+     "end": 19.305
+    },
+    {
+     "text": "either",
+     "start": 19.77,
+     "end": 20.161
+    },
+    {
+     "text": "by",
+     "start": 20.161,
+     "end": 20.323
+    },
+    {
+     "text": "discovery",
+     "start": 20.323,
+     "end": 20.885
+    },
+    {
+     "text": "or",
+     "start": 20.885,
+     "end": 21.047
+    },
+    {
+     "text": "by",
+     "start": 21.047,
+     "end": 21.208
+    },
+    {
+     "text": "playing",
+     "start": 21.208,
+     "end": 21.656
+    },
+    {
+     "text": "through",
+     "start": 21.656,
+     "end": 22.104
+    },
+    {
+     "text": "the",
+     "start": 22.104,
+     "end": 22.237
+    },
+    {
+     "text": "game",
+     "start": 22.237,
+     "end": 22.485
+    },
+    {
+     "text": "multiple",
+     "start": 22.58,
+     "end": 23.023
+    },
+    {
+     "text": "times.",
+     "start": 23.023,
+     "end": 23.315
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-26.n1v1.wav",
+   "seconds": 17.253,
+   "recordedAt": "2026-11-27T23:13:32.200Z",
+   "words": [
+    {
+     "text": "And",
+     "start": 0.5,
+     "end": 0.764
+    },
+    {
+     "text": "to",
+     "start": 0.764,
+     "end": 0.959
+    },
+    {
+     "text": "be",
+     "start": 0.959,
+     "end": 1.125
+    },
+    {
+     "text": "perfectly",
+     "start": 1.17,
+     "end": 1.733
+    },
+    {
+     "text": "honest,",
+     "start": 1.733,
+     "end": 2.195
+    },
+    {
+     "text": "this",
+     "start": 2.42,
+     "end": 2.745
+    },
+    {
+     "text": "theme",
+     "start": 2.79,
+     "end": 3.111
+    },
+    {
+     "text": "of",
+     "start": 3.111,
+     "end": 3.258
+    },
+    {
+     "text": "discovery",
+     "start": 3.258,
+     "end": 3.8
+    },
+    {
+     "text": "sort",
+     "start": 3.8,
+     "end": 4.085
+    },
+    {
+     "text": "of",
+     "start": 4.085,
+     "end": 4.223
+    },
+    {
+     "text": "got",
+     "start": 4.223,
+     "end": 4.434
+    },
+    {
+     "text": "a",
+     "start": 4.434,
+     "end": 4.535
+    },
+    {
+     "text": "hold",
+     "start": 4.535,
+     "end": 4.801
+    },
+    {
+     "text": "of",
+     "start": 4.801,
+     "end": 4.939
+    },
+    {
+     "text": "me.",
+     "start": 4.939,
+     "end": 5.095
+    },
+    {
+     "text": "I",
+     "start": 5.78,
+     "end": 5.888
+    },
+    {
+     "text": "ended",
+     "start": 5.888,
+     "end": 6.206
+    },
+    {
+     "text": "up",
+     "start": 6.206,
+     "end": 6.363
+    },
+    {
+     "text": "building",
+     "start": 6.363,
+     "end": 6.637
+    },
+    {
+     "text": "a",
+     "start": 6.637,
+     "end": 6.809
+    },
+    {
+     "text": "whole",
+     "start": 6.809,
+     "end": 7.093
+    },
+    {
+     "text": "easter",
+     "start": 7.093,
+     "end": 7.495
+    },
+    {
+     "text": "egg",
+     "start": 7.495,
+     "end": 7.671
+    },
+    {
+     "text": "system",
+     "start": 7.671,
+     "end": 8.053
+    },
+    {
+     "text": "inside",
+     "start": 8.053,
+     "end": 8.396
+    },
+    {
+     "text": "the",
+     "start": 8.396,
+     "end": 8.621
+    },
+    {
+     "text": "game",
+     "start": 8.621,
+     "end": 8.876
+    },
+    {
+     "text": "for",
+     "start": 8.876,
+     "end": 9.072
+    },
+    {
+     "text": "players",
+     "start": 9.072,
+     "end": 9.523
+    },
+    {
+     "text": "who",
+     "start": 9.523,
+     "end": 9.66
+    },
+    {
+     "text": "want",
+     "start": 9.66,
+     "end": 9.876
+    },
+    {
+     "text": "to",
+     "start": 9.876,
+     "end": 10.003
+    },
+    {
+     "text": "get",
+     "start": 10.003,
+     "end": 10.189
+    },
+    {
+     "text": "really",
+     "start": 10.189,
+     "end": 10.571
+    },
+    {
+     "text": "deep",
+     "start": 10.571,
+     "end": 10.855
+    },
+    {
+     "text": "into",
+     "start": 10.855,
+     "end": 11.13
+    },
+    {
+     "text": "the",
+     "start": 11.13,
+     "end": 11.306
+    },
+    {
+     "text": "lore",
+     "start": 11.306,
+     "end": 11.561
+    },
+    {
+     "text": "and",
+     "start": 11.561,
+     "end": 11.757
+    },
+    {
+     "text": "backstory.",
+     "start": 11.757,
+     "end": 12.335
+    },
+    {
+     "text": "There's",
+     "start": 12.94,
+     "end": 13.337
+    },
+    {
+     "text": "actually",
+     "start": 13.337,
+     "end": 13.614
+    },
+    {
+     "text": "over",
+     "start": 13.614,
+     "end": 13.836
+    },
+    {
+     "text": "90",
+     "start": 13.836,
+     "end": 14.169
+    },
+    {
+     "text": "unique",
+     "start": 14.169,
+     "end": 14.52
+    },
+    {
+     "text": "interactions",
+     "start": 14.52,
+     "end": 15.213
+    },
+    {
+     "text": "and",
+     "start": 15.213,
+     "end": 15.425
+    },
+    {
+     "text": "hidden",
+     "start": 15.425,
+     "end": 15.703
+    },
+    {
+     "text": "things",
+     "start": 15.703,
+     "end": 16.054
+    },
+    {
+     "text": "you",
+     "start": 16.054,
+     "end": 16.22
+    },
+    {
+     "text": "can",
+     "start": 16.22,
+     "end": 16.368
+    },
+    {
+     "text": "do.",
+     "start": 16.368,
+     "end": 16.525
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-27.n1v1.wav",
+   "seconds": 21.451,
+   "recordedAt": "2026-11-27T23:14:02.412Z",
+   "words": [
+    {
+     "text": "I",
+     "start": 0.71,
+     "end": 0.816
+    },
+    {
+     "text": "also",
+     "start": 0.816,
+     "end": 1.171
+    },
+    {
+     "text": "decided",
+     "start": 1.171,
+     "end": 1.727
+    },
+    {
+     "text": "at",
+     "start": 1.727,
+     "end": 1.928
+    },
+    {
+     "text": "this",
+     "start": 1.928,
+     "end": 2.271
+    },
+    {
+     "text": "point",
+     "start": 2.271,
+     "end": 2.685
+    },
+    {
+     "text": "to",
+     "start": 2.73,
+     "end": 2.851
+    },
+    {
+     "text": "make",
+     "start": 2.851,
+     "end": 3.057
+    },
+    {
+     "text": "sure",
+     "start": 3.057,
+     "end": 3.263
+    },
+    {
+     "text": "that",
+     "start": 3.263,
+     "end": 3.47
+    },
+    {
+     "text": "there",
+     "start": 3.47,
+     "end": 3.719
+    },
+    {
+     "text": "was",
+     "start": 3.719,
+     "end": 3.875
+    },
+    {
+     "text": "an",
+     "start": 3.875,
+     "end": 3.975
+    },
+    {
+     "text": "incentive",
+     "start": 3.975,
+     "end": 4.394
+    },
+    {
+     "text": "to",
+     "start": 4.394,
+     "end": 4.515
+    },
+    {
+     "text": "play",
+     "start": 4.56,
+     "end": 4.835
+    },
+    {
+     "text": "the",
+     "start": 4.835,
+     "end": 5.006
+    },
+    {
+     "text": "game",
+     "start": 5.006,
+     "end": 5.281
+    },
+    {
+     "text": "again.",
+     "start": 5.281,
+     "end": 5.585
+    },
+    {
+     "text": "So",
+     "start": 6.25,
+     "end": 6.305
+    },
+    {
+     "text": "rather",
+     "start": 6.305,
+     "end": 6.683
+    },
+    {
+     "text": "than",
+     "start": 6.683,
+     "end": 6.886
+    },
+    {
+     "text": "taking",
+     "start": 6.886,
+     "end": 7.264
+    },
+    {
+     "text": "place",
+     "start": 7.264,
+     "end": 7.578
+    },
+    {
+     "text": "over",
+     "start": 7.578,
+     "end": 7.827
+    },
+    {
+     "text": "a",
+     "start": 7.827,
+     "end": 7.942
+    },
+    {
+     "text": "single",
+     "start": 7.942,
+     "end": 8.32
+    },
+    {
+     "text": "playthrough,",
+     "start": 8.32,
+     "end": 8.975
+    },
+    {
+     "text": "my",
+     "start": 9.41,
+     "end": 9.59
+    },
+    {
+     "text": "game",
+     "start": 9.59,
+     "end": 9.879
+    },
+    {
+     "text": "actually",
+     "start": 9.879,
+     "end": 10.425
+    },
+    {
+     "text": "continuously",
+     "start": 10.52,
+     "end": 11.282
+    },
+    {
+     "text": "changes",
+     "start": 11.282,
+     "end": 11.737
+    },
+    {
+     "text": "between",
+     "start": 11.737,
+     "end": 12.173
+    },
+    {
+     "text": "playthroughs.",
+     "start": 12.173,
+     "end": 12.935
+    },
+    {
+     "text": "Night",
+     "start": 13.49,
+     "end": 13.86
+    },
+    {
+     "text": "4",
+     "start": 13.86,
+     "end": 13.987
+    },
+    {
+     "text": "is",
+     "start": 13.987,
+     "end": 14.183
+    },
+    {
+     "text": "not",
+     "start": 14.183,
+     "end": 14.368
+    },
+    {
+     "text": "the",
+     "start": 14.368,
+     "end": 14.53
+    },
+    {
+     "text": "same",
+     "start": 14.53,
+     "end": 14.842
+    },
+    {
+     "text": "as",
+     "start": 14.842,
+     "end": 15.038
+    },
+    {
+     "text": "night",
+     "start": 15.038,
+     "end": 15.442
+    },
+    {
+     "text": "1.",
+     "start": 15.442,
+     "end": 15.685
+    },
+    {
+     "text": "In",
+     "start": 16.2,
+     "end": 16.421
+    },
+    {
+     "text": "fact,",
+     "start": 16.421,
+     "end": 16.732
+    },
+    {
+     "text": "the",
+     "start": 16.732,
+     "end": 16.992
+    },
+    {
+     "text": "nights",
+     "start": 16.992,
+     "end": 17.355
+    },
+    {
+     "text": "get",
+     "start": 17.44,
+     "end": 17.657
+    },
+    {
+     "text": "crazier",
+     "start": 17.657,
+     "end": 18.101
+    },
+    {
+     "text": "and",
+     "start": 18.101,
+     "end": 18.252
+    },
+    {
+     "text": "more",
+     "start": 18.252,
+     "end": 18.478
+    },
+    {
+     "text": "far-fetched",
+     "start": 18.478,
+     "end": 19.092
+    },
+    {
+     "text": "the",
+     "start": 19.092,
+     "end": 19.224
+    },
+    {
+     "text": "further",
+     "start": 19.224,
+     "end": 19.555
+    },
+    {
+     "text": "you",
+     "start": 19.555,
+     "end": 19.725
+    },
+    {
+     "text": "go.",
+     "start": 19.725,
+     "end": 19.885
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-29.n1v1.wav",
+   "seconds": 24.208,
+   "recordedAt": "2026-11-27T23:14:57.463Z",
+   "words": [
+    {
+     "text": "Now,",
+     "start": 0.56,
+     "end": 0.801
+    },
+    {
+     "text": "in",
+     "start": 0.801,
+     "end": 0.922
+    },
+    {
+     "text": "the",
+     "start": 0.922,
+     "end": 1.121
+    },
+    {
+     "text": "interest",
+     "start": 1.121,
+     "end": 1.677
+    },
+    {
+     "text": "of",
+     "start": 1.677,
+     "end": 1.855
+    },
+    {
+     "text": "not",
+     "start": 1.94,
+     "end": 2.295
+    },
+    {
+     "text": "spoiling",
+     "start": 2.35,
+     "end": 2.785
+    },
+    {
+     "text": "too",
+     "start": 2.785,
+     "end": 2.994
+    },
+    {
+     "text": "much,",
+     "start": 2.994,
+     "end": 3.275
+    },
+    {
+     "text": "the",
+     "start": 3.52,
+     "end": 3.681
+    },
+    {
+     "text": "story",
+     "start": 3.681,
+     "end": 3.995
+    },
+    {
+     "text": "itself",
+     "start": 3.995,
+     "end": 4.362
+    },
+    {
+     "text": "is",
+     "start": 4.362,
+     "end": 4.515
+    },
+    {
+     "text": "about",
+     "start": 4.515,
+     "end": 4.828
+    },
+    {
+     "text": "memories",
+     "start": 4.828,
+     "end": 5.303
+    },
+    {
+     "text": "and",
+     "start": 5.303,
+     "end": 5.536
+    },
+    {
+     "text": "whether",
+     "start": 5.536,
+     "end": 5.68
+    },
+    {
+     "text": "we",
+     "start": 5.68,
+     "end": 5.823
+    },
+    {
+     "text": "have",
+     "start": 5.823,
+     "end": 6.074
+    },
+    {
+     "text": "the",
+     "start": 6.074,
+     "end": 6.262
+    },
+    {
+     "text": "ability",
+     "start": 6.262,
+     "end": 6.684
+    },
+    {
+     "text": "to",
+     "start": 6.684,
+     "end": 6.836
+    },
+    {
+     "text": "change",
+     "start": 6.836,
+     "end": 7.15
+    },
+    {
+     "text": "them.",
+     "start": 7.15,
+     "end": 7.405
+    },
+    {
+     "text": "Much",
+     "start": 8.07,
+     "end": 8.373
+    },
+    {
+     "text": "like",
+     "start": 8.373,
+     "end": 8.635
+    },
+    {
+     "text": "the",
+     "start": 8.68,
+     "end": 8.859
+    },
+    {
+     "text": "corridor",
+     "start": 8.859,
+     "end": 9.282
+    },
+    {
+     "text": "from",
+     "start": 9.282,
+     "end": 9.518
+    },
+    {
+     "text": "the",
+     "start": 9.518,
+     "end": 9.689
+    },
+    {
+     "text": "tech",
+     "start": 9.689,
+     "end": 9.917
+    },
+    {
+     "text": "demo",
+     "start": 9.917,
+     "end": 10.137
+    },
+    {
+     "text": "that",
+     "start": 10.137,
+     "end": 10.348
+    },
+    {
+     "text": "goes",
+     "start": 10.348,
+     "end": 10.576
+    },
+    {
+     "text": "round",
+     "start": 10.576,
+     "end": 10.804
+    },
+    {
+     "text": "and",
+     "start": 10.804,
+     "end": 10.962
+    },
+    {
+     "text": "round,",
+     "start": 10.962,
+     "end": 11.235
+    },
+    {
+     "text": "changing",
+     "start": 11.85,
+     "end": 12.363
+    },
+    {
+     "text": "a",
+     "start": 12.363,
+     "end": 12.469
+    },
+    {
+     "text": "little",
+     "start": 12.469,
+     "end": 12.789
+    },
+    {
+     "text": "each",
+     "start": 12.789,
+     "end": 13.069
+    },
+    {
+     "text": "time",
+     "start": 13.069,
+     "end": 13.321
+    },
+    {
+     "text": "the",
+     "start": 13.321,
+     "end": 13.476
+    },
+    {
+     "text": "dials",
+     "start": 13.476,
+     "end": 13.814
+    },
+    {
+     "text": "move,",
+     "start": 13.814,
+     "end": 14.095
+    },
+    {
+     "text": "so",
+     "start": 14.5,
+     "end": 14.767
+    },
+    {
+     "text": "does",
+     "start": 14.767,
+     "end": 14.98
+    },
+    {
+     "text": "this",
+     "start": 14.98,
+     "end": 15.243
+    },
+    {
+     "text": "game.",
+     "start": 15.243,
+     "end": 15.515
+    },
+    {
+     "text": "Each",
+     "start": 16.11,
+     "end": 16.405
+    },
+    {
+     "text": "night",
+     "start": 16.405,
+     "end": 16.715
+    },
+    {
+     "text": "reveals",
+     "start": 16.715,
+     "end": 17.162
+    },
+    {
+     "text": "more,",
+     "start": 17.162,
+     "end": 17.457
+    },
+    {
+     "text": "it",
+     "start": 17.457,
+     "end": 17.6
+    },
+    {
+     "text": "makes",
+     "start": 17.6,
+     "end": 17.956
+    },
+    {
+     "text": "more",
+     "start": 17.956,
+     "end": 18.251
+    },
+    {
+     "text": "available,",
+     "start": 18.251,
+     "end": 18.851
+    },
+    {
+     "text": "and",
+     "start": 18.851,
+     "end": 19.064
+    },
+    {
+     "text": "it",
+     "start": 19.064,
+     "end": 19.206
+    },
+    {
+     "text": "changes",
+     "start": 19.206,
+     "end": 19.684
+    },
+    {
+     "text": "how",
+     "start": 19.684,
+     "end": 19.918
+    },
+    {
+     "text": "you",
+     "start": 19.918,
+     "end": 20.132
+    },
+    {
+     "text": "see",
+     "start": 20.132,
+     "end": 20.366
+    },
+    {
+     "text": "the",
+     "start": 20.366,
+     "end": 20.579
+    },
+    {
+     "text": "unfolding",
+     "start": 20.579,
+     "end": 21.169
+    },
+    {
+     "text": "story.",
+     "start": 21.169,
+     "end": 21.525
+    },
+    {
+     "text": "Or",
+     "start": 21.96,
+     "end": 22.141
+    },
+    {
+     "text": "at",
+     "start": 22.141,
+     "end": 22.322
+    },
+    {
+     "text": "least",
+     "start": 22.322,
+     "end": 22.439
+    },
+    {
+     "text": "that's",
+     "start": 22.439,
+     "end": 22.812
+    },
+    {
+     "text": "the",
+     "start": 22.812,
+     "end": 23.036
+    },
+    {
+     "text": "idea.",
+     "start": 23.036,
+     "end": 23.345
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-30.n1v1.wav",
+   "seconds": 18.805,
+   "recordedAt": "2026-11-27T23:15:23.914Z",
+   "words": [
+    {
+     "text": "This",
+     "start": 0.93,
+     "end": 1.204
+    },
+    {
+     "text": "idea",
+     "start": 1.204,
+     "end": 1.492
+    },
+    {
+     "text": "of",
+     "start": 1.492,
+     "end": 1.645
+    },
+    {
+     "text": "repetition",
+     "start": 1.645,
+     "end": 2.221
+    },
+    {
+     "text": "also",
+     "start": 2.221,
+     "end": 2.482
+    },
+    {
+     "text": "plays",
+     "start": 2.482,
+     "end": 2.797
+    },
+    {
+     "text": "a",
+     "start": 2.797,
+     "end": 2.896
+    },
+    {
+     "text": "central",
+     "start": 2.896,
+     "end": 3.319
+    },
+    {
+     "text": "role",
+     "start": 3.319,
+     "end": 3.58
+    },
+    {
+     "text": "in",
+     "start": 3.58,
+     "end": 3.724
+    },
+    {
+     "text": "how",
+     "start": 3.724,
+     "end": 3.931
+    },
+    {
+     "text": "I",
+     "start": 3.931,
+     "end": 4.03
+    },
+    {
+     "text": "built",
+     "start": 4.03,
+     "end": 4.345
+    },
+    {
+     "text": "the",
+     "start": 4.345,
+     "end": 4.534
+    },
+    {
+     "text": "game.",
+     "start": 4.534,
+     "end": 4.795
+    },
+    {
+     "text": "Lots",
+     "start": 5.46,
+     "end": 5.75
+    },
+    {
+     "text": "of",
+     "start": 5.75,
+     "end": 5.92
+    },
+    {
+     "text": "simple",
+     "start": 5.92,
+     "end": 6.331
+    },
+    {
+     "text": "spaces",
+     "start": 6.331,
+     "end": 6.811
+    },
+    {
+     "text": "are",
+     "start": 6.811,
+     "end": 7.042
+    },
+    {
+     "text": "reimagined",
+     "start": 7.042,
+     "end": 7.642
+    },
+    {
+     "text": "when",
+     "start": 7.642,
+     "end": 7.863
+    },
+    {
+     "text": "you",
+     "start": 7.863,
+     "end": 8.023
+    },
+    {
+     "text": "see",
+     "start": 8.023,
+     "end": 8.203
+    },
+    {
+     "text": "them",
+     "start": 8.203,
+     "end": 8.423
+    },
+    {
+     "text": "a",
+     "start": 8.423,
+     "end": 8.533
+    },
+    {
+     "text": "second,",
+     "start": 8.533,
+     "end": 8.864
+    },
+    {
+     "text": "third",
+     "start": 8.864,
+     "end": 9.134
+    },
+    {
+     "text": "or",
+     "start": 9.134,
+     "end": 9.304
+    },
+    {
+     "text": "even",
+     "start": 9.304,
+     "end": 9.524
+    },
+    {
+     "text": "a",
+     "start": 9.524,
+     "end": 9.634
+    },
+    {
+     "text": "fourth",
+     "start": 9.634,
+     "end": 9.965
+    },
+    {
+     "text": "time,",
+     "start": 9.965,
+     "end": 10.255
+    },
+    {
+     "text": "and",
+     "start": 10.86,
+     "end": 11.089
+    },
+    {
+     "text": "I'm",
+     "start": 11.089,
+     "end": 11.288
+    },
+    {
+     "text": "making",
+     "start": 11.288,
+     "end": 11.606
+    },
+    {
+     "text": "full",
+     "start": 11.606,
+     "end": 11.894
+    },
+    {
+     "text": "use",
+     "start": 11.894,
+     "end": 12.123
+    },
+    {
+     "text": "of",
+     "start": 12.123,
+     "end": 12.282
+    },
+    {
+     "text": "non-Euclidean",
+     "start": 12.282,
+     "end": 13.098
+    },
+    {
+     "text": "geometry,",
+     "start": 13.098,
+     "end": 13.585
+    },
+    {
+     "text": "so",
+     "start": 14.03,
+     "end": 14.197
+    },
+    {
+     "text": "the",
+     "start": 14.197,
+     "end": 14.373
+    },
+    {
+     "text": "hospital",
+     "start": 14.373,
+     "end": 14.814
+    },
+    {
+     "text": "literally",
+     "start": 14.814,
+     "end": 15.393
+    },
+    {
+     "text": "bends",
+     "start": 15.393,
+     "end": 15.736
+    },
+    {
+     "text": "around",
+     "start": 15.736,
+     "end": 16.07
+    },
+    {
+     "text": "you",
+     "start": 16.07,
+     "end": 16.295
+    },
+    {
+     "text": "as",
+     "start": 16.295,
+     "end": 16.462
+    },
+    {
+     "text": "you",
+     "start": 16.462,
+     "end": 16.628
+    },
+    {
+     "text": "move",
+     "start": 16.628,
+     "end": 16.844
+    },
+    {
+     "text": "through",
+     "start": 16.844,
+     "end": 17.138
+    },
+    {
+     "text": "it.",
+     "start": 17.138,
+     "end": 17.305
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-31.n1v1.wav",
+   "seconds": 15.349,
+   "recordedAt": "2026-11-27T23:15:45.970Z",
+   "words": [
+    {
+     "text": "After",
+     "start": 1,
+     "end": 1.38
+    },
+    {
+     "text": "playing",
+     "start": 1.38,
+     "end": 1.684
+    },
+    {
+     "text": "Antichamber,",
+     "start": 1.684,
+     "end": 2.455
+    },
+    {
+     "text": "I",
+     "start": 2.68,
+     "end": 2.792
+    },
+    {
+     "text": "absolutely",
+     "start": 2.792,
+     "end": 3.456
+    },
+    {
+     "text": "love",
+     "start": 3.456,
+     "end": 3.753
+    },
+    {
+     "text": "the",
+     "start": 3.753,
+     "end": 3.947
+    },
+    {
+     "text": "idea",
+     "start": 3.947,
+     "end": 4.243
+    },
+    {
+     "text": "of",
+     "start": 4.243,
+     "end": 4.417
+    },
+    {
+     "text": "non-Euclidean",
+     "start": 4.417,
+     "end": 5.204
+    },
+    {
+     "text": "geometry,",
+     "start": 5.204,
+     "end": 5.745
+    },
+    {
+     "text": "but",
+     "start": 6.26,
+     "end": 6.465
+    },
+    {
+     "text": "it's",
+     "start": 6.465,
+     "end": 6.643
+    },
+    {
+     "text": "always",
+     "start": 6.643,
+     "end": 6.822
+    },
+    {
+     "text": "seemed",
+     "start": 6.822,
+     "end": 7.089
+    },
+    {
+     "text": "like",
+     "start": 7.089,
+     "end": 7.268
+    },
+    {
+     "text": "a",
+     "start": 7.268,
+     "end": 7.366
+    },
+    {
+     "text": "really",
+     "start": 7.366,
+     "end": 7.624
+    },
+    {
+     "text": "hard",
+     "start": 7.624,
+     "end": 7.883
+    },
+    {
+     "text": "thing",
+     "start": 7.883,
+     "end": 8.061
+    },
+    {
+     "text": "to",
+     "start": 8.061,
+     "end": 8.204
+    },
+    {
+     "text": "pull",
+     "start": 8.204,
+     "end": 8.4
+    },
+    {
+     "text": "off,",
+     "start": 8.4,
+     "end": 8.605
+    },
+    {
+     "text": "so",
+     "start": 9.13,
+     "end": 9.31
+    },
+    {
+     "text": "I",
+     "start": 9.31,
+     "end": 9.414
+    },
+    {
+     "text": "wondered",
+     "start": 9.414,
+     "end": 9.699
+    },
+    {
+     "text": "if",
+     "start": 9.699,
+     "end": 9.86
+    },
+    {
+     "text": "I",
+     "start": 9.86,
+     "end": 9.964
+    },
+    {
+     "text": "could",
+     "start": 9.964,
+     "end": 10.267
+    },
+    {
+     "text": "have",
+     "start": 10.267,
+     "end": 10.504
+    },
+    {
+     "text": "the",
+     "start": 10.504,
+     "end": 10.684
+    },
+    {
+     "text": "player",
+     "start": 10.684,
+     "end": 11.044
+    },
+    {
+     "text": "walk",
+     "start": 11.044,
+     "end": 11.319
+    },
+    {
+     "text": "to",
+     "start": 11.319,
+     "end": 11.485
+    },
+    {
+     "text": "the",
+     "start": 11.485,
+     "end": 11.665
+    },
+    {
+     "text": "end",
+     "start": 11.665,
+     "end": 11.845
+    },
+    {
+     "text": "of",
+     "start": 11.845,
+     "end": 11.939
+    },
+    {
+     "text": "a",
+     "start": 11.939,
+     "end": 12.029
+    },
+    {
+     "text": "corridor",
+     "start": 12.029,
+     "end": 12.437
+    },
+    {
+     "text": "and",
+     "start": 12.437,
+     "end": 12.655
+    },
+    {
+     "text": "come",
+     "start": 12.655,
+     "end": 12.93
+    },
+    {
+     "text": "back",
+     "start": 12.93,
+     "end": 13.166
+    },
+    {
+     "text": "in",
+     "start": 13.166,
+     "end": 13.328
+    },
+    {
+     "text": "through",
+     "start": 13.328,
+     "end": 13.621
+    },
+    {
+     "text": "the",
+     "start": 13.621,
+     "end": 13.773
+    },
+    {
+     "text": "start.",
+     "start": 13.773,
+     "end": 14.095
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-32.n1v1.wav",
+   "seconds": 18.459,
+   "recordedAt": "2026-11-27T23:16:10.285Z",
+   "words": [
+    {
+     "text": "And",
+     "start": 0.73,
+     "end": 0.926
+    },
+    {
+     "text": "although",
+     "start": 0.926,
+     "end": 1.352
+    },
+    {
+     "text": "this",
+     "start": 1.352,
+     "end": 1.567
+    },
+    {
+     "text": "feels",
+     "start": 1.567,
+     "end": 1.876
+    },
+    {
+     "text": "like",
+     "start": 1.876,
+     "end": 2.101
+    },
+    {
+     "text": "ruining",
+     "start": 2.101,
+     "end": 2.447
+    },
+    {
+     "text": "the",
+     "start": 2.447,
+     "end": 2.634
+    },
+    {
+     "text": "illusion,",
+     "start": 2.634,
+     "end": 3.13
+    },
+    {
+     "text": "it's",
+     "start": 3.13,
+     "end": 3.345
+    },
+    {
+     "text": "probably",
+     "start": 3.47,
+     "end": 3.934
+    },
+    {
+     "text": "worth",
+     "start": 3.934,
+     "end": 4.24
+    },
+    {
+     "text": "telling",
+     "start": 4.24,
+     "end": 4.643
+    },
+    {
+     "text": "you",
+     "start": 4.643,
+     "end": 4.853
+    },
+    {
+     "text": "that",
+     "start": 4.853,
+     "end": 5.01
+    },
+    {
+     "text": "the",
+     "start": 5.01,
+     "end": 5.168
+    },
+    {
+     "text": "trick",
+     "start": 5.168,
+     "end": 5.36
+    },
+    {
+     "text": "is",
+     "start": 5.36,
+     "end": 5.509
+    },
+    {
+     "text": "just",
+     "start": 5.509,
+     "end": 5.702
+    },
+    {
+     "text": "to",
+     "start": 5.702,
+     "end": 5.824
+    },
+    {
+     "text": "stack",
+     "start": 5.824,
+     "end": 6.122
+    },
+    {
+     "text": "two",
+     "start": 6.122,
+     "end": 6.323
+    },
+    {
+     "text": "copies",
+     "start": 6.323,
+     "end": 6.673
+    },
+    {
+     "text": "of",
+     "start": 6.673,
+     "end": 6.796
+    },
+    {
+     "text": "the",
+     "start": 6.796,
+     "end": 6.936
+    },
+    {
+     "text": "corridor",
+     "start": 6.936,
+     "end": 7.321
+    },
+    {
+     "text": "next",
+     "start": 7.321,
+     "end": 7.566
+    },
+    {
+     "text": "to",
+     "start": 7.566,
+     "end": 7.706
+    },
+    {
+     "text": "each",
+     "start": 7.706,
+     "end": 7.899
+    },
+    {
+     "text": "other",
+     "start": 7.899,
+     "end": 8.205
+    },
+    {
+     "text": "and",
+     "start": 8.67,
+     "end": 9.008
+    },
+    {
+     "text": "flip",
+     "start": 9.008,
+     "end": 9.258
+    },
+    {
+     "text": "the",
+     "start": 9.258,
+     "end": 9.418
+    },
+    {
+     "text": "player",
+     "start": 9.418,
+     "end": 9.608
+    },
+    {
+     "text": "between",
+     "start": 9.608,
+     "end": 9.934
+    },
+    {
+     "text": "them,",
+     "start": 9.934,
+     "end": 10.165
+    },
+    {
+     "text": "which",
+     "start": 10.52,
+     "end": 10.848
+    },
+    {
+     "text": "means",
+     "start": 10.848,
+     "end": 11.082
+    },
+    {
+     "text": "rendering",
+     "start": 11.082,
+     "end": 11.594
+    },
+    {
+     "text": "lots",
+     "start": 11.594,
+     "end": 11.854
+    },
+    {
+     "text": "of",
+     "start": 11.854,
+     "end": 12.007
+    },
+    {
+     "text": "copies",
+     "start": 12.007,
+     "end": 12.34
+    },
+    {
+     "text": "of",
+     "start": 12.34,
+     "end": 12.484
+    },
+    {
+     "text": "things,",
+     "start": 12.484,
+     "end": 12.825
+    },
+    {
+     "text": "and",
+     "start": 13.36,
+     "end": 13.555
+    },
+    {
+     "text": "it",
+     "start": 13.555,
+     "end": 13.698
+    },
+    {
+     "text": "ended",
+     "start": 13.698,
+     "end": 13.834
+    },
+    {
+     "text": "up",
+     "start": 13.834,
+     "end": 13.96
+    },
+    {
+     "text": "being",
+     "start": 13.96,
+     "end": 14.248
+    },
+    {
+     "text": "quite",
+     "start": 14.248,
+     "end": 14.544
+    },
+    {
+     "text": "a",
+     "start": 14.544,
+     "end": 14.637
+    },
+    {
+     "text": "technical",
+     "start": 14.637,
+     "end": 15.136
+    },
+    {
+     "text": "challenge",
+     "start": 15.136,
+     "end": 15.635
+    },
+    {
+     "text": "and",
+     "start": 15.635,
+     "end": 15.83
+    },
+    {
+     "text": "a",
+     "start": 15.83,
+     "end": 15.923
+    },
+    {
+     "text": "really",
+     "start": 15.923,
+     "end": 16.269
+    },
+    {
+     "text": "really",
+     "start": 16.269,
+     "end": 16.616
+    },
+    {
+     "text": "hard",
+     "start": 16.616,
+     "end": 16.87
+    },
+    {
+     "text": "thing",
+     "start": 16.87,
+     "end": 17.039
+    },
+    {
+     "text": "to",
+     "start": 17.039,
+     "end": 17.191
+    },
+    {
+     "text": "test.",
+     "start": 17.191,
+     "end": 17.445
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-34.n1v1.wav",
+   "seconds": 15.269,
+   "recordedAt": "2026-11-27T23:17:06.026Z",
+   "words": [
+    {
+     "text": "So,",
+     "start": 0.8,
+     "end": 1.04
+    },
+    {
+     "text": "where",
+     "start": 1.04,
+     "end": 1.17
+    },
+    {
+     "text": "am",
+     "start": 1.17,
+     "end": 1.39
+    },
+    {
+     "text": "I",
+     "start": 1.39,
+     "end": 1.52
+    },
+    {
+     "text": "at",
+     "start": 1.52,
+     "end": 1.741
+    },
+    {
+     "text": "now?",
+     "start": 1.741,
+     "end": 2.065
+    },
+    {
+     "text": "Well,",
+     "start": 2.65,
+     "end": 2.896
+    },
+    {
+     "text": "the",
+     "start": 2.896,
+     "end": 3.041
+    },
+    {
+     "text": "game",
+     "start": 3.041,
+     "end": 3.177
+    },
+    {
+     "text": "is",
+     "start": 3.177,
+     "end": 3.296
+    },
+    {
+     "text": "finished,",
+     "start": 3.296,
+     "end": 3.695
+    },
+    {
+     "text": "and",
+     "start": 3.75,
+     "end": 3.989
+    },
+    {
+     "text": "released,",
+     "start": 3.989,
+     "end": 4.488
+    },
+    {
+     "text": "you",
+     "start": 4.488,
+     "end": 4.665
+    },
+    {
+     "text": "can",
+     "start": 4.665,
+     "end": 4.831
+    },
+    {
+     "text": "actually",
+     "start": 4.831,
+     "end": 5.278
+    },
+    {
+     "text": "get",
+     "start": 5.278,
+     "end": 5.455
+    },
+    {
+     "text": "it",
+     "start": 5.455,
+     "end": 5.559
+    },
+    {
+     "text": "on",
+     "start": 5.559,
+     "end": 5.735
+    },
+    {
+     "text": "itch.io,",
+     "start": 5.735,
+     "end": 6.255
+    },
+    {
+     "text": "and",
+     "start": 6.93,
+     "end": 7.126
+    },
+    {
+     "text": "looking",
+     "start": 7.126,
+     "end": 7.441
+    },
+    {
+     "text": "back,",
+     "start": 7.441,
+     "end": 7.679
+    },
+    {
+     "text": "I",
+     "start": 7.679,
+     "end": 7.768
+    },
+    {
+     "text": "kept",
+     "start": 7.768,
+     "end": 7.939
+    },
+    {
+     "text": "running",
+     "start": 7.939,
+     "end": 8.271
+    },
+    {
+     "text": "into",
+     "start": 8.271,
+     "end": 8.475
+    },
+    {
+     "text": "the",
+     "start": 8.52,
+     "end": 8.692
+    },
+    {
+     "text": "same",
+     "start": 8.692,
+     "end": 8.883
+    },
+    {
+     "text": "problem.",
+     "start": 8.883,
+     "end": 9.275
+    },
+    {
+     "text": "A",
+     "start": 9.89,
+     "end": 9.994
+    },
+    {
+     "text": "2",
+     "start": 9.994,
+     "end": 10.123
+    },
+    {
+     "text": "minute",
+     "start": 10.123,
+     "end": 10.483
+    },
+    {
+     "text": "corridor",
+     "start": 10.483,
+     "end": 10.863
+    },
+    {
+     "text": "couldn't",
+     "start": 10.863,
+     "end": 11.309
+    },
+    {
+     "text": "scare",
+     "start": 11.309,
+     "end": 11.594
+    },
+    {
+     "text": "anyone,",
+     "start": 11.594,
+     "end": 11.945
+    },
+    {
+     "text": "and",
+     "start": 12.03,
+     "end": 12.256
+    },
+    {
+     "text": "a",
+     "start": 12.256,
+     "end": 12.364
+    },
+    {
+     "text": "20",
+     "start": 12.364,
+     "end": 12.619
+    },
+    {
+     "text": "minute",
+     "start": 12.619,
+     "end": 12.983
+    },
+    {
+     "text": "story",
+     "start": 12.983,
+     "end": 13.278
+    },
+    {
+     "text": "couldn't",
+     "start": 13.278,
+     "end": 13.74
+    },
+    {
+     "text": "satisfy",
+     "start": 13.74,
+     "end": 14.152
+    },
+    {
+     "text": "anyone.",
+     "start": 14.152,
+     "end": 14.555
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-35.n1v1.wav",
+   "seconds": 18.325,
+   "recordedAt": "2026-11-27T23:17:30.444Z",
+   "words": [
+    {
+     "text": "To",
+     "start": 0.56,
+     "end": 0.742
+    },
+    {
+     "text": "be",
+     "start": 0.742,
+     "end": 0.931
+    },
+    {
+     "text": "fair,",
+     "start": 0.931,
+     "end": 1.314
+    },
+    {
+     "text": "the",
+     "start": 1.314,
+     "end": 1.537
+    },
+    {
+     "text": "very",
+     "start": 1.537,
+     "end": 1.796
+    },
+    {
+     "text": "popular",
+     "start": 1.796,
+     "end": 2.385
+    },
+    {
+     "text": "Exit",
+     "start": 2.49,
+     "end": 2.957
+    },
+    {
+     "text": "8",
+     "start": 2.957,
+     "end": 3.295
+    },
+    {
+     "text": "calls",
+     "start": 3.39,
+     "end": 3.728
+    },
+    {
+     "text": "itself",
+     "start": 3.728,
+     "end": 4.028
+    },
+    {
+     "text": "a",
+     "start": 4.028,
+     "end": 4.131
+    },
+    {
+     "text": "short",
+     "start": 4.131,
+     "end": 4.394
+    },
+    {
+     "text": "walking",
+     "start": 4.394,
+     "end": 4.835
+    },
+    {
+     "text": "simulator",
+     "start": 4.835,
+     "end": 5.435
+    },
+    {
+     "text": "inspired",
+     "start": 5.435,
+     "end": 5.932
+    },
+    {
+     "text": "by",
+     "start": 5.932,
+     "end": 6.092
+    },
+    {
+     "text": "Japanese",
+     "start": 6.092,
+     "end": 6.589
+    },
+    {
+     "text": "underground",
+     "start": 6.589,
+     "end": 7.255
+    },
+    {
+     "text": "passageways",
+     "start": 7.255,
+     "end": 7.921
+    },
+    {
+     "text": "and",
+     "start": 7.921,
+     "end": 8.09
+    },
+    {
+     "text": "liminal",
+     "start": 8.09,
+     "end": 8.531
+    },
+    {
+     "text": "spaces,",
+     "start": 8.531,
+     "end": 8.925
+    },
+    {
+     "text": "but",
+     "start": 9.7,
+     "end": 9.9
+    },
+    {
+     "text": "the",
+     "start": 9.9,
+     "end": 10.03
+    },
+    {
+     "text": "developer",
+     "start": 10.03,
+     "end": 10.359
+    },
+    {
+     "text": "of",
+     "start": 10.359,
+     "end": 10.507
+    },
+    {
+     "text": "Exit",
+     "start": 10.507,
+     "end": 10.75
+    },
+    {
+     "text": "8",
+     "start": 10.75,
+     "end": 10.863
+    },
+    {
+     "text": "said",
+     "start": 10.863,
+     "end": 11.088
+    },
+    {
+     "text": "he",
+     "start": 11.088,
+     "end": 11.227
+    },
+    {
+     "text": "deliberately",
+     "start": 11.227,
+     "end": 11.878
+    },
+    {
+     "text": "kept",
+     "start": 11.878,
+     "end": 12.13
+    },
+    {
+     "text": "it",
+     "start": 12.13,
+     "end": 12.269
+    },
+    {
+     "text": "borderline",
+     "start": 12.269,
+     "end": 12.815
+    },
+    {
+     "text": "horror,",
+     "start": 12.815,
+     "end": 13.145
+    },
+    {
+     "text": "more",
+     "start": 13.64,
+     "end": 13.928
+    },
+    {
+     "text": "on",
+     "start": 13.928,
+     "end": 14.072
+    },
+    {
+     "text": "the",
+     "start": 14.072,
+     "end": 14.261
+    },
+    {
+     "text": "unsettling",
+     "start": 14.261,
+     "end": 14.877
+    },
+    {
+     "text": "side,",
+     "start": 14.877,
+     "end": 15.165
+    },
+    {
+     "text": "which",
+     "start": 15.24,
+     "end": 15.475
+    },
+    {
+     "text": "is",
+     "start": 15.475,
+     "end": 15.615
+    },
+    {
+     "text": "why",
+     "start": 15.615,
+     "end": 15.806
+    },
+    {
+     "text": "the",
+     "start": 15.806,
+     "end": 15.981
+    },
+    {
+     "text": "player",
+     "start": 15.981,
+     "end": 16.312
+    },
+    {
+     "text": "never",
+     "start": 16.312,
+     "end": 16.53
+    },
+    {
+     "text": "gets",
+     "start": 16.53,
+     "end": 16.721
+    },
+    {
+     "text": "killed.",
+     "start": 16.721,
+     "end": 17.035
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-b2a0a866-37.n1v1.wav",
+   "seconds": 19.525,
+   "recordedAt": "2026-11-27T23:18:12.025Z",
+   "words": [
+    {
+     "text": "Horror",
+     "start": 0.65,
+     "end": 1.105
+    },
+    {
+     "text": "and",
+     "start": 1.17,
+     "end": 1.456
+    },
+    {
+     "text": "stories",
+     "start": 1.456,
+     "end": 2.054
+    },
+    {
+     "text": "both",
+     "start": 2.054,
+     "end": 2.453
+    },
+    {
+     "text": "need",
+     "start": 2.453,
+     "end": 2.814
+    },
+    {
+     "text": "time",
+     "start": 2.814,
+     "end": 3.175
+    },
+    {
+     "text": "and",
+     "start": 3.36,
+     "end": 3.5
+    },
+    {
+     "text": "that's",
+     "start": 3.5,
+     "end": 3.703
+    },
+    {
+     "text": "the",
+     "start": 3.703,
+     "end": 3.825
+    },
+    {
+     "text": "biggest",
+     "start": 3.87,
+     "end": 4.148
+    },
+    {
+     "text": "thing",
+     "start": 4.148,
+     "end": 4.473
+    },
+    {
+     "text": "I",
+     "start": 4.473,
+     "end": 4.576
+    },
+    {
+     "text": "learned",
+     "start": 4.576,
+     "end": 5.012
+    },
+    {
+     "text": "from",
+     "start": 5.012,
+     "end": 5.235
+    },
+    {
+     "text": "accidentally",
+     "start": 5.235,
+     "end": 5.792
+    },
+    {
+     "text": "making",
+     "start": 5.792,
+     "end": 6.163
+    },
+    {
+     "text": "a",
+     "start": 6.163,
+     "end": 6.265
+    },
+    {
+     "text": "game.",
+     "start": 6.265,
+     "end": 6.525
+    },
+    {
+     "text": "You",
+     "start": 7.16,
+     "end": 7.347
+    },
+    {
+     "text": "can",
+     "start": 7.347,
+     "end": 7.51
+    },
+    {
+     "text": "play",
+     "start": 7.51,
+     "end": 7.657
+    },
+    {
+     "text": "it",
+     "start": 7.657,
+     "end": 7.738
+    },
+    {
+     "text": "for",
+     "start": 7.738,
+     "end": 7.877
+    },
+    {
+     "text": "yourself",
+     "start": 7.877,
+     "end": 8.309
+    },
+    {
+     "text": "right",
+     "start": 8.309,
+     "end": 8.578
+    },
+    {
+     "text": "now",
+     "start": 8.578,
+     "end": 8.765
+    },
+    {
+     "text": "and",
+     "start": 9.3,
+     "end": 9.505
+    },
+    {
+     "text": "as",
+     "start": 9.505,
+     "end": 9.657
+    },
+    {
+     "text": "an",
+     "start": 9.657,
+     "end": 9.746
+    },
+    {
+     "text": "indie",
+     "start": 9.746,
+     "end": 10.041
+    },
+    {
+     "text": "game",
+     "start": 10.041,
+     "end": 10.273
+    },
+    {
+     "text": "developer",
+     "start": 10.273,
+     "end": 10.79
+    },
+    {
+     "text": "I'd",
+     "start": 10.79,
+     "end": 10.942
+    },
+    {
+     "text": "really",
+     "start": 10.942,
+     "end": 11.299
+    },
+    {
+     "text": "love",
+     "start": 11.299,
+     "end": 11.531
+    },
+    {
+     "text": "your",
+     "start": 11.531,
+     "end": 11.754
+    },
+    {
+     "text": "support",
+     "start": 11.754,
+     "end": 12.173
+    },
+    {
+     "text": "if",
+     "start": 12.173,
+     "end": 12.325
+    },
+    {
+     "text": "you",
+     "start": 12.325,
+     "end": 12.503
+    },
+    {
+     "text": "do.",
+     "start": 12.503,
+     "end": 12.655
+    },
+    {
+     "text": "All",
+     "start": 13.2,
+     "end": 13.406
+    },
+    {
+     "text": "of",
+     "start": 13.406,
+     "end": 13.522
+    },
+    {
+     "text": "the",
+     "start": 13.522,
+     "end": 13.701
+    },
+    {
+     "text": "footage",
+     "start": 13.701,
+     "end": 13.969
+    },
+    {
+     "text": "you've",
+     "start": 13.969,
+     "end": 14.282
+    },
+    {
+     "text": "seen",
+     "start": 14.282,
+     "end": 14.523
+    },
+    {
+     "text": "in",
+     "start": 14.523,
+     "end": 14.649
+    },
+    {
+     "text": "this",
+     "start": 14.649,
+     "end": 14.845
+    },
+    {
+     "text": "video",
+     "start": 14.845,
+     "end": 15.113
+    },
+    {
+     "text": "is",
+     "start": 15.113,
+     "end": 15.265
+    },
+    {
+     "text": "from",
+     "start": 15.265,
+     "end": 15.507
+    },
+    {
+     "text": "the",
+     "start": 15.507,
+     "end": 15.686
+    },
+    {
+     "text": "game",
+     "start": 15.686,
+     "end": 15.945
+    },
+    {
+     "text": "and",
+     "start": 16.08,
+     "end": 16.308
+    },
+    {
+     "text": "the",
+     "start": 16.308,
+     "end": 16.536
+    },
+    {
+     "text": "original",
+     "start": 16.536,
+     "end": 17.022
+    },
+    {
+     "text": "tech",
+     "start": 17.022,
+     "end": 17.3
+    },
+    {
+     "text": "demo",
+     "start": 17.3,
+     "end": 17.578
+    },
+    {
+     "text": "I",
+     "start": 17.578,
+     "end": 17.687
+    },
+    {
+     "text": "made.",
+     "start": 17.687,
+     "end": 17.965
+    }
+   ],
+   "transcribed": true
+  }
+ ],
+ "bin": [
+  "mwt3fbff82yr",
+  "mwt3fbedzc39",
+  "mwt3fbgc7pia",
+  "mwt3fbh2diy4",
+  "mwt3fbjeimlb",
+  "mwt3fbhghme5",
+  "mwt3fblwxp24",
+  "mwt3fbk5ss33",
+  "mwt3fbhzffqv",
+  "mwt3fbim53bx",
+  "mx0xuueh1g63",
+  "mx0z87r7waqf"
+ ],
+ "voice": {
+  "captionNudgeMs": -50,
+  "tidy": true,
+  "denoise": 1
+ },
+ "music": {
+  "song": "generated/score-how-my-youtube-script-turned-into-a-video-game-long-r1-s35730-1uaxhoy.wav",
+  "from": 0,
+  "level": 0.15,
+  "at": 17.133
+ },
+ "overlay": {
+  "id": "o1",
+  "cards": [
+   {
+    "id": "g9t0v60b",
+    "kind": "chapter",
+    "text": "Humble Beginnings",
+    "n": 2,
+    "at": 78.001,
+    "seconds": 3.5,
+    "place": "full",
+    "beat": "87cw7onc"
+   },
+   {
+    "id": "1nyjfaow",
+    "kind": "chapter",
+    "text": "The Game",
+    "n": 3,
+    "at": 194.621,
+    "seconds": 3.5,
+    "place": "full",
+    "beat": "r6sme9g1"
+   },
+   {
+    "id": "81gzk91z",
+    "kind": "chapter",
+    "text": "The Re-writes",
+    "n": 4,
+    "at": 292.741,
+    "seconds": 3.5,
+    "place": "full",
+    "beat": "cpguxwc2"
+   },
+   {
+    "id": "j1eq9uig",
+    "kind": "chapter",
+    "text": "On Repeat",
+    "n": 5,
+    "at": 389.556,
+    "seconds": 3.5,
+    "place": "full",
+    "beat": "nv6kyrnu"
+   },
+   {
+    "id": "ax73m573",
+    "kind": "chapter",
+    "text": "Conclusion",
+    "n": 6,
+    "at": 467.226,
+    "seconds": 3.5,
+    "place": "full",
+    "beat": "xizvynvb"
+   }
+  ]
+ },
+ "markers": [
+  {
+   "id": "4lt5aabd",
+   "at": 0
+  },
+  {
+   "id": "ee1xpreu",
+   "at": 9.405
+  },
+  {
+   "id": "txx6f1rr",
+   "at": 25.328
+  },
+  {
+   "id": "k6hy5ha8",
+   "at": 45.353
+  },
+  {
+   "id": "rwcb49jd",
+   "at": 64.368
+  },
+  {
+   "id": "zqb2k4k9",
+   "at": 76.443
+  },
+  {
+   "id": "03ac6x6b",
+   "at": 92.538
+  },
+  {
+   "id": "i2f7s7ch",
+   "at": 110.113
+  },
+  {
+   "id": "wadxc7ty",
+   "at": 123.248
+  },
+  {
+   "id": "z46nw99l",
+   "at": 138.663
+  },
+  {
+   "id": "n4b94vo9",
+   "at": 150.338
+  },
+  {
+   "id": "63twwhdo",
+   "at": 163.463
+  },
+  {
+   "id": "9ljmuz3q",
+   "at": 180.988
+  },
+  {
+   "id": "l7nynfig",
+   "at": 198.483
+  },
+  {
+   "id": "agbkbp71",
+   "at": 214.018
+  },
+  {
+   "id": "lb55jod1",
+   "at": 225.873
+  },
+  {
+   "id": "8wo15ui5",
+   "at": 246.918
+  },
+  {
+   "id": "mojgy0h1",
+   "at": 261.233
+  },
+  {
+   "id": "viw105s4",
+   "at": 279.108
+  },
+  {
+   "id": "0j6sve9n",
+   "at": 291.553
+  },
+  {
+   "id": "3biisjik",
+   "at": 310.638
+  },
+  {
+   "id": "dtg3j3lm",
+   "at": 334.623
+  },
+  {
+   "id": "ugqg7tz1",
+   "at": 351.948
+  },
+  {
+   "id": "9vqm9zyv",
+   "at": 375.923
+  },
+  {
+   "id": "xctsd32b",
+   "at": 400.008
+  },
+  {
+   "id": "cpjgwvim",
+   "at": 417.683
+  },
+  {
+   "id": "59cf6zwq",
+   "at": 432.078
+  },
+  {
+   "id": "0goju4og",
+   "at": 453.593
+  },
+  {
+   "id": "5ja5z69i",
+   "at": 468.648
+  },
+  {
+   "id": "isqiifpk",
+   "at": 486.423
+  }
+ ],
+ "slide": 0.4,
+ "layers": "cover",
+ "createdAt": "2026-11-27T23:18:27.029Z",
+ "updatedAt": "2026-11-28T22:51:45.867Z"
+}

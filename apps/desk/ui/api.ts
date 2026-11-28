@@ -6,14 +6,14 @@ import type { Batch, Render } from "../lib/renders";
 import type { PlanState, Script, ScriptPatch, ScriptSummary, ShortRender, ShortsState } from "../lib/scripts";
 import type { RenderShortsResult, ShortPreview } from "../lib/scriptSteps";
 import type { ResearchState, ScriptResearch } from "../lib/research";
-import type { DocEntry } from "../lib/doc";
+import type { DocEntry, DocTab } from "../lib/doc";
 /** A script's newest edit's score (lib/score.ts). */
 export type ScoreState = { seq: string; file: string; seed: number; state: "making" | "ready" | "failed"; label?: string; error?: string };
 /** A score on disk, for the list of past ones (lib/score.ts). */
 export type ScoreListing = { file: string; seq: string; seed: number; label?: string; at: string };
 import type { Platform, Post, Schedule } from "../lib/schedule";
 import type { CleanupSpec, FootageSidecar } from "../lib/sidecar";
-import type { Sequence, Take, VoiceOver } from "@heroic/voiceover";
+import { type Sequence, type Take, type VoiceOver, bankIdOf } from "@heroic/voiceover";
 import type { VoiceSummary } from "../lib/voice";
 import type { WhisperStatus } from "../lib/whisper";
 
@@ -107,8 +107,8 @@ export const gameApi = (game: string) => {
     /** A new, empty edit (Make's Start a timeline). */
     newSequence: (name?: string) => post(`${base}/sequences`, { name }).then((r) => j<SavedSequence>(r)),
     /** A recording off the mic (or an audio file) → a take for this edit. The page puts it on a track. */
-    addSequenceTake: (id: string, audio: Blob, opts: { tidy: boolean; denoise?: number; ext?: string }) =>
-      fetch(`${base}/sequences/${enc(id)}/takes?tidy=${opts.tidy ? 1 : 0}&denoise=${opts.denoise ?? 0}&ext=${enc(opts.ext ?? "wav")}`, { method: "POST", headers: { "content-type": "application/octet-stream" }, body: audio }).then((r) => j<Take>(r)),
+    addSequenceTake: (id: string, audio: Blob, opts: { tidy: boolean; denoise?: number; ext?: string; /** Music or a sound effect, not speech. */ sound?: boolean }) =>
+      fetch(`${base}/sequences/${enc(id)}/takes?tidy=${opts.tidy ? 1 : 0}&denoise=${opts.denoise ?? 0}&ext=${enc(opts.ext ?? "wav")}${opts.sound ? "&sound=1" : ""}`, { method: "POST", headers: { "content-type": "application/octet-stream" }, body: audio }).then((r) => j<Take>(r)),
     transcribeTake: (id: string, take: Take) => post(`${base}/sequences/${enc(id)}/transcribe`, take).then((r) => j<Take>(r)),
     /** The edit's takes made to sound another way: tidied or not, the background noise down (0–3) or not. */
     sequenceSound: (id: string, takes: Take[], want: { tidy: boolean; denoise?: number }) => post(`${base}/sequences/${enc(id)}/sound`, { takes, ...want }).then((r) => j<Take[]>(r)),
@@ -164,8 +164,10 @@ export const gameApi = (game: string) => {
     script: (id: string) => fetch(`${base}/scripts/${enc(id)}`).then((r) => j<Script & { pending: string[]; castMaking: string[]; score: ScoreState | null; researching: ResearchState | null; planning: PlanState | null; finding: ShortsState | null; rendering: Record<string, ShortRender> }>(r)),
     /** The Google Docs in the game's scripts folder (docs/design/desk-docs.md). */
     docs: (fresh = false) => fetch(`${base}/docs${fresh ? "?fresh=1" : ""}`).then((r) => j<{ docs: DocEntry[] }>(r)),
-    /** Pull a Doc into a script (`doc` links it; without, the latest of the one it's linked to). */
-    pullDoc: (id: string, doc?: string) => post(`${base}/scripts/${enc(id)}/doc`, doc ? { id: doc } : {}).then((r) => j<Script>(r)),
+    /** A Doc's tabs, in the order Docs shows them (none when it only has the one). */
+    docTabs: (doc: string) => fetch(`${base}/docs/${enc(doc)}/tabs`).then((r) => j<{ tabs: DocTab[] }>(r)),
+    /** Pull a Doc into a script (`doc` links it, only its `tab` if one's named; without, the latest of the one it's linked to). */
+    pullDoc: (id: string, doc?: string, tab?: { id: string; name: string }) => post(`${base}/scripts/${enc(id)}/doc`, doc ? { id: doc, ...(tab ? { tab: { id: tab.id, name: tab.name } } : {}) } : {}).then((r) => j<Script>(r)),
     unlinkDoc: (id: string) => fetch(`${base}/scripts/${enc(id)}/doc`, { method: "DELETE" }).then((r) => j<Script>(r)),
     /** Drive's modified time for the script's Doc now (null when it isn't linked or isn't there). */
     docModified: (id: string) => fetch(`${base}/scripts/${enc(id)}/doc`).then((r) => j<{ modified: string | null }>(r)),
@@ -173,8 +175,8 @@ export const gameApi = (game: string) => {
     research: (id: string) => post(`${base}/scripts/${enc(id)}/research`).then((r) => j<ResearchState>(r)),
     /** Tom's call on one finding: accept, reject, his words, or where a lost one goes. */
     decideFinding: (id: string, finding: string, d: { status?: string; text?: string; anchor?: string }) => post(`${base}/scripts/${enc(id)}/research/decide`, { finding, ...d }).then((r) => j<ScriptResearch>(r)),
-    /** The newest edit's score made again; `another` = a new seed. */
-    remakeScore: (id: string, another: boolean) => post(`${base}/scripts/${enc(id)}/score`, { another }).then((r) => j<Script>(r)),
+    /** The newest edit's score made again; `another` = a new seed. `seq`: the edit it's asked for (the editor's), refused if that isn't the newest. */
+    remakeScore: (id: string, another: boolean, seq?: string) => post(`${base}/scripts/${enc(id)}/score`, { another, ...(seq ? { seq } : {}) }).then((r) => j<Script>(r)),
     /** One of the script's edits binned (into the sequences' .trash) and off its list. */
     binScriptEdit: (id: string, seq: string) => fetch(`${base}/scripts/${enc(id)}/sequences/${enc(seq)}`, { method: "DELETE" }).then((r) => j<Script>(r)),
     /** Every score made for the script's edits still on disk, newest first. */
@@ -188,7 +190,7 @@ export const gameApi = (game: string) => {
     organise: (id: string) => post(`${base}/scripts/${enc(id)}/organise`).then((r) => j<{ script: Script; made: { cut: string; title: string; id: string; missing: string[]; conflicts: { beat: string; takes: string[] }[]; youtube: string }[] }>(r)),
     /** The story (docs/design/desk-ascii-scripts.md § Pictures): world, cast, chapters and a scene line a beat, in one call in the background; the script's `planning` says how it's going. */
     /** `fresh`: keep only the world line; a new look and cast in the script's picture style. */
-    planStory: (id: string, fresh = false, style?: string) => post(`${base}/scripts/${enc(id)}/story`, { fresh, ...(style ? { style } : {}) }).then((r) => j<PlanState>(r)),
+    planStory: (id: string, fresh = false, style?: string, visuals?: string) => post(`${base}/scripts/${enc(id)}/story`, { fresh, ...(style ? { style } : {}), ...(visuals ? { visuals } : {}) }).then((r) => j<PlanState>(r)),
     /** The prompts from the story; `all` = every beat again. A batch of beats a call in the background, each landing on the beats as it's done. */
     writePrompts: (id: string, all = false) => post(`${base}/scripts/${enc(id)}/prompts${all ? "?all=1" : ""}`).then((r) => j<PlanState>(r)),
     /** Pictures made in the background: every one not yet made, or another try at exactly `only`. */
@@ -258,7 +260,10 @@ export const usesRecording = (s: Pick<Sequence, "video">, src: string) => s.vide
 export const asClips = (api: GameApi, game: GameInfo, edits: (SavedSequence & { seconds: number })[]): Clip[] =>
   edits.map((s) => {
     const first = firstClipOf(s);
-    const file = first ? first.src.replace(`${game.footagePublic}/`, "") : "";
+    // The first clip's picture: a banked video's (straight from R2), or a recording's in the game's footage.
+    const banked = first ? bankIdOf(first.src) : undefined;
+    const file = first && !banked ? first.src.replace(`${game.footagePublic}/`, "") : "";
+    const mid = first ? Math.min((first.start + first.end) / 2, first.start + 3) : 0;
     return {
       file: `seq:${s.id}`,
       facts: { seconds: s.seconds, width: 1080, height: 1920, fps: game.fps, recordedAt: s.updatedAt.slice(0, 19), bytes: 0 },
@@ -269,8 +274,8 @@ export const asClips = (api: GameApi, game: GameInfo, edits: (SavedSequence & { 
       cropBottom: 0,
       muted: false,
       path: s.path,
-      thumb: file ? api.clipThumb(file, Math.min((first!.start + first!.end) / 2, first!.start + 3)) : undefined,
-      video: file ? api.clipUrl(file) : undefined,
+      thumb: banked ? `/api/bank/assets/${enc(banked)}/frame?at=${mid.toFixed(1)}` : file ? api.clipThumb(file, mid) : undefined,
+      video: banked ? `/api/bank/assets/${enc(banked)}/video` : file ? api.clipUrl(file) : undefined,
       shots: clipCount(s),
       markers: (s.markers ?? []).map((m) => m.at),
       ...(s.idea ? { idea: s.idea } : {}),

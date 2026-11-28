@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { cleanDocMarkdown, docHeadings, docTitle, forRewrite, spokenText, stripMarks } from "./doc";
+import { cleanDocMarkdown, docHeadings, docTabs, docTitle, docUrl, forRewrite, spokenText, stripMarks } from "./doc";
 import { sentences, weave } from "./research";
 
 // Roughly what Google's markdown export looks like: escaped stops and dashes, bold headings, an inline image with its base64 at the bottom.
@@ -125,5 +125,34 @@ describe("Tom's real Docs", () => {
   test("forRewrite of a plain paste is the paste", () => {
     const paste = "One line.\n\nAnother line.";
     expect(forRewrite(paste)).toBe(paste);
+  });
+});
+
+// The Doc's own page (…/edit), as far as its tabs go: the first command names the first tab, an "ac" adds each one after it.
+const page = (commands: string) => `<script nonce="x">DOCS_modelChunk = {"parts":[{"commands":[${commands},{"ty":"utlp","d":[[[],[1,"en"]]]},{"ty":"is","ibi":1,"s":"Mobile games sure do suck huh?"}]}]};</script>`;
+
+describe("docTabs", () => {
+  test("names every tab, in the order Docs shows them", () => {
+    const tabs = docTabs(page(`{"ty":"mkch","d":[[1,"Tab 1"]]},{"ty":"ac","d":["t.b2d2mxdqccer",[1,"Draft 2"],[2]]},{"ty":"ac","d":["t.4qm6yoosw1c",[1,"Researched draft"],[1]]}`));
+    expect(tabs).toEqual([
+      { id: "t.0", name: "Tab 1", depth: 0 },
+      { id: "t.4qm6yoosw1c", name: "Researched draft", depth: 0 },
+      { id: "t.b2d2mxdqccer", name: "Draft 2", depth: 0 },
+    ]);
+  });
+  test("reads the page's escapes in a name", () => {
+    const tabs = docTabs(page(`{"ty":"mkch","d":[[1,"Tom\\u0027s notes"]]},{"ty":"ac","d":["t.ckhxfvl336v2",[1,"The \\"new\\" angle"],[1]]}`));
+    expect(tabs.map((t) => t.name)).toEqual(["Tom's notes", 'The "new" angle']);
+  });
+  test("a Doc with one tab has none to choose from", () => {
+    expect(docTabs(page(`{"ty":"mkch","d":[[1,"Tab 1"]]}`))).toEqual([]);
+    expect(docTabs("<html>nothing we know</html>")).toEqual([]);
+  });
+});
+
+describe("docUrl", () => {
+  test("opens on the tab when there is one", () => {
+    expect(docUrl({ id: "abc" })).toBe("https://docs.google.com/document/d/abc/edit");
+    expect(docUrl({ id: "abc", tab: { id: "t.ckhxfvl336v2" } })).toBe("https://docs.google.com/document/d/abc/edit?tab=t.ckhxfvl336v2");
   });
 });

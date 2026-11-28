@@ -8,11 +8,29 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import type * as React from "react";
-import { Audio, Sequence, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { Audio, Sequence, continueRender, delayRender, getInputProps, getRemotionEnvironment, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { activeWord, bareWord, pageAt, pagesOf } from "./captions";
 import { duckAt, piecesInVideo, placedWords } from "./timeline";
-import type { Sequence as Seq } from "./sequence";
+import { type Sequence as Seq, bankIdOf } from "./sequence";
 import type { CaptionStyle, Piece, Take, VoiceOver } from "./types";
+
+/**
+ * Where a clip's or a picture's `src` plays from. A file under public/ is
+ * served from there; a web address is used as it is. A video in the footage
+ * bank ("bank:<id>", docs/design/desk-bank-footage.md) plays from the Desk,
+ * which sends the player on to R2: the small copy for a preview in the
+ * Desk's own pages, the render copy for a render. A render runs on its own
+ * server, so it's told where the Desk is (`desk` in its props).
+ */
+export const mediaSrc = (src: string): string => {
+  const id = bankIdOf(src);
+  if (id) {
+    if (!getRemotionEnvironment().isRendering) return `/api/bank/assets/${id}/video`;
+    const desk = String((getInputProps() as { desk?: unknown }).desk ?? "").replace(/\/+$/, "");
+    return `${desk}/api/bank/assets/${id}/video?copy=cut`;
+  }
+  return /^(\/|https?:|blob:)/.test(src) ? src : staticFile(src);
+};
 
 /**
  * The voice-over at `path` (under public/, e.g. "voice/harpoon.json"), or

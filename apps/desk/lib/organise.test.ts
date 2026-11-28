@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test";
+import { CHAPTER_CARD } from "@heroic/ascii-build";
 import type { Word } from "@heroic/voiceover";
 import { KEEP_AFTER, KEEP_BEFORE, matchScript } from "./match";
 import { organiseCut, splitPoint } from "./organise";
+import { planFor } from "./score";
 import { type Cut, type Script, emptyScript } from "./scripts";
 
 const said = (text: string, from = 0, step = 0.3): Word[] => text.split(/\s+/).map((t, i) => ({ text: t, start: from + i * step, end: from + (i + 1) * step - 0.05 }));
@@ -45,6 +47,65 @@ describe("organise", () => {
     expect(cards[1]!.at + cards[1]!.seconds).toBeCloseTo(clips[2]!.at + (clips[2]!.end - clips[2]!.start), 2);
     expect(seq.idea).toBe("s");
     expect(seq.takes.length).toBe(1);
+  });
+
+  test("own footage: no picture cards, the edit covers, every voice clip names its beat, chapters stay", () => {
+    const withPics: Cut = { ...long, beats: long.beats.map((b, i) => ({ ...b, pictures: [{ prompt: "p", candidates: ["cards/x/p.png"], chosen: "cards/x/p.png", look: 3 }], ...(i === 1 ? { chapter: "The first idea" } : {}) })) };
+    const s: Script = { ...script([{ file: "voice/takes/t1.wav", seconds: 30, recordedAt: "", words: said(`${B1} ${B2} ${B3}`, 1), transcribed: true }]), long: withPics, visuals: "footage" };
+    const { seq, missing } = organiseCut(s, withPics, covers(s), { id: "x-long", name: "x" });
+    expect(missing).toEqual([]);
+    expect(seq.layers).toBe("cover");
+    expect(seq.audio[0]!.clips.map((c) => c.beat)).toEqual(["b1", "b2", "b3"]);
+    expect(seq.markers?.length).toBe(3);
+    expect((seq.overlay?.cards ?? []).map((c) => c.kind)).toEqual(["chapter"]);
+    expect(seq.video.every((t) => !t.clips.length)).toBe(true);
+    // The score still has a stretch per beat, the one before a chapter stopping at its card.
+    const plan = planFor(seq, { long: { ...withPics, beats: withPics.beats.map((b, i) => ({ ...b, mood: { mood: i === 2 ? ("tense" as const) : ("focus" as const), intensity: 0.5 } })) } });
+    expect(plan.sections.map((x) => x.mood)).toEqual(["focus", "focus", "tense"]);
+    const chapter = seq.overlay!.cards[0]!;
+    expect(plan.sections[0]!.end).toBeCloseTo(plan.bodyStart + chapter.at, 2);
+    expect(plan.breaks?.length).toBe(1);
+    expect(plan.sections[1]!.end).toBeCloseTo(plan.sections[2]!.start, 2);
+  });
+
+  test("own footage with several chapters: each card stays a card's length, and the score only breathes that long", () => {
+    // A fourth beat, so the two chapters are far enough apart to both stand.
+    const B4 = "So I threw nearly all of that away. What was left was two fighters, one life each, and a ring of sand.";
+    const four = [...long.beats, { id: "b4", text: B4, card: { kind: "none" as const } }];
+    const chaptered: Cut = { ...long, beats: four.map((b, i) => ({ ...b, mood: { mood: "focus" as const, intensity: 0.5 }, ...(i === 1 || i === 3 ? { chapter: `Part ${i + 1}` } : {}) })) };
+    const s: Script = { ...script([{ file: "voice/takes/t1.wav", seconds: 60, recordedAt: "", words: said(`${B1} ${B2} ${B3} ${B4}`, 1), transcribed: true }]), long: chaptered, visuals: "footage" };
+    const { seq } = organiseCut(s, chaptered, covers(s), { id: "x-long", name: "x" });
+    const chapters = seq.overlay!.cards.filter((c) => c.kind === "chapter");
+    expect(chapters.length).toBe(2);
+    // Once the first was stretched to the second, and the score held one chord across the whole chapter.
+    expect(chapters.map((c) => c.seconds)).toEqual([CHAPTER_CARD, CHAPTER_CARD]);
+    const plan = planFor(seq, { long: chaptered });
+    expect(plan.breaks!.map((b) => r3(b.end - b.start))).toEqual([CHAPTER_CARD, CHAPTER_CARD]);
+    // An edit organised before the fix: the card says a whole chapter, the breath is still a card's.
+    const old = { ...seq, overlay: { ...seq.overlay!, cards: seq.overlay!.cards.map((c, i) => (i === 0 ? { ...c, seconds: chapters[1]!.at - c.at } : c)) } };
+    expect(planFor(old, { long: chaptered })).toEqual(plan);
+  });
+
+  test("a bed brought in later: the score is planned from where it comes in", () => {
+    const moods: Cut = { ...long, beats: long.beats.map((b, i) => ({ ...b, mood: { mood: i === 2 ? ("tense" as const) : ("focus" as const), intensity: 0.5 }, ...(i === 2 ? { chapter: "The end" } : {}) })) };
+    const s: Script = { ...script([{ file: "voice/takes/t1.wav", seconds: 60, recordedAt: "", words: said(`${B1} ${B2} ${B3}`, 1, 0.8), transcribed: true }]), long: moods, visuals: "footage" };
+    const { seq } = organiseCut(s, moods, covers(s), { id: "x-long", name: "x" });
+    const whole = planFor(seq, { long: moods });
+    const at = 5;
+    const late = planFor({ ...seq, music: { song: "generated/score-x.wav", from: 0, level: 0.1, at } }, { long: moods });
+    const t0 = whole.bodyStart + at;
+    // Its clock starts where the bed does: no title under it, and it still ends with the video.
+    expect(late.bodyStart).toBe(0);
+    expect(late.seconds).toBeCloseTo(whole.seconds - t0, 3);
+    expect(late.endCard!).toBeCloseTo(whole.endCard! - t0, 3);
+    // The beat it comes in under starts the piece; the rest sit where they did, on its clock.
+    expect(late.sections.map((x) => x.mood)).toEqual(["focus", "focus", "tense"]);
+    expect(late.sections[0]!.start).toBe(0);
+    expect(late.sections[2]!.start).toBeCloseTo(whole.sections[2]!.start - t0, 3);
+    expect(late.breaks![0]!.start).toBeCloseTo(whole.breaks![0]!.start - t0, 3);
+    // Brought in after the first beat is done: that beat is left out.
+    const later = planFor({ ...seq, music: { song: "generated/score-x.wav", from: 0, level: 0.1, at: seq.audio[0]!.clips[1]!.at + 1 } }, { long: moods });
+    expect(later.sections.length).toBe(2);
   });
 
   test("two takes: one each; a beat nobody read is missing", () => {

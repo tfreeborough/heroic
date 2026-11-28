@@ -17,10 +17,10 @@ import { existsSync, mkdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import ffmpegPath from "ffmpeg-static";
 import type { GameConfig } from "../game";
-import { exec } from "./exec";
+import { exec, watched } from "./exec";
 import { ffprobe } from "./ffmpeg";
 import { footageDir, listClips, writeSidecar } from "./footage";
-import { freshSidecar } from "./sidecar";
+import { type FootageSidecar, freshSidecar } from "./sidecar";
 
 /** The tallest a converted import is. */
 export const IMPORT_MAX_H = 1440;
@@ -69,43 +69,58 @@ export const startImport = async (g: GameConfig, name: string, req: Request, she
   return job;
 };
 
-const convert = async (g: GameConfig, job: ImportJob, original: string) => {
+/** A convert that isn't a plain drop: a video from the footage bank (docs/design/desk-assets.md), read straight from R2, maybe only a stretch of it. */
+export type ConvertFrom = {
+  /** How long the source is (it isn't on disk to measure). */
+  seconds: number;
+  /** Only this stretch of it, in seconds. */
+  start?: number;
+  end?: number;
+  /** When it was recorded or added, ISO. */
+  recordedAt: string;
+  /** Laid over the fresh sidecar (its title, note, the link back to the bank). */
+  sidecar: Partial<FootageSidecar>;
+};
+
+/** A job for something on its way into the footage dir that isn't a browser upload. The Clips page shows it like any import. */
+export const newImportJob = (g: GameConfig, name: string, shelf = ""): ImportJob => {
+  const job: ImportJob = { id: crypto.randomUUID(), game: g.id, name, ...(shelf ? { shelf } : {}), state: "uploaded", progress: 0, startedAt: Date.now() };
+  importJobs.set(job.id, job);
+  return job;
+};
+
+/** Convert `original` (a file, or a link ffmpeg can read) into the footage dir and file it. */
+export const convert = async (g: GameConfig, job: ImportJob, original: string, from?: ConvertFrom) => {
   job.state = "converting";
-  const src = ffprobe(original);
+  const whole = from ? { seconds: from.seconds } : ffprobe(original);
+  const start = Math.max(0, from?.start ?? 0);
+  const end = Math.min(whole.seconds, from?.end ?? whole.seconds);
+  const ranged = from !== undefined && (start > 0 || end < whole.seconds);
+  const src = { seconds: ranged ? end - start : whole.seconds };
   const out = freeName(g, job.name);
   const tmp = join(footageDir(g), `.${out}.partial`);
   const args = [
-    "-y", "-nostdin", "-v", "error", "-i", original,
+    "-y", "-nostdin", "-v", "error", ...(ranged ? ["-ss", start.toFixed(2), "-to", end.toFixed(2)] : []), "-i", original,
     // Constant frame rate, even dimensions, never taller than IMPORT_MAX_H.
     "-vf", `fps=${g.fps},scale=-2:'min(${IMPORT_MAX_H},ih)':flags=lanczos,format=yuv420p`,
     "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
     "-c:a", "aac", "-b:a", "160k",
     "-movflags", "+faststart", "-progress", "pipe:1", "-f", "mp4", tmp,
   ];
-  const p = Bun.spawn([ffmpegPath ?? "ffmpeg", ...args], { stdout: "pipe", stderr: "pipe" });
-  // -progress writes key=value lines; out_time_us is how far it's got.
-  const reader = p.stdout.getReader();
-  const text = new TextDecoder();
-  let buf = "";
-  for (;;) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    buf += text.decode(value, { stream: true });
-    const lines = buf.split("\n");
-    buf = lines.pop() ?? "";
-    for (const l of lines) {
-      const m = /^out_time_us=(\d+)/.exec(l);
-      if (m && src.seconds > 0) job.progress = Math.min(0.99, Number(m[1]) / 1e6 / src.seconds);
-    }
-  }
-  const [err, code] = await Promise.all([new Response(p.stderr).text(), p.exited]);
+  // Progress through `watched` (a file, not a stream reader): reading the child's stdout with a reader crashed the Desk on Bun 1.2.
+  const { code, err } = await watched([ffmpegPath ?? "ffmpeg", ...args], `${tmp}.progress`, (l) => {
+    // -progress writes key=value lines; out_time_us is how far it's got.
+    const m = /^out_time_us=(\d+)/.exec(l);
+    if (m && src.seconds > 0) job.progress = Math.min(0.99, Number(m[1]) / 1e6 / src.seconds);
+  });
   if (code !== 0) {
     rmSync(tmp, { force: true });
     throw new Error(`the convert failed: ${err.trim().split("\n").slice(-3).join(" ") || `ffmpeg exit ${code}`}`);
   }
   const facts = ffprobe(tmp);
   // The sidecar first, so a sync that runs meanwhile never gives it a phone's crop.
-  writeSidecar(g, { ...freshSidecar(out, { ...facts, recordedAt: recordedAt(job.name, statSync(original).mtime), bytes: statSync(tmp).size }), cropTop: 0, cropBottom: 0, note: "", imported: original.slice(footageDir(g).length + 1), ...(job.shelf ? { shelf: job.shelf } : {}) });
+  if (from) writeSidecar(g, { ...freshSidecar(out, { ...facts, recordedAt: from.recordedAt, bytes: statSync(tmp).size }), cropTop: 0, cropBottom: 0, ...from.sidecar, ...(job.shelf ? { shelf: job.shelf } : {}) });
+  else writeSidecar(g, { ...freshSidecar(out, { ...facts, recordedAt: recordedAt(job.name, statSync(original).mtime), bytes: statSync(tmp).size }), cropTop: 0, cropBottom: 0, note: "", imported: original.slice(footageDir(g).length + 1), ...(job.shelf ? { shelf: job.shelf } : {}) });
   renameSync(tmp, join(footageDir(g), out));
   job.file = out;
   job.progress = 1;

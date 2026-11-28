@@ -10,6 +10,12 @@ import { renderMedia, renderStill, selectComposition } from "@remotion/renderer"
 import type { GameConfig } from "../game";
 import { thumbnail } from "./ffmpeg";
 
+/**
+ * Where this Desk answers, for a render to play footage from the bank through (docs/design/desk-bank-footage.md): a
+ * render runs on Remotion's own little server, so "bank:<id>" has to be told where the Desk is.
+ */
+export const deskOrigin = (): string => `http://localhost:${Number(process.env.DESK_PORT ?? 3400)}`;
+
 export const rendersDir = (g: GameConfig) => {
   const d = join(g.root, g.rendersDir);
   mkdirSync(d, { recursive: true });
@@ -118,7 +124,7 @@ export const startRender = (g: GameConfig, req: { template: string; props: Recor
       job.state = "bundling";
       const serveUrl = await getBundle(g, (p) => (job.progress = p * 0.2));
       job.state = "rendering";
-      const inputProps = { ...req.props, format: req.format };
+      const inputProps = { ...req.props, format: req.format, desk: deskOrigin() };
       const composition = await selectComposition({ serveUrl, id: req.template, inputProps });
       const out = join(dir, `${slug}.mp4`);
       await renderMedia({
@@ -160,7 +166,7 @@ export const startRender = (g: GameConfig, req: { template: string; props: Recor
 /** One PNG frame of a template — a thumbnail or a Reddit image. */
 export const renderStillTo = async (g: GameConfig, req: { template: string; props: Record<string, unknown>; format: string; frame: number; out: string }) => {
   const serveUrl = await getBundle(g, () => {});
-  const inputProps = { ...req.props, format: req.format };
+  const inputProps = { ...req.props, format: req.format, desk: deskOrigin() };
   const composition = await selectComposition({ serveUrl, id: req.template, inputProps });
   await renderStill({ composition, serveUrl, output: req.out, inputProps, frame: Math.min(req.frame, composition.durationInFrames - 1) });
 };

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { type Binned, type Clip, type GameApi, type GameInfo, type ImportJob, type SavedSequence, clipCount, firstClipOf, fmtDate, fmtSeconds, isVoiced, kindOf, shelfLabel, sourceCount, usesRecording } from "./api";
 import { editOf, go } from "./App";
 import { ClipPicker } from "./ClipPicker";
+import { bankIdOf } from "@heroic/voiceover";
+import { bank } from "./bank";
 
 const stem = (file: string) => file.replace(/\.[^.]+$/, "");
 /** The shelf select's "make one" entry. */
@@ -159,14 +161,15 @@ export const Clips: React.FC<{ game: GameInfo; api: GameApi }> = ({ game, api })
 
   const editCard = (e: SavedSequence & { seconds: number }) => {
     const first = firstClipOf(e);
-    const firstFile = first ? first.src.replace(`${game.footagePublic}/`, "") : "";
+    const banked = first ? bankIdOf(first.src) : undefined;
+    const firstFile = first && !banked ? first.src.replace(`${game.footagePublic}/`, "") : "";
     const sources = sourceCount(e);
     const clipsIn = clipCount(e);
     const open = () => go({ name: "edit", id: e.id });
     return (
       <div className="card" key={e.id}>
         <div className="thumb" onClick={open} style={{ cursor: "pointer" }}>
-          {firstFile ? <img src={api.clipThumb(firstFile, Math.min((first!.start + first!.end) / 2, first!.start + 3))} alt="" loading="lazy" /> : null}
+          {banked ? <img src={bank.frameAt(banked, Math.min((first!.start + first!.end) / 2, first!.start + 3))} alt="" loading="lazy" /> : firstFile ? <img src={api.clipThumb(firstFile, Math.min((first!.start + first!.end) / 2, first!.start + 3))} alt="" loading="lazy" /> : null}
         </div>
         <div className="body">
           <div className="title">{e.name}</div>

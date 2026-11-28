@@ -4,14 +4,15 @@ import type { Cover } from "../lib/match";
 import { go } from "./App";
 import { Markdown } from "./markdown";
 import { type Palette, PicturesStep } from "./Pictures";
+import { FootageStep, VisualsSwitch } from "./Footage";
 import { ThumbnailsStep, Titles } from "./Thumbnails";
 import { WriteupStep } from "./Writeup";
 import { Prompter, coversOf } from "./Prompter";
 import { ResearchPanel } from "./Research";
 import { DocPicker } from "./DocPicker";
 import { type ResearchState, wovenSource } from "../lib/research";
-import { spokenText } from "../lib/doc";
-import { type Beat, type Cut, type DiffOp, type PlanState, type ScriptTake, pictureStyleOf, type ShortPost, type ShortRender, type ShortsState, SHORT_MAX, SHORT_MIN, SHORT_PIECES, beatText, cutDiff, cutText, isStale, newId, hookBeats, longEdits, nudgeShort, paragraphs, piecesOf, refsOf, sentencesOf, shortRefsLabel, shortSeconds, toggleSentence, sourcesForYouTube, sourcesList, spokenSeconds, withHook } from "../lib/scripts";
+import { type DocTab, docUrl, spokenText } from "../lib/doc";
+import { type Beat, type Cut, type DiffOp, type PlanState, type ScriptTake, pictureStyleOf, type ShortPost, type ShortRender, type ShortsState, SHORT_MAX, SHORT_MIN, SHORT_PIECES, beatText, cutDiff, cutText, isStale, newId, hookBeats, longEdits, nudgeShort, paragraphs, piecesOf, refsOf, sentencesOf, shortRefsLabel, shortSeconds, toggleSentence, sourcesForYouTube, sourcesList, spokenSeconds, visualsOf, withHook } from "../lib/scripts";
 
 /**
  * The Scripts tab (docs/design/desk-scripts.md): the list down the left
@@ -70,12 +71,12 @@ export const Scripts: React.FC<{ game: GameInfo; api: GameApi; id?: string; stag
     }
   };
 
-  /** A new script from a Google Doc: made, then the Doc pulled into it. */
-  const fromDoc = async (doc: { id: string; name: string }) => {
+  /** A new script from a Google Doc (one tab of it, if it has tabs): made, then the Doc pulled into it. */
+  const fromDoc = async (doc: { id: string; name: string }, tab?: DocTab) => {
     setPicking(false);
     try {
       const s = await api.addScript(doc.name);
-      await api.pullDoc(s.id, doc.id);
+      await api.pullDoc(s.id, doc.id, tab);
       await refresh();
       go({ name: "scripts", id: s.id });
     } catch (e) {
@@ -113,7 +114,7 @@ export const Scripts: React.FC<{ game: GameInfo; api: GameApi; id?: string; stag
       <button className="ghost small" onClick={() => setPicking(true)} title="A new script from a Google Doc in the Video Scripts folder: its headings and formatting come with it, and Pull the latest replaces re-pasting.">
         From a Google Doc…
       </button>
-      {picking ? <DocPicker api={api} onPick={(d) => void fromDoc(d)} onClose={() => setPicking(false)} /> : null}
+      {picking ? <DocPicker api={api} onPick={(d, tab) => void fromDoc(d, tab)} onClose={() => setPicking(false)} /> : null}
       {msg ? <div className="warn small">{msg}</div> : null}
       {open.length === 0 ? <div className="muted small">Nothing waiting.</div> : open.map(row)}
       {done.length ? (
@@ -457,11 +458,19 @@ const ScriptPage: React.FC<{ api: GameApi; id: string; stage?: string; claude: b
       .catch((e: Error) => setErr(e.message));
   const beats = s.long?.beats ?? [];
   const pics = beats.flatMap((b) => b.pictures ?? []);
+  // Cut from his own footage (docs/design/desk-own-footage.md): no pictures, the stage is the music's moods and the chapters.
+  const footage = visualsOf(s) === "footage";
   const hint: Record<Stage, React.ReactNode> = {
     write: !s.source.trim() ? "paste it" : stale && s.long ? <span className="warn">changed since the cut</span> : `${clock(spokenSeconds(spokenText(s.source)))} read aloud`,
     cut: s.long ? `${beats.length} beats · ${clock(spokenSeconds(cutText(s, s.long)))}` : "after the rewrite",
     pictures:
-      planning?.state === "running"
+      footage
+        ? planning?.state === "running"
+          ? "planning the music"
+          : beats.some((b) => b.mood)
+            ? `moods planned · ${beats.filter((b) => b.chapter?.trim()).length} chapters`
+            : "your own footage"
+        : planning?.state === "running"
         ? planning.stage === "story"
           ? "planning the story"
           : `writing prompts ${planning.done}/${planning.total}`
@@ -519,7 +528,7 @@ const ScriptPage: React.FC<{ api: GameApi; id: string; stage?: string; claude: b
       <nav className="stage-bar">
         {STAGES.map(([k, label]) => (
           <button key={k} className={`stage-tab${at === k ? " on" : ""}`} disabled={!s.long && k !== "write"} onClick={() => goStage(k)} title={!s.long && k !== "write" ? "Rewrite the script into beats first" : undefined}>
-            <span className="stage-name">{label}</span>
+            <span className="stage-name">{k === "pictures" && footage ? "Footage" : label}</span>
             <span className="stage-hint">{hint[k]}</span>
           </button>
         ))}
@@ -535,9 +544,10 @@ const ScriptPage: React.FC<{ api: GameApi; id: string; stage?: string; claude: b
                 <div className="row between small" style={{ flexWrap: "wrap", gap: 8 }}>
                   <span className="muted">
                     From the Google Doc{" "}
-                    <a href={`https://docs.google.com/document/d/${s.doc.id}/edit`} target="_blank" rel="noreferrer">
+                    <a href={docUrl(s.doc)} target="_blank" rel="noreferrer">
                       {s.doc.name}
-                    </a>{" "}
+                    </a>
+                    {s.doc.tab ? <span title="The one tab of the Doc this script is. Pull the latest brings in that tab only."> (tab: {s.doc.tab.name})</span> : null}{" "}
                     · pulled {fmtDate(s.doc.pulledAt)}
                     {docChanged ? <span className="warn"> · edited in Drive since</span> : null}
                   </span>
@@ -557,7 +567,7 @@ const ScriptPage: React.FC<{ api: GameApi; id: string; stage?: string; claude: b
                       {busy === "pull" ? "pulling…" : "Pull the latest"}
                     </button>
                     <button className="link small" onClick={() => setPicking(true)}>
-                      a different Doc…
+                      {s.doc.tab ? "a different Doc or tab…" : "a different Doc…"}
                     </button>
                     <button className="link small muted" onClick={() => void step("unlink", () => api.unlinkDoc(id))} title="Forget the Doc: the words stay here and the box is editable again.">
                       unlink
@@ -576,7 +586,7 @@ const ScriptPage: React.FC<{ api: GameApi; id: string; stage?: string; claude: b
                 </div>
               </>
             )}
-            {picking ? <DocPicker api={api} current={s.doc?.id} onPick={(d) => (setPicking(false), void step("pull", () => api.pullDoc(id, d.id)))} onClose={() => setPicking(false)} /> : null}
+            {picking ? <DocPicker api={api} current={s.doc?.id} currentTab={s.doc?.tab?.id} onPick={(d, tab) => (setPicking(false), void step("pull", () => api.pullDoc(id, d.id, tab)))} onClose={() => setPicking(false)} /> : null}
             <div className="row">
               {!s.long ? (
                 <button onClick={() => void step("rewrite", () => api.rewriteScript(id)).then((ok) => ok && goStage("cut"))} disabled={!claude || !s.source.trim() || Boolean(busy)} title={claude ? "" : "Needs ANTHROPIC_API_KEY in apps/desk/.env and a script voice in the game's desk.config"}>
@@ -623,7 +633,24 @@ const ScriptPage: React.FC<{ api: GameApi; id: string; stage?: string; claude: b
       ) : null}
 
       {/* ── Pictures ── */}
-      {at === "pictures" && s.long ? (
+      {at === "pictures" && s.long ? <VisualsSwitch s={s} disabled={Boolean(busy) || planning?.state === "running"} onChange={(visuals) => patch({ visuals })} /> : null}
+      {at === "pictures" && s.long && footage ? (
+        <FootageStep
+          s={s}
+          claude={claude}
+          busy={busy}
+          planning={planning}
+          onPlan={() => {
+            setErr("");
+            void api
+              .planStory(id, false, undefined, "footage")
+              .then(setPlanning)
+              .catch((e: Error) => setErr(e.message));
+          }}
+          onBeat={(beatId, f) => setS((cur) => (cur?.long ? { ...cur, long: { ...cur.long, beats: cur.long.beats.map((b) => (b.id === beatId ? f(b) : b)) } } : cur))}
+        />
+      ) : null}
+      {at === "pictures" && s.long && !footage ? (
         <PicturesStep
           s={s}
           api={api}
@@ -637,7 +664,7 @@ const ScriptPage: React.FC<{ api: GameApi; id: string; stage?: string; claude: b
           onStory={(fresh) => {
             setErr("");
             void api
-              .planStory(id, fresh, pictureStyleOf(s))
+              .planStory(id, fresh, pictureStyleOf(s), "pictures")
               .then(setPlanning)
               .catch((e: Error) => setErr(e.message));
           }}
@@ -699,15 +726,17 @@ const ScriptPage: React.FC<{ api: GameApi; id: string; stage?: string; claude: b
             <div className="row" style={{ gap: 12 }}>
               <button
                 disabled={!s.takes.length || Boolean(busy)}
-                title="The long cut becomes a fresh edit: the takes sliced per beat in order, each beat's chosen picture as a glyph build at its start (a long beat's two split at its middle sentence), a marker per beat. Edits from an earlier run are never touched."
-                onClick={() =>
+                title={footage ? "The long cut becomes a fresh edit: the takes sliced per beat in order, a marker per beat, the chapter cards, and empty video tracks for your footage. Edits from an earlier run are never touched, so footage you've laid stays on the edit you laid it in." : "The long cut becomes a fresh edit: the takes sliced per beat in order, each beat's chosen picture as a glyph build at its start (a long beat's two split at its middle sentence), a marker per beat. Edits from an earlier run are never touched."}
+                onClick={() => {
+                  // Own footage: a fresh edit starts with empty video tracks (bringing the cut across is a later stage of desk-own-footage.md).
+                  if (footage && longEdits(s).length && !confirm("Organise again?\n\nThis makes a new edit with empty video tracks. Footage you've already laid stays on the old edit and doesn't come across yet, so only do this before you start cutting, or if you mean to start the cut again.")) return;
                   void step("organise", async () => {
                     const r = await api.organise(id);
                     setMade(r.made);
                     setTimeout(askScore, 300);
                     return r.script;
-                  })
-                }
+                  });
+                }}
               >
                 {busy === "organise" ? "organising…" : "Organise into an edit"}
               </button>
@@ -730,7 +759,11 @@ const ScriptPage: React.FC<{ api: GameApi; id: string; stage?: string; claude: b
                     {!m.missing.length && !m.conflicts.length ? <span className="muted"> · every beat in</span> : null}
                   </div>
                 ))}
-                <div className="small muted">Open the edit, check it, then Done › to Make with the Beats template: the title builds out of glyphs, then each picture while you say its beat, your words along the foot, a card for each chapter, and the end card.</div>
+                <div className="small muted">
+                  {footage
+                    ? "Open the edit and lay your footage on the video tracks against your voice: S splits a clip at the playhead, drag the pieces where you want them, a higher track covers the ones under it. Then Done › to Make with the Footage template (no glyphs: your footage full frame, your words along the foot, the glyph chapter names and end card), or Beats for the glyph title, chapter cards and end card."
+                    : "Open the edit, check it, then Done › to Make with the Beats template: the title builds out of glyphs, then each picture while you say its beat, your words along the foot, a card for each chapter, and the end card."}
+                </div>
               </div>
             ) : null}
             {longEdits(s).length ? (
@@ -810,6 +843,7 @@ const ScriptPage: React.FC<{ api: GameApi; id: string; stage?: string; claude: b
       ) : null}
 
       {/* ── Shorts: the runs of the long video that stand alone (desk-shorts.md) ── */}
+      {at === "shorts" && s.long && footage ? <div className="warn small">Shorts can't take your footage across from the long edit yet, so one rendered from here is your words over an empty screen. That's the last stage of docs/design/desk-own-footage.md.</div> : null}
       {at === "shorts" && s.long ? (
         <ShortsStage
           api={api}
@@ -1126,7 +1160,7 @@ const YouTubeStep: React.FC<{ youtube?: { description: string; tags: string }; c
 };
 
 /** What the page saves of a script (the server owns the rest). */
-const patchOf = (s: Script): ScriptPatch => ({ title: s.title, source: s.source, long: s.long, shorts: s.shorts, gap: s.gap, takes: s.takes, thumbnails: s.thumbnails, titles: s.titles, youtube: s.youtube, writeup: s.writeup, theme: s.theme ?? "", look: s.look ?? "", cast: s.cast ?? [], ...(s.pictureStyle ? { pictureStyle: s.pictureStyle } : {}) });
+const patchOf = (s: Script): ScriptPatch => ({ title: s.title, source: s.source, long: s.long, shorts: s.shorts, gap: s.gap, takes: s.takes, thumbnails: s.thumbnails, titles: s.titles, youtube: s.youtube, writeup: s.writeup, theme: s.theme ?? "", look: s.look ?? "", cast: s.cast ?? [], ...(s.pictureStyle ? { pictureStyle: s.pictureStyle } : {}), visuals: visualsOf(s) });
 
 /**
  * The Cut stage: the beats down a rail on the left (what the rewrite

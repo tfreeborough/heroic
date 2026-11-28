@@ -6,6 +6,7 @@
 
 export const DEV = {
   game: "BLOOD IN THE SAND",
+  studio: "Free the Borough Games",
   preview: {
     weapon: "WEAPON PREVIEW",
     ability: "ABILITY PREVIEW",

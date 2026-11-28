@@ -34,13 +34,13 @@ export const voiceProps = {
 };
 export type VoiceProps = { voice?: string; captions?: CaptionStyle; voiceVolume?: number; duck?: number; voiceData?: unknown };
 /** The Desk's fields a form never shows. */
-export const EDITOR_ONLY = ["voiceData", "sequenceData"];
+export const EDITOR_ONLY = ["voiceData", "sequenceData", "musicLead"];
 /** In a template's Desk defaults, so the choices survive a template switch. */
 export const voiceDefaults = { voice: "", captions: "tiktok", voiceVolume: 1, duck: DUCK_LEVEL };
 
 const theme: CaptionTheme = { font: SANS, color: palette.bone, active: palette.sand, ink: "#140a04", ground: palette.ink };
 
-export type Voice = { spoken: Spoken | null; pieces: (Piece & { volume?: number; muted?: boolean })[]; duck: (frame: number) => number };
+export type Voice = { spoken: Spoken | null; pieces: (Piece & { volume?: number; muted?: boolean })[]; /** The pieces that are someone talking (not a song or sound effect laid on an audio track): what the music and the footage duck under. */ speech: Piece[]; duck: (frame: number) => number };
 
 /**
  * The voice for this video: the edit's own audio tracks when `seq` has
@@ -54,15 +54,29 @@ export const useVoice = (props: VoiceProps, seq: Playable | null, startFrom: num
   const span = bodyFrames / fps;
   const spoken: Spoken | null = useMemo(() => (own && seq ? { takes: seq.takes, captionNudgeMs: seq.voice.captionNudgeMs, volume: seq.voice.volume } : legacy), [own, seq, legacy]);
   const pieces = useMemo(() => (own && seq ? piecesInVideo(audioPieces(seq), startFrom, span) : legacy ? piecesInVideo(legacy.pieces, startFrom, span) : []), [own, seq, legacy, startFrom, span]);
-  const duck = useDuck(pieces, props.duck ?? DUCK_LEVEL);
-  return { spoken, pieces, duck };
+  const speech = useMemo(() => pieces.filter((p) => !spoken?.takes[p.take]?.sound), [pieces, spoken]);
+  const duck = useDuck(speech, props.duck ?? DUCK_LEVEL);
+  return { spoken, pieces, speech, duck };
 };
 
-/** The song under the video: the edit's music bed when it has one, else the template's own props. */
-export const useBed = (seq: Playable | null, props: { music?: string; musicFrom?: number; musicVolume?: number }): { music?: string; from: number; level?: number } => {
+/**
+ * The song under the video: the edit's music bed when it has one, else the
+ * template's own props. `at` is where it comes in, in the VIDEO's seconds.
+ *
+ * `where` says how the video sits on the edit: `startFrom` seconds into the
+ * edit, behind `open` seconds of title. A bed left at the edit's start
+ * plays from the video's first frame (under the title too); one moved
+ * later in the editor waits for its place. `lead`: seconds of the video
+ * that aren't being shown (the editor's preview of the body alone skips the
+ * title), so a bed that started with the video is already that far in.
+ */
+export const useBed = (seq: Playable | null, props: { music?: string; musicFrom?: number; musicVolume?: number }, where: { startFrom?: number; open?: number; lead?: number } = {}): { music?: string; from: number; at: number; level?: number } => {
   const bed: Music | undefined = seq?.music;
-  if (bed?.song) return { music: bed.song, from: bed.from, level: bed.level };
-  return { music: props.music, from: props.musicFrom ?? 0, level: props.musicVolume };
+  if (!bed?.song) return { music: props.music, from: props.musicFrom ?? 0, at: 0, level: props.musicVolume };
+  if (!bed.at || bed.at <= 0) return { music: bed.song, from: bed.from + (where.lead ?? 0), at: 0, level: bed.level };
+  const late = (where.open ?? 0) + bed.at - (where.startFrom ?? 0);
+  // The video starts past where it came in: it's already playing, that much further on.
+  return late > 0 ? { music: bed.song, from: bed.from, at: late, level: bed.level } : { music: bed.song, from: bed.from - late, at: 0, level: bed.level };
 };
 
 /**

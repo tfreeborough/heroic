@@ -4,6 +4,7 @@
  * duration the render uses, so the in-page preview IS the video. Browser
  * only (desk.config.ts lazy-loads it).
  */
+import { COLD_OPEN } from "@heroic/ascii-build";
 import type { DeskTemplate, VoicePreview } from "../desk/game";
 import { GameplayClip, gameplayClipDurationSeconds, gameplayClipSchema } from "./src/GameplayClip";
 import { HookClip, hookClipDurationSeconds, hookClipSchema, isLoop } from "./src/HookClip";
@@ -11,6 +12,7 @@ import { ListClip, listClipDurationSeconds, listClipSchema } from "./src/ListCli
 import { filledItems, markerWarning, numberOf } from "./src/listTiming";
 import { Spotlight, spotlightSchema, spotlightSeconds } from "./src/Spotlight";
 import { Beats, beatsDurationSeconds, beatsSchema } from "./src/Beats";
+import { Footage, footageDurationSeconds, footageSchema } from "./src/Footage";
 import { Talk, talkDurationSeconds, talkSchema } from "./src/Talk";
 import { MUSIC_LEVEL } from "./src/components";
 import { EDITOR_ONLY, voiceDefaults } from "./src/voice";
@@ -67,7 +69,7 @@ export const TEMPLATES: DeskTemplate[] = [
     }),
     clipKey: "clip",
     uncapped: { durationKey: "durationSeconds", startKey: "startFrom" },
-    defaults: { hook: "", hookFor: 3, look: "bold", follow: "", durationSeconds: 12, startFrom: 0, muted: false, cropTop: 0, cropBottom: 0, ending: "loop", tail: "", loopBlend: 0.3, push: 0, ...musicDefaults, ...voiceDefaults },
+    defaults: { hook: "", hookFor: 3, look: "bold", follow: "", durationSeconds: 12, startFrom: 0, muted: false, cropTop: 0, cropBottom: 0, ending: "loop", brand: "studio", tail: "", loopBlend: 0.3, push: 0, ...musicDefaults, ...voiceDefaults },
     options: { music: songs },
     needsClip: true,
     variants: { key: "hook", suffix: "hook", placeholder: "He had 1 HP. Then the Harpoon." },
@@ -98,7 +100,7 @@ export const TEMPLATES: DeskTemplate[] = [
     }),
     clipKey: "clip",
     uncapped: { durationKey: "durationSeconds", startKey: "startFrom" },
-    defaults: { hook: "", items: [""], order: "down", titleFor: 3, hold: 1.5, showFor: 9, dim: 0.6, look: "bold", durationSeconds: undefined, startFrom: 0, muted: false, cropTop: 0, cropBottom: 0, ending: "loop", push: 0, ...musicDefaults, ...voiceDefaults },
+    defaults: { hook: "", items: [""], order: "down", titleFor: 3, hold: 1.5, showFor: 9, dim: 0.6, look: "bold", durationSeconds: undefined, startFrom: 0, muted: false, cropTop: 0, cropBottom: 0, ending: "loop", brand: "studio", push: 0, ...musicDefaults, ...voiceDefaults },
     options: { music: songs },
     needsClip: true,
     variants: { key: "hook", suffix: "title", placeholder: "3 mistakes I made making my game" },
@@ -133,6 +135,25 @@ export const TEMPLATES: DeskTemplate[] = [
     noClipFill: ["title"],
     uncapped: { durationKey: "durationSeconds", startKey: "startFrom" },
     defaults: { title: "", durationSeconds: 60, startFrom: 0, palette: "matrix", cols: 280, opening: "title", ending: "card", channel: "Free the Borough Games", signoff: "Thanks for watching, and I'll see you in the next one.", ...musicDefaults, musicVolume: 0.1, ...voiceDefaults, voiceVolume: 0.7, captions: "terminal", duck: 1 },
+    options: { music: songs },
+    needsClip: true,
+    voice: true,
+    hide: ["clip", "format", ...EDITOR_ONLY],
+  },
+  {
+    id: "Footage",
+    label: "Footage (long form, no glyphs)",
+    blurb: "A long video you cut by hand from your own footage, played as you cut it: full frame, its own sound under your voice, the edit's music. No glyph title or pictures. Chapter names still build out of glyphs over the dimmed footage (finer than Beats draws them, or plain type if you'd rather), your words run along the foot (the terminal line the editor shows, plain captions, or nothing), and it closes on the end card: the channel name built out of glyphs the same way, your sign-off typed under it, then a still hold for YouTube's end screen (or the whole card in plain type). Made for 16:9.",
+    component: Footage,
+    schema: footageSchema,
+    seconds: (p) => footageDurationSeconds(p as never),
+    clipProps: (clip, clipSeconds) => ({ clip, durationSeconds: Math.max(1, Math.ceil(clipSeconds)), startFrom: 0 }),
+    clipKey: "clip",
+    // Blank: a title card shows the script's title (organise puts it on the edit), not the edit's "· long (run 6)" name.
+    noClipFill: ["title"],
+    uncapped: { durationKey: "durationSeconds", startKey: "startFrom" },
+    // The sound's defaults are Beats' (and the editor preview's), so the mix set by ear in the editor is the one that renders.
+    defaults: { title: "", durationSeconds: 60, startFrom: 0, opening: "none", chapters: "glyphs", chapterCols: 240, ending: "card", endLook: "glyphs", endCols: 250, channel: "Free the Borough Games", signoff: "Thanks for watching, and I'll see you in the next one.", palette: "matrix", ...musicDefaults, musicVolume: 0.1, ...voiceDefaults, voiceVolume: 0.7, captions: "terminal", duck: 1 },
     options: { music: songs },
     needsClip: true,
     voice: true,
@@ -236,5 +257,34 @@ export const VOICE_PREVIEW: VoicePreview = {
     sourceAspect: facts.width && facts.height ? facts.width / facts.height : undefined,
     ...musicDefaults,
     ...voiceDefaults,
+  }),
+};
+
+/**
+ * What the editor plays for a long cut of your own footage (an edit marked
+ * `layers: "cover"`, docs/design/desk-own-footage.md): the Beats template's
+ * body alone, no title or end card, so the footage sits full frame with the
+ * terminal line exactly where the render puts it. The render's title runs
+ * before the body (`lead`), and a song that starts with the video is that
+ * far in by the body's first frame: the preview plays it from there.
+ */
+export const LONG_PREVIEW: VoicePreview = {
+  component: Beats,
+  lead: COLD_OPEN,
+  props: (clip, clipSeconds) => ({
+    musicLead: COLD_OPEN,
+    clip,
+    title: "",
+    durationSeconds: clipSeconds,
+    startFrom: 0,
+    opening: "none",
+    ending: "none",
+    palette: "matrix",
+    ...musicDefaults,
+    musicVolume: 0.1,
+    ...voiceDefaults,
+    voiceVolume: 0.7,
+    captions: "terminal",
+    duck: 1,
   }),
 };

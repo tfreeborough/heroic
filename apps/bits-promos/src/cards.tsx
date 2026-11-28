@@ -12,10 +12,11 @@
  */
 import { useMemo } from "react";
 import type * as React from "react";
-import { AbsoluteFill, Easing, Img, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Easing, Img, Sequence, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import { CHAPTER_CARD, LOCKED_LOOK, PALETTES } from "@heroic/ascii-build";
 import { BuildLayer, ChapterCard } from "@heroic/ascii-build/remotion";
 import { type Card, type Playable, audioPieces, cardEnd, layersAt, piecesInVideo, placedWords, sortClips } from "@heroic/voiceover";
+import { mediaSrc } from "@heroic/voiceover/remotion";
 import { GLYPH_FAMILY, buildShows } from "./glyphs";
 import { CINZEL, SANS, palette } from "./brand";
 import { useFormat } from "./components";
@@ -24,7 +25,7 @@ import { useFormat } from "./components";
 const IN = 0.3;
 const OUT = 0.25;
 const ends = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const srcUrl = (src: string) => (/^(\/|https?:|blob:)/.test(src) ? src : staticFile(src));
+const srcUrl = mediaSrc;
 
 /** How big the type is for a text card: short lines big, long lines smaller, scaled to the frame. */
 const textSize = (text: string, width: number, height: number, full: boolean): number => {

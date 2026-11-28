@@ -14,7 +14,7 @@ import { makeDepth } from "./depth";
 import * as ai from "./rewrite";
 import { matchScript } from "./match";
 import { measureLong, organiseCut, remapParts } from "./organise";
-import { type Beat, type BeatPicture, type Cut, castIn, castRefOf, pictureStyleOf, usesCastRefs, type Script, type ThumbnailIdea, isStale, newId, newLook, picturesWanted, plannedBeats, scriptText, slugify, articlePictures, sourcesList, sourcesMarkdown, withoutSources, youtubeId, type PlanState, type ShortsState, type ShortRender, beatText, beatsFromRefs, longEdits, pieceText, refsLabel, refsOf, renderableShort, shortRefsLabel } from "./scripts";
+import { type Beat, type BeatPicture, type Cut, castIn, castRefOf, pictureStyleOf, usesCastRefs, type Script, type ThumbnailIdea, isStale, newId, newLook, picturesWanted, plannedBeats, scriptText, slugify, articlePictures, sourcesList, sourcesMarkdown, withoutSources, youtubeId, type PlanState, type ShortsState, type ShortRender, beatText, beatsFromRefs, longEdits, pieceText, refsLabel, refsOf, renderableShort, shortRefsLabel, visualsOf } from "./scripts";
 import { type Job, startRender } from "./render";
 import { sequenceSeconds } from "@heroic/voiceover";
 import { exec } from "./exec";
@@ -352,6 +352,19 @@ export const planStory = (g: GameConfig, id: string, fresh = false): PlanState =
   if (cur?.state === "running") return cur;
   const every = s.long.beats.map((b, i) => ({ n: i + 1, text: b.text, id: b.id }));
   const headings = docHeadings(scriptText(s));
+  // Own footage (docs/design/desk-own-footage.md): no world or scenes, only what the score and the chapters need.
+  if (visualsOf(s) === "footage")
+    return background(id, { state: "running", stage: "story", done: 0, total: every.length, startedAt: new Date().toISOString() }, async () => {
+      const lines = await ai.planMoods(s.long!.title, every, headings);
+      const now = readScript(g, id);
+      if (!now) throw new Error("the script went away");
+      let next: Script = now;
+      for (const x of every) {
+        const l = lines.get(x.n);
+        if (l) next = withBeat(next, x.id, (b) => ({ ...b, mood: l.mood, chapter: l.chapter }));
+      }
+      saveScript(g, next);
+    });
   return background(id, { state: "running", stage: "story", done: 0, total: every.length, startedAt: new Date().toISOString() }, async () => {
     const was = worldOf(s);
     // A fresh look remembers the one it replaces, so pressing again goes somewhere new.
@@ -750,11 +763,13 @@ export const chooseScore = (g: GameConfig, id: string, file: string): Script => 
  * is now (after moving things in the editor), or with `another` a new seed
  * (a whole new soundtrack). Answers at once; the score makes itself.
  */
-export const remakeScore = (g: GameConfig, id: string, another: boolean): Script => {
+export const remakeScore = (g: GameConfig, id: string, another: boolean, forEdit?: string): Script => {
   const s = readScript(g, id);
   if (!s) throw new Error(`no script ${id}`);
   const seqId = longEdits(s).at(-1)?.id;
   if (!seqId) throw new Error("organise the script first: the score is written for an edit's timings");
+  // Asked from the editor: only the edit that's open, never another one behind its back.
+  if (forEdit && forEdit !== seqId) throw new Error("the score is written for the script's newest long edit, and this isn't it");
   const seed = another || !s.scoreSeed ? 1 + Math.floor(Math.random() * 99999) : s.scoreSeed;
   const next = seed === s.scoreSeed ? s : saveScript(g, { ...s, scoreSeed: seed });
   void makeScore(g, next, seqId, seed);

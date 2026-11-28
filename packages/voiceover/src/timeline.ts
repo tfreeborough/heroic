@@ -118,9 +118,10 @@ export const layTake = (pieces: Piece[], take: number, seconds: number, at: numb
  * The pieces as a video sees them: the video starts `startFrom` seconds
  * into the clip and runs `seconds` long, so pieces shift earlier, and any
  * part hanging off either end is cut away. `at` is then VIDEO time.
+ * Whatever else a piece carries (an audio clip's own level) comes with it.
  */
-export const piecesInVideo = (pieces: Piece[], startFrom = 0, seconds = Infinity): Piece[] => {
-  const out: Piece[] = [];
+export const piecesInVideo = <P extends Piece>(pieces: P[], startFrom = 0, seconds = Infinity): P[] => {
+  const out: P[] = [];
   for (const p of pieces) {
     let at = p.at - startFrom;
     let start = p.start;
@@ -131,7 +132,7 @@ export const piecesInVideo = (pieces: Piece[], startFrom = 0, seconds = Infinity
     }
     const over = at + (end - start) - seconds;
     if (over > 0) end -= over;
-    if (end - start >= MIN_PIECE) out.push({ take: p.take, start: round(start), end: round(end), at: round(at) });
+    if (end - start >= MIN_PIECE) out.push({ ...p, start: round(start), end: round(end), at: round(at) });
   }
   return out;
 };

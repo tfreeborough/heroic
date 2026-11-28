@@ -16,11 +16,17 @@
  * older script its text card or sketch, lasting until the next card (a
  * b-roll slot until its beat ends). A marker at every beat start. The video tracks are empty: that's
  * the editor's job, after.
+ *
+ * A script cut from the maker's OWN FOOTAGE (docs/design/desk-own-footage.md)
+ * gets no picture cards at all, only the voice, the markers and the chapter
+ * cards, and its edit is marked `layers: "cover"` (footage fills the frame).
+ * Every voice clip says which beat it reads, so the score is planned from
+ * the beats themselves.
  */
 import { type AudioClip, type Card, type Sequence, type Take, type Word, emptySequence, newId } from "@heroic/voiceover";
 import { type Cover, KEEP_AFTER, KEEP_BEFORE, type Span, keptWords } from "./match";
 import { CHAPTER_CARD } from "@heroic/ascii-build";
-import { type Beat, type BeatPart, type Cut, type Script, allowedChapters, cardOfBeat, tokens } from "./scripts";
+import { type Beat, type BeatPart, type Cut, type Script, allowedChapters, cardOfBeat, tokens, visualsOf } from "./scripts";
 
 export type Organised = {
   seq: Sequence;
@@ -163,7 +169,8 @@ export const findPart = (sents: { text: string }[], part: BeatPart): { first: nu
 };
 
 export const organiseCut = (s: Script, cut: Cut, covers: Map<string, Cover[]>, opts: { id: string; name: string }): Organised => {
-  const seq: Sequence = { ...emptySequence(opts.id, opts.name), idea: s.id, ...(cut.title.trim() ? { title: cut.title.trim() } : {}), takes: s.takes.map(({ keep: _k, ...t }): Take => t) };
+  const footage = visualsOf(s) === "footage";
+  const seq: Sequence = { ...emptySequence(opts.id, opts.name), idea: s.id, ...(cut.title.trim() ? { title: cut.title.trim() } : {}), takes: s.takes.map(({ keep: _k, ...t }): Take => t), ...(footage ? { layers: "cover" as const } : {}) };
   // Chapters the rules allow (desk-ascii-scripts.md); one on a beat nobody read moves to the next beat that's in.
   const allowed = allowedChapters(cut.beats);
   const chapters: Organised["chapters"] = [];
@@ -223,7 +230,8 @@ export const organiseCut = (s: Script, cut: Cut, covers: Map<string, Cover[]>, o
     if (pendingChapter !== undefined) {
       if (audio.length) {
         const ch: Card = { id: newId(), kind: "chapter", text: pendingChapter, n: chapters.length + 1, at: r3(cursor), seconds: CHAPTER_CARD, place: "full", beat: b.id };
-        if (lastCard && lastCard.kind !== "broll") lastCard.seconds = r3(ch.at - lastCard.at);
+        // The picture before runs up to the card. Never a chapter's own card (own footage has no pictures between): it's on screen CHAPTER_CARD and no longer.
+        if (lastCard && lastCard.kind !== "broll" && lastCard.kind !== "chapter") lastCard.seconds = r3(ch.at - lastCard.at);
         cards.push(ch);
         lastCard = ch;
         cursor = ch.at + CHAPTER_CARD;
@@ -234,11 +242,16 @@ export const organiseCut = (s: Script, cut: Cut, covers: Map<string, Cover[]>, o
     const at = r3(cursor);
     let laid = at;
     for (const p of pieces) {
-      audio.push({ id: newId(), take, start: p.start, end: p.end, at: r3(laid) });
+      audio.push({ id: newId(), take, start: p.start, end: p.end, at: r3(laid), beat: beatId(b) });
       laid += p.end - p.start;
     }
     markers.push({ id: newId(), at });
     placed.push({ beat: b.id, at, seconds: r3(seconds), take, start: r3(start), end: r3(end) });
+    // Own footage: nothing on the overlay but the chapters; the picture is the editor's job.
+    if (footage) {
+      cursor = at + seconds + s.gap;
+      return;
+    }
     // The beat's pictures, as glyph builds. A part shows one: the half of its long beat it mostly sits in.
     const allPics = (b.pictures ?? []).filter((p) => p.chosen);
     const pics = b.part && allPics.length > 1 ? [allPics[(partFrom + partTo) / 2 > start + splitPoint(tk.words, start, end) ? 1 : 0]!] : allPics;

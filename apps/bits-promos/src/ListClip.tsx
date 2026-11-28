@@ -6,7 +6,7 @@ import { SANS, palette } from "./brand";
 import { BrandMark, SignOff, chromeTop, clamp, goldText, useType } from "./cinematic";
 import { Backdrop, MusicBed, Outro, useFormat } from "./components";
 import { clipSrc } from "./GameplayClip";
-import { HOOK_TIMING, HookCard, isLoop } from "./HookClip";
+import { HOOK_TIMING, HookCard, hasEndCard, isLoop } from "./HookClip";
 import { Stage, useSequence, useSourceAspect, useStage } from "./stage";
 import { VoiceLayer, useBed, useVoice, voiceProps } from "./voice";
 import { LIST_TIMING, type Window, filledItems, itemTimes, mergeWindows, numberOf, windowLevel } from "./listTiming";
@@ -45,7 +45,8 @@ export const listClipSchema = z.object({
   videoVolume: z.number().min(0).max(1).optional().describe("The footage's own sound, 0 to 1 (default 1)"),
   cropTop: z.number().min(0).max(0.4).optional().describe("Fraction of the recording's height to shave off the top (a plain recording only; an edit frames each shot itself)"),
   cropBottom: z.number().min(0).max(0.4).optional().describe("Fraction of the recording's height to shave off the bottom"),
-  ending: z.enum(["loop", "signoff", "pitch"]).optional().describe("How it closes: loop (default) clears the list and drops the title back in for the replay; or the developer's sign-off, or the pitch"),
+  ending: z.enum(["loop", "fade", "signoff", "pitch"]).optional().describe("How it closes: loop (default) clears the list and drops the title back in for the replay; fade just fades the picture and sound out, no card; or the developer's sign-off, or the pitch"),
+  brand: z.enum(["studio", "game", "none"]).optional().describe("The mark in the top corner once the title lifts: studio (default) is just the studio's name, no icon; game is the game's icon and name; none leaves the corner clear"),
   push: z.number().min(0).max(0.1).optional().describe("A slow push-in on the footage (default 0)"),
   sourceAspect: z.number().min(0.2).max(5).optional().describe("The recording's width ÷ height; the Desk fills this"),
   format: z.enum(["vertical", "square", "landscape"]).optional().describe("Output shape: 9:16 (default), 1:1 or 16:9"),
@@ -53,7 +54,7 @@ export const listClipSchema = z.object({
 });
 export type ListClipProps = z.infer<typeof listClipSchema>;
 
-export const listClipDurationSeconds = (p: Pick<ListClipProps, "durationSeconds" | "ending">): number => p.durationSeconds + (isLoop(p.ending) ? 0 : HOOK_TIMING.outro);
+export const listClipDurationSeconds = (p: Pick<ListClipProps, "durationSeconds" | "ending">): number => p.durationSeconds + (hasEndCard(p.ending) ? HOOK_TIMING.outro : 0);
 
 /** Sizes for a list of `n`, at the shape's type scale. */
 const rowSize = (n: number, k: number) => Math.round((n <= 3 ? 54 : n <= 5 ? 46 : 38) * k);
@@ -182,19 +183,20 @@ const ItemCard: React.FC<{ number: number; text: string; hold: number }> = ({ nu
   );
 };
 
-export const ListClip: React.FC<ListClipProps> = ({ clip, hook: title, items, order = "down", titleFor = LIST_TIMING.titleFor, hold = LIST_TIMING.hold, showFor = LIST_TIMING.showFor, dim = LIST_TIMING.dim, look = "bold", startFrom = 0, muted = false, music, musicFrom, musicVolume, videoVolume = 1, cropTop, cropBottom, ending, push, sourceAspect, voice, voiceData, captions, voiceVolume, duck, sequenceData }) => {
+export const ListClip: React.FC<ListClipProps> = ({ clip, hook: title, items, order = "down", titleFor = LIST_TIMING.titleFor, hold = LIST_TIMING.hold, showFor = LIST_TIMING.showFor, dim = LIST_TIMING.dim, look = "bold", startFrom = 0, muted = false, music, musicFrom, musicVolume, videoVolume = 1, cropTop, cropBottom, ending, brand = "studio", push, sourceAspect, voice, voiceData, captions, voiceVolume, duck, sequenceData }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const loop = isLoop(ending);
-  const bodyEnd = loop ? durationInFrames : durationInFrames - Math.round(HOOK_TIMING.outro * fps);
-  const dip = Math.round(HOOK_TIMING.dip * fps);
+  const card = hasEndCard(ending);
+  const bodyEnd = card ? durationInFrames - Math.round(HOOK_TIMING.outro * fps) : durationInFrames;
+  const dip = Math.round((card ? HOOK_TIMING.dip : HOOK_TIMING.fade) * fps);
   const bodyOut = loop ? 1 : interpolate(frame, [bodyEnd - dip, bodyEnd], [1, 0], clamp);
   const src = clip ? clipSrc(clip) : null;
   const aspect = useSourceAspect(src, sourceAspect);
   const track = useSequence(src, (sequenceData as Playable | undefined) ?? null);
   const spoken = useVoice({ voice, voiceData, duck }, track, startFrom, bodyEnd, fps);
-  const bed = useBed(track, { music, musicFrom, musicVolume });
-  const clipVolume = loop ? (f: number) => spoken.duck(f) * videoVolume * interpolate(f, [bodyEnd - 4, bodyEnd], [1, 0], clamp) : (f: number) => spoken.duck(f) * videoVolume * interpolate(f, [bodyEnd - fps * 0.8, bodyEnd], [1, 0], clamp);
+  const bed = useBed(track, { music, musicFrom, musicVolume }, { startFrom });
+  const clipVolume = loop ? (f: number) => spoken.duck(f) * videoVolume * interpolate(f, [bodyEnd - 4, bodyEnd], [1, 0], clamp) : (f: number) => spoken.duck(f) * videoVolume * interpolate(f, [bodyEnd - (card ? fps * 0.8 : dip), bodyEnd], [1, 0], clamp);
 
   const list = filledItems(items);
   const n = list.length;
@@ -230,14 +232,14 @@ export const ListClip: React.FC<ListClipProps> = ({ clip, hook: title, items, or
 
   return (
     <AbsoluteFill style={{ backgroundColor: palette.night }}>
-      <MusicBed music={bed.music} from={bed.from} level={bed.level} loop={loop} duck={spoken.duck} />
+      <MusicBed music={bed.music} from={bed.from} at={bed.at} level={bed.level} loop={loop} duck={spoken.duck} />
       <Sequence durationInFrames={bodyEnd}>
         <AbsoluteFill style={{ opacity: bodyOut }}>
           {src ? (
             <Stage src={src} startFrom={Math.round(startFrom * fps)} muted={muted} cropTop={cropTop} cropBottom={cropBottom} aspect={aspect} volume={clipVolume} push={push} sequence={track}>
               <AbsoluteFill style={{ backgroundColor: "rgb(10,5,2)", opacity: dim * dimLevel }} />
               <AbsoluteFill style={{ opacity: chrome }}>
-                <BrandMark from={titleUntil} />
+                {brand === "none" ? null : <BrandMark from={titleUntil} kind={brand} />}
               </AbsoluteFill>
               {n ? <ListPanel title={title} slots={slots} settle={settleBySlot} level={listLevel} /> : null}
               {title ? <HookCard hook={title} until={titleUntil} look={look} returnAt={returnAt} /> : null}
@@ -258,7 +260,7 @@ export const ListClip: React.FC<ListClipProps> = ({ clip, hook: title, items, or
           )}
         </AbsoluteFill>
       </Sequence>
-      {loop ? null : <Sequence from={bodyEnd}>{ending === "pitch" ? <Outro /> : <SignOff />}</Sequence>}
+      {card ? <Sequence from={bodyEnd}>{ending === "pitch" ? <Outro /> : <SignOff />}</Sequence> : null}
     </AbsoluteFill>
   );
 };

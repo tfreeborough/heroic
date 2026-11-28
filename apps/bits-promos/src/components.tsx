@@ -3,6 +3,7 @@ import {
   AbsoluteFill,
   Audio,
   Img,
+  Sequence,
   interpolate,
   spring,
   staticFile,
@@ -22,16 +23,30 @@ export const MUSIC_LEVEL = 0.8;
  * so `from` drops straight into the part you want; a short fade-in keeps a
  * mid-song start from clicking, and it fades out under the end card's tail.
  */
-export const MusicBed: React.FC<{ music?: string; from?: number; level?: number; loop?: boolean; duck?: (frame: number) => number }> = ({ music, from = 0, level = MUSIC_LEVEL, loop = false, duck }) => {
+export const MusicBed: React.FC<{ music?: string; from?: number; /** Seconds into the video it comes in (an edit's bed moved later: footage first, the song after). */ at?: number; level?: number; loop?: boolean; duck?: (frame: number) => number }> = ({ music, from = 0, at = 0, level = MUSIC_LEVEL, loop = false, duck }) => {
   const { fps, durationInFrames } = useVideoConfig();
   if (!music) return null;
+  const late = Math.max(0, Math.round(at * fps));
+  if (late >= durationInFrames) return null;
   // A looping video only de-clicks its ends (a few frames), so the replay
-  // doesn't sag into a fade and back.
-  const [fadeIn, fadeOut] = loop ? [3, 5] : [fps * 0.25, fps * 1.6];
+  // doesn't sag into a fade and back. A song coming in part-way eases in.
+  const [fadeIn, fadeOut] = loop ? [3, 5] : [late ? fps : fps * 0.25, fps * 1.6];
+  const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
   // `duck` is the voice-over asking for room: below 1 while someone's talking.
-  const volume = (f: number) =>
-    (duck ? duck(f) : 1) * level * interpolate(f, [0, fadeIn, durationInFrames - fadeOut, durationInFrames], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  return <Audio src={staticFile(`music/${music}`)} startFrom={Math.round(from * fps)} volume={volume} loop />;
+  // Remotion counts `f` from where the song comes in: `late` puts it back on the video's frames.
+  const volume = (f: number) => {
+    const v = f + late;
+    return (duck ? duck(v) : 1) * level * interpolate(v, [late, late + fadeIn], [0, 1], clamp) * interpolate(v, [durationInFrames - fadeOut, durationInFrames], [1, 0], clamp);
+  };
+  // "extend": a song that runs out and starts again keeps the video's frames (the default would fade it in and duck it from 0 again on every pass).
+  const song = <Audio src={staticFile(`music/${music}`)} startFrom={Math.round(from * fps)} volume={volume} loop loopVolumeCurveBehavior="extend" />;
+  return late ? (
+    <Sequence from={late} layout="none">
+      {song}
+    </Sequence>
+  ) : (
+    song
+  );
 };
 
 /** Which shape we're drawing into, read off the composition itself so every

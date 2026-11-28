@@ -15,6 +15,14 @@
  * generated score replaces it in stages 4–5). Footage dropped on a video
  * track in the editor plays over the pictures. Landscape, for YouTube.
  *
+ * OWN FOOTAGE (docs/design/desk-own-footage.md): an edit marked
+ * `layers: "cover"` is a cut of the maker's own footage, so the footage is
+ * the picture. It plays plain and full frame (no scanlines or vignette over
+ * it, black where there's none), its own sound sitting under the voice; the
+ * terminal line, the title, the chapter cards (over a dimmed frame) and the
+ * music stay, and the end card goes straight to the channel name, with no
+ * pictures to replay.
+ *
  * A SHORT (docs/design/desk-shorts.md § 4): the same, vertical, with
  * `opening: none`, `ending: loop` and a `hook`: the hook's words sit
  * mid-screen under the picture from frame 0 while they're said (3s at
@@ -25,9 +33,9 @@
  * title, chapters or end card.
  */
 import { BEATS_GLOW, BEATS_LOOK, BEATS_MOTION, CHAPTER_CARD, COLD_OPEN, END_CARD, LOOP_TAIL, PALETTES } from "@heroic/ascii-build";
-import { BUILD_TAIL, BuildLayer, ChapterCard, EndCard, MOVE_KINDS, TerminalCaptions, TextBuild } from "@heroic/ascii-build/remotion";
+import { BUILD_TAIL, BuildLayer, ChapterCard, END_NAME_AT, EndCard, MOVE_KINDS, TerminalCaptions, TextBuild } from "@heroic/ascii-build/remotion";
 import { type Playable, layersAt, placedWords } from "@heroic/voiceover";
-import { VoiceTrack } from "@heroic/voiceover/remotion";
+import { VoiceTrack, useDuck } from "@heroic/voiceover/remotion";
 import { useMemo } from "react";
 import type * as React from "react";
 import { AbsoluteFill, Easing, Sequence, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
@@ -62,7 +70,10 @@ export const beatsSchema = z.object({
   music: z.string().optional().describe("A song from the game (public/music/) under the whole video, until the generated score lands; an edit's own music bed wins"),
   musicFrom: z.number().min(0).optional().describe("Seconds into the song to start from"),
   musicVolume: z.number().min(0).max(1).optional().describe("The song's level, 0 to 1 (default 0.1: it sits quietly under the talking)"),
+  musicLead: z.number().min(0).optional().describe("Seconds of the song already gone by at the first frame. The Desk editor's preview of the body alone sets it to the title's length, so the song sits where the render will have it"),
   format: z.enum(["vertical", "square", "landscape"]).optional().describe("Output shape: 16:9 is the one it's for"),
+  muted: z.boolean().optional().describe("Drop the footage's own sound (an edit of your own footage)"),
+  footageDuck: z.number().min(0).max(1).optional().describe("Where your footage's own sound sits while you're talking, as a share of its level (default 0.35; 1 = don't turn it down)"),
   ...voiceProps,
   captions: z.enum(["off", "terminal"]).optional().describe("The terminal line along the foot (each word decodes as it's said), or off"),
 });
@@ -76,6 +87,9 @@ const LOOP = { returnFrames: 8, clearLast: 0.3, hookFor: 3 } as const;
 
 /** How far the music comes up where nobody talks (the title, the end card), as a multiple of its bed level. */
 const UNDER_NOTHING = 2;
+
+/** Own footage: where its sound sits under the voice, and how dark the frame goes behind a chapter's name. */
+const FOOTAGE = { duck: 0.35, chapterDim: 0.72 } as const;
 
 /** The band along the foot the captions live in, as a share of the frame's height. */
 const CAPTION_BAND = 0.14;
@@ -95,7 +109,7 @@ export const Beats: React.FC<BeatsProps> = (p) => {
   const bodyEnd = Math.round(durationSeconds * fps);
   const offset = Math.round(startFrom * fps);
   const spoken = useVoice({ voice, voiceData, duck }, track, startFrom, bodyEnd, fps);
-  const bed = useBed(track, { music, musicFrom, musicVolume });
+  const bed = useBed(track, { music, musicFrom, musicVolume }, { startFrom, open, lead: p.musicLead });
   const look = useMemo(
     () => ({ ...BEATS_LOOK, cols, punch: p.punch === "off" ? undefined : (p.punch ?? BEATS_LOOK.punch), outline: p.outline === "off" ? undefined : (p.outline ?? BEATS_LOOK.outline) }),
     [cols, p.punch, p.outline],
@@ -120,6 +134,9 @@ export const Beats: React.FC<BeatsProps> = (p) => {
     return chapter || seam ? (s: number) => Boolean(chapter?.(s) || seam?.(s)) : undefined;
   }, [chapters, startFrom, loop, durationSeconds]);
   const hasFootage = Boolean(track?.video.some((t) => t.clips.length));
+  // A cut of the maker's own footage: the footage is the picture, so the glyph dressing comes off it.
+  const footage = track?.layers === "cover";
+  const footageLevel = useDuck(spoken.speech, p.footageDuck ?? FOOTAGE.duck);
   const hiddenAt = useMemo(() => (hasFootage && track ? (s: number) => layersAt(track, s).length > 0 : undefined), [hasFootage, track]);
   const shownTitle = (title || track?.title || "").trim();
 
@@ -136,9 +153,9 @@ export const Beats: React.FC<BeatsProps> = (p) => {
   const nameFont = `700 ${Math.round(Math.min(width, height) * 0.15)}px ${CINZEL}`;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: pal.bg }}>
+    <AbsoluteFill style={{ backgroundColor: footage ? "#000" : pal.bg }}>
       {/* The bed sits quiet under the talking; with nothing else playing (the title, the end card) it comes up. */}
-      <MusicBed music={bed.music} from={bed.from} level={bed.level} loop={loop} duck={(f) => (f < openFrames || f >= openFrames + bodyEnd ? UNDER_NOTHING : spoken.duck(f - openFrames))} />
+      <MusicBed music={bed.music} from={bed.from} at={bed.at} level={bed.level} loop={loop} duck={(f) => (f < openFrames || f >= openFrames + bodyEnd ? UNDER_NOTHING : spoken.duck(f - openFrames))} />
 
       {/* The cold open: the title builds, holds, and rains into the first picture. */}
       {open && shownTitle ? (
@@ -162,19 +179,20 @@ export const Beats: React.FC<BeatsProps> = (p) => {
 
       <Sequence from={openFrames} durationInFrames={bodyEnd + Math.round((loop ? LOOP_TAIL : BUILD_TAIL) * fps)} layout="none">
         {/* Footage dropped in by hand plays over the pictures; the pictures don't draw underneath it. */}
-        {hasFootage && src ? <Footage seq={track!} src={src} startFrom={offset} /> : null}
+        {hasFootage && src ? <Footage seq={track!} src={src} startFrom={offset} muted={Boolean(p.muted)} volume={footage ? footageLevel : undefined} /> : null}
         <BuildLayer cards={builds} offset={offset} palette={pal} family={FAMILY} look={look} box={layout.pic} glow={glow} motion={p.motion ?? BEATS_MOTION} moves={p.moves?.length ? p.moves : undefined} hiddenAt={hiddenAt} />
         {chapters.map((c, i) => {
           const from = Math.round(c.at * fps) - offset;
           if (from + CHAPTER_CARD * fps <= 0 || from >= bodyEnd) return null;
           return (
             <Sequence key={c.id} from={from} durationInFrames={Math.round((CHAPTER_CARD + 0.4) * fps)} layout="none">
+              {footage ? <Dim seconds={CHAPTER_CARD} to={FOOTAGE.chapterDim} /> : null}
               <ChapterCard name={c.text ?? ""} palette={pal} family={FAMILY} nameFont={nameFont} look={look} seed={500 + i} />
             </Sequence>
           );
         })}
         {/* A soft dark floor under the terminal line, so it reads over a picture's lower edge. */}
-        {tall ? null : <AbsoluteFill style={{ background: `linear-gradient(180deg, transparent ${Math.round(100 - CAPTION_BAND * 140)}%, ${pal.bg} 100%)`, pointerEvents: "none" }} />}
+        {tall || (footage && captions === "off") ? null : <AbsoluteFill style={{ background: `linear-gradient(180deg, transparent ${Math.round(100 - CAPTION_BAND * 140)}%, ${footage ? "rgba(0,0,0,0.82)" : pal.bg} 100%)`, pointerEvents: "none" }} />}
         <Sequence durationInFrames={bodyEnd} layout="none">
           {spoken.spoken ? <VoiceTrack voice={spoken.spoken} pieces={spoken.pieces} volume={voiceVolume} /> : null}
           {captions !== "off" ? <TerminalCaptions words={words} palette={pal} family={FAMILY} size={layout.size} left={layout.left} width={layout.width} bottom={layout.bottom} clearAt={clearAt} /> : null}
@@ -185,15 +203,50 @@ export const Beats: React.FC<BeatsProps> = (p) => {
 
       {p.ending !== "none" && !loop ? (
         <Sequence from={openFrames + bodyEnd} layout="none">
-          <EndCard pictures={pictures} channel={channel} line={signoff} palette={pal} family={FAMILY} nameFont={nameFont} look={look} glow={glow} />
+          {/* No pictures to replay (own footage): the card starts where the channel name builds. */}
+          <Sequence from={pictures.length ? 0 : -Math.round((END_NAME_AT - 0.6) * fps)} layout="none">
+            <EndCard pictures={pictures} channel={channel} line={signoff} palette={pal} family={FAMILY} nameFont={nameFont} look={look} glow={glow} />
+          </Sequence>
         </Sequence>
       ) : null}
 
-      {/* CRT dressing, as on Autosave: scanlines and a soft vignette. */}
-      <AbsoluteFill style={{ background: "repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 2px, transparent 2px, transparent 4px)", pointerEvents: "none" }} />
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.5) 100%)", pointerEvents: "none" }} />
+      {/* CRT dressing, as on Autosave: scanlines and a soft vignette. Own footage plays clean; only its title and end card wear them. */}
+      {footage ? (
+        <CrtOutside from={openFrames} to={p.ending !== "none" && !loop ? openFrames + bodyEnd : Infinity} />
+      ) : (
+        <>
+          <AbsoluteFill style={{ background: CRT.lines, pointerEvents: "none" }} />
+          <AbsoluteFill style={{ background: CRT.vignette, pointerEvents: "none" }} />
+        </>
+      )}
     </AbsoluteFill>
   );
+};
+
+const CRT = {
+  lines: "repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 2px, transparent 2px, transparent 4px)",
+  vignette: "radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.5) 100%)",
+} as const;
+
+/** The CRT dressing everywhere but frames `from`..`to` (the body of a video cut from own footage, which plays clean). */
+const CrtOutside: React.FC<{ from: number; to: number }> = ({ from, to }) => {
+  const frame = useCurrentFrame();
+  if (frame >= from && frame < to) return null;
+  return (
+    <>
+      <AbsoluteFill style={{ background: CRT.lines, pointerEvents: "none" }} />
+      <AbsoluteFill style={{ background: CRT.vignette, pointerEvents: "none" }} />
+    </>
+  );
+};
+
+/** The frame dimmed for `seconds` (a chapter's name over footage), easing in and out. Frame 0 is its start. */
+const Dim: React.FC<{ seconds: number; to: number }> = ({ seconds, to }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const t = frame / fps;
+  const k = interpolate(t, [0, 0.35, seconds - 0.4, seconds + 0.2], [0, 1, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return <AbsoluteFill style={{ backgroundColor: "#000", opacity: k * to, pointerEvents: "none" }} />;
 };
 
 /**
@@ -249,13 +302,13 @@ const HookLine: React.FC<{ hook: string; until: number; returnAt?: number; palet
 };
 
 /** The edit's footage, shown only while some track has picture (otherwise the Stage's own backdrop would cover the glyphs). */
-const Footage: React.FC<{ seq: Playable; src: string; startFrom: number }> = ({ seq, src, startFrom }) => {
+const Footage: React.FC<{ seq: Playable; src: string; startFrom: number; muted?: boolean; volume?: (frame: number) => number }> = ({ seq, src, startFrom, muted = false, volume }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const on = layersAt(seq, (frame + startFrom) / fps).length > 0;
   return (
     <AbsoluteFill style={{ opacity: on ? 1 : 0 }}>
-      <Stage src={src} startFrom={startFrom} muted={false} aspect={16 / 9} sequence={seq} glyphCards={false} />
+      <Stage src={src} startFrom={startFrom} muted={muted} volume={volume} aspect={16 / 9} sequence={seq} glyphCards={false} />
     </AbsoluteFill>
   );
 };

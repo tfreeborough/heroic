@@ -1,0 +1,142 @@
+{
+ "id": "2026-11-07-12-53-26",
+ "name": "bardcore-TECH-DEMO",
+ "video": [
+  {
+   "id": "v1",
+   "clips": [
+    {
+     "id": "bql38lnl",
+     "src": "footage/2026-11-07 12-53-26.mp4",
+     "start": 4.233,
+     "end": 50.966,
+     "at": 0,
+     "sourceSeconds": 359.33,
+     "aspect": 1.7777777777777777,
+     "frames": {
+      "landscape": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    },
+    {
+     "id": "c54ffseh",
+     "src": "footage/2026-11-07 12-53-26.mp4",
+     "start": 57.433,
+     "end": 68.833,
+     "at": 46.733,
+     "sourceSeconds": 359.33,
+     "aspect": 1.7777777777777777,
+     "frames": {
+      "landscape": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    },
+    {
+     "id": "3cp9r5uu",
+     "src": "footage/2026-11-07 12-53-26.mp4",
+     "start": 150.033,
+     "end": 182.733,
+     "at": 58.133,
+     "sourceSeconds": 359.33,
+     "aspect": 1.7777777777777777,
+     "frames": {
+      "landscape": {
+       "x": 0,
+       "y": 0,
+       "w": 1,
+       "h": 1
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "audio": [
+  {
+   "id": "a1",
+   "clips": []
+  }
+ ],
+ "takes": [],
+ "voice": {
+  "captionNudgeMs": -50,
+  "tidy": true,
+  "denoise": 1,
+  "volume": 0.8
+ },
+ "overlay": {
+  "id": "o1",
+  "cards": [
+   {
+    "id": "hdas5sii",
+    "kind": "text",
+    "text": "I wanted to\ntest a couple\nof ideas i had...",
+    "at": 1.47,
+    "seconds": 9.964,
+    "place": "over"
+   },
+   {
+    "id": "53vgqnau",
+    "kind": "text",
+    "text": "Firstly...",
+    "at": 11.434,
+    "seconds": 3.099,
+    "place": "over"
+   },
+   {
+    "id": "l4zmjool",
+    "kind": "text",
+    "text": "How easy is it \nto make music\nyou can play along\nwith?",
+    "at": 14.533,
+    "seconds": 11.434,
+    "place": "over"
+   },
+   {
+    "id": "0xaokpyc",
+    "kind": "text",
+    "text": "And secondly...",
+    "at": 25.967,
+    "seconds": 3.933,
+    "place": "over"
+   },
+   {
+    "id": "kz63aez9",
+    "kind": "text",
+    "text": "Can you turn \nit into a \ndungeon crawler?",
+    "at": 29.9,
+    "seconds": 10.5,
+    "place": "over"
+   },
+   {
+    "id": "e6cpdkgc",
+    "kind": "text",
+    "text": "I may turn this\ninto something\none day...\nwho knows\n¯\\_(ツ)_/¯",
+    "at": 40.4,
+    "seconds": 6.333,
+    "place": "over"
+   },
+   {
+    "id": "t794m7t1",
+    "kind": "text",
+    "text": "I'm gonna let the rest\nof the footage\nplay out now...",
+    "at": 46.733,
+    "seconds": 8.567,
+    "place": "over"
+   }
+  ]
+ },
+ "slide": 0.4,
+ "origin": {
+  "file": "2026-11-07 12-53-26.mp4"
+ },
+ "createdAt": "2026-11-07T13:04:05.335Z",
+ "updatedAt": "2026-11-07T13:21:45.671Z"
+}

@@ -13,6 +13,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import {
+  bankIdOf,
   type AudioClip,
   type AudioTrack,
   type Box,
@@ -34,6 +35,7 @@ import {
   sequenceSeconds,
   upgradeSequence,
 } from "@heroic/voiceover";
+import { CHAPTER_CARD } from "@heroic/ascii-build";
 import type { GameConfig } from "../game";
 import { footageDir, publicDir, readSidecar } from "./footage";
 import { deleteVoice, listVoices, readVoice, trashTakes } from "./voice";
@@ -70,6 +72,18 @@ const upgrade = (g: GameConfig, old: LegacySequence): Sequence => {
   return seq;
 };
 
+/**
+ * Until 11-27 organise stretched each chapter's card to the next chapter in
+ * an own-footage edit (minutes long, where the card is on screen
+ * CHAPTER_CARD seconds whatever it says), and the score read each as one
+ * long breath: a single held chord for most of the video. Put back on read.
+ */
+const mended = (s: Sequence): Sequence => {
+  const cards = s.overlay?.cards;
+  if (!cards?.some((c) => c.kind === "chapter" && c.seconds > CHAPTER_CARD + 0.01)) return s;
+  return { ...s, overlay: { ...s.overlay!, cards: cards.map((c) => (c.kind === "chapter" && c.seconds > CHAPTER_CARD ? { ...c, seconds: CHAPTER_CARD } : c)) } };
+};
+
 export const readSequence = (g: GameConfig, id: string): Sequence | undefined => {
   const p = pathOf(g, id);
   if (!existsSync(p)) return undefined;
@@ -77,7 +91,7 @@ export const readSequence = (g: GameConfig, id: string): Sequence | undefined =>
     const raw = JSON.parse(readFileSync(p, "utf8")) as unknown;
     if (isLegacySequence(raw)) return upgrade(g, raw);
     const s = raw as Sequence;
-    return Array.isArray(s.video) ? s : undefined;
+    return Array.isArray(s.video) ? mended(s) : undefined;
   } catch {
     return undefined;
   }
@@ -143,6 +157,7 @@ const cleanAudio = (c: AudioClip, takes: number): AudioClip | undefined => {
     at: num(c.at, 0, 1e6, 0),
     ...(c.muted ? { muted: true } : {}),
     ...(c.volume !== undefined && Number(c.volume) !== 1 ? { volume: num(c.volume, 0, 2, 1) } : {}),
+    ...(c.beat ? { beat: String(c.beat) } : {}),
   };
 };
 const cleanCard = (c: Card): Card | undefined => {
@@ -169,6 +184,7 @@ const cleanTake = (t: Take): Take => ({
   recordedAt: String(t.recordedAt ?? ""),
   words: Array.isArray(t.words) ? t.words.map((w) => ({ text: String(w.text ?? ""), start: num(w.start, 0, 1e6, 0), end: num(w.end, 0, 1e6, 0), ...(w.hidden ? { hidden: true } : {}) })) : [],
   ...(t.transcribed ? { transcribed: true } : {}),
+  ...(t.sound ? { sound: true } : {}),
 });
 
 /** Write a sequence as sent by the page. An empty one is fine: a timeline just started. */
@@ -193,6 +209,8 @@ export const writeSequence = (g: GameConfig, seq: Sequence): Sequence => {
       .filter((c): c is AudioClip => Boolean(c))
       .sort((a, b) => a.at - b.at),
   }));
+  // The edit's footage: asset ids, each once. What's on the timeline is on the list whether the page sent it or not.
+  const bin = [...new Set([...(Array.isArray(seq.bin) ? seq.bin.map(String) : []), ...video.flatMap((t) => t.clips.flatMap((c) => bankIdOf(c.src) ?? []))])].filter((b) => /^[a-z0-9]+$/.test(b));
   const next: Sequence = {
     id,
     name: String(seq.name || id).slice(0, 120),
@@ -202,13 +220,14 @@ export const writeSequence = (g: GameConfig, seq: Sequence): Sequence => {
     video,
     audio,
     takes,
+    ...(bin.length ? { bin } : {}),
     voice: {
       captionNudgeMs: Math.round(num(seq.voice?.captionNudgeMs, -1000, 1000, 0)),
       tidy: seq.voice?.tidy !== false,
       ...(seq.voice?.denoise ? { denoise: Math.round(num(seq.voice.denoise, 0, 3, 0)) } : {}),
       ...(seq.voice?.volume !== undefined && Number(seq.voice.volume) !== 1 ? { volume: num(seq.voice.volume, 0, 1, 1) } : {}),
     },
-    ...(seq.music?.song ? { music: { song: safeSrc(seq.music.song), from: num(seq.music.from, 0, 1e6, 0), level: num(seq.music.level, 0, 1, 0.8) } } : {}),
+    ...(seq.music?.song ? { music: { song: safeSrc(seq.music.song), from: num(seq.music.from, 0, 1e6, 0), level: num(seq.music.level, 0, 1, 0.8), ...(num(seq.music.at, 0, 1e6, 0) > 0.001 ? { at: num(seq.music.at, 0, 1e6, 0) } : {}) } } : {}),
     ...(seq.overlay?.cards?.length
       ? {
           overlay: {
@@ -222,6 +241,7 @@ export const writeSequence = (g: GameConfig, seq: Sequence): Sequence => {
       : {}),
     ...(seq.markers?.length ? { markers: seq.markers.map((m) => ({ id: String(m.id || freshId()), at: num(m.at, 0, 1e6, 0) })).sort((a, b) => a.at - b.at) } : {}),
     slide: num(seq.slide, 0.1, 2, 0.4),
+    ...(seq.layers === "cover" ? { layers: "cover" as const } : {}),
     ...(seq.origin ? { origin: seq.origin } : {}),
     createdAt: prev?.createdAt ?? seq.createdAt ?? new Date().toISOString(),
     updatedAt: new Date().toISOString(),

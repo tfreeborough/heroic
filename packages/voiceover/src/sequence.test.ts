@@ -17,11 +17,13 @@ import {
   footageAt,
   layersAt,
   moveAudio,
+  moveMusic,
   moveVideo,
   placeAudio,
   placeVideo,
   removeVideo,
   sequenceSeconds,
+  setMusic,
   shiftClips,
   snapPoints,
   snapTo,
@@ -235,6 +237,24 @@ describe("helpers", () => {
   test("markers", () => {
     const s = addMarker(addMarker(emptySequence("s", "s"), 3), 3.01);
     expect(s.markers).toHaveLength(1);
+  });
+});
+
+describe("the music bed", () => {
+  const bed = { song: "battle.mp3", from: 12, level: 0.4 };
+  test("left alone it starts with the video and says nothing about where", () => {
+    const s = setMusic(emptySequence("x", "x"), bed);
+    expect(s.music).toEqual(bed);
+    expect(moveMusic(s, 0).music).toEqual(bed);
+  });
+  test("moved, it comes in there (never before the start), and keeps its place when the song changes hands", () => {
+    const s = moveMusic(setMusic(emptySequence("x", "x"), bed), 8.25049);
+    expect(s.music).toEqual({ ...bed, at: 8.25 });
+    expect(moveMusic(s, -3).music).toEqual(bed);
+    expect(setMusic(s, { ...s.music!, level: 0.2 }).music).toEqual({ ...bed, level: 0.2, at: 8.25 });
+  });
+  test("no bed, nothing to move", () => {
+    expect(moveMusic(emptySequence("x", "x"), 5).music).toBeUndefined();
   });
 });
 

@@ -1,7 +1,8 @@
 /**
  * The timeline: the ruler with the markers, the cards row (text, sketches,
  * b-roll slots: docs/design/desk-scripts.md), the video tracks (highest on
- * top), the audio tracks, the words of the captions and the music lane.
+ * top), the audio tracks, the words of the captions and the music lane
+ * (the bed as one clip at its real length: drag it to bring it in later).
  *
  * Everything is placed at its own time. Click a clip to pick it (shift-click
  * adds to the selection), drag to move it (the whole selection moves
@@ -19,9 +20,10 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type * as React from "react";
-import { type AudioClip, type Card, type Clip, type PlacedWord, type Sequence, cardEnd, cardLabel, clipEnd, findAudio, findCard, findClip, moveAudio, moveCard, moveMarker, moveVideo, pieceEnd, pieceSeconds, shiftClips, snapPoints, snapTo, timeTrack, trimAudioEnd, trimAudioStart, trimCardEnd, trimCardStart, trimVideoEnd, trimVideoStart } from "@heroic/voiceover";
+import { type AudioClip, type Card, type Clip, type PlacedWord, type Sequence, cardEnd, cardLabel, clipEnd, findAudio, findCard, findClip, moveAudio, moveCard, moveMarker, moveMusic, moveVideo, pieceEnd, pieceSeconds, shiftClips, snapPoints, snapTo, timeTrack, trimAudioEnd, trimAudioStart, trimCardEnd, trimCardStart, trimVideoEnd, trimVideoStart } from "@heroic/voiceover";
 import type { GameApi, GameInfo } from "../api";
 import { fmtSeconds } from "../api";
+import { footageName, stripUrl } from "./footage";
 import { ROW, Wave, dragPayload, stem } from "./widgets";
 
 /** `overlay` is the one row of cards. */
@@ -34,7 +36,8 @@ export type RecState = { state: "idle" } | { state: "count"; n: number; at: numb
 type Drag =
   | { on: "move"; kind: Kind; ids: string[]; primary: string; x0: number; base: Sequence; moved: boolean; track: number }
   | { on: "trim"; kind: Kind; id: string; edge: "start" | "end"; x0: number; base: Sequence; moved: boolean }
-  | { on: "marker"; id: string; x0: number; at0: number; base: Sequence; moved: boolean };
+  | { on: "marker"; id: string; x0: number; at0: number; base: Sequence; moved: boolean }
+  | { on: "music"; x0: number; at0: number; base: Sequence; moved: boolean };
 
 /** Something from the library held over a track. */
 type Ghost = { kind: Kind; track: number; at: number; seconds: number };
@@ -51,6 +54,8 @@ const snappedEdge = (want: number, snapped: number, seconds: number, points: num
 export const Timeline: React.FC<{
   game: GameInfo;
   api: GameApi;
+  /** Banked videos' names, by asset id, for the clips cut from them. */
+  names: Map<string, string>;
   seq: Sequence;
   /** Seconds the lane is long (the edit, room after it, and anything hanging past). */
   laneSeconds: number;
@@ -70,6 +75,10 @@ export const Timeline: React.FC<{
   words: PlacedWord[];
   editing: { take: number; word: number; text: string } | null;
   peaks: Record<string, Float32Array>;
+  /** How long the bed's song is, once known. */
+  musicSeconds?: number;
+  /** Seconds of the finished video before the edit's first frame (its title): a bed that starts with the video is this far in at 0. */
+  musicLead: number;
   onPps: (pps: number) => void;
   /** The lane's window is this wide (px). */
   onWidth: (px: number) => void;
@@ -93,7 +102,7 @@ export const Timeline: React.FC<{
   onDropTake: (take: number, track: number, at: number) => void;
   onDropCard: (card: Card, at: number) => void;
   onMusic: () => void;
-}> = ({ game, api, seq, laneSeconds, total, t, playing, pps, ppsRange, locked, snap, picked, focus, rec, words, editing, peaks, onPps, onWidth, onSeek, onPause, onPick, onFocus, onLive, onDrop, onContext, onEditWord, onRetype, onAddVideoTrack, onAddAudioTrack, onToggleVideoTrack, onToggleAudioTrack, onMuteClip, onDropFootage, onDropTake, onDropCard, onMusic }) => {
+}> = ({ game, api, names, seq, laneSeconds, total, t, playing, pps, ppsRange, locked, snap, picked, focus, rec, words, editing, peaks, musicSeconds, musicLead, onPps, onWidth, onSeek, onPause, onPick, onFocus, onLive, onDrop, onContext, onEditWord, onRetype, onAddVideoTrack, onAddAudioTrack, onToggleVideoTrack, onToggleAudioTrack, onMuteClip, onDropFootage, onDropTake, onDropCard, onMusic }) => {
   const scroller = useRef<HTMLDivElement>(null);
   const lane = useRef<HTMLDivElement>(null);
   const rows = useRef(new Map<string, HTMLDivElement>());
@@ -114,8 +123,6 @@ export const Timeline: React.FC<{
   const pxPerSec = pps;
   const px = (s: number) => s * pxPerSec;
   const laneWidthPx = laneSeconds * pxPerSec;
-  const prefix = `${game.footagePublic}/`;
-  const fileOf = (src: string) => (src.startsWith(prefix) ? src.slice(prefix.length) : src);
   const selected = new Set(picked.clips);
   const setGhost = (g: Ghost | null) => {
     const cur = ghostRef.current;
@@ -182,6 +189,23 @@ export const Timeline: React.FC<{
     if (kind === "audio" && clientY > last.r.bottom && clientY < last.r.bottom + last.r.height) return count;
     return undefined;
   };
+  // The bed as a clip: from where it comes in to where its song runs out.
+  const bed = seq.music;
+  const bedAt = bed?.at ?? 0;
+  /** A bed that starts with the video has already played the title's worth by the edit's first frame. */
+  const bedLead = bedAt > 0 ? 0 : musicLead;
+  const bedLeft = bed && musicSeconds ? Math.max(0, musicSeconds - bed.from - bedLead) : undefined;
+  const bedEnd = bedLeft !== undefined ? bedAt + bedLeft : laneSeconds;
+  const bedTitle = bed
+    ? [
+        `${bed.song} at ${Math.round(bed.level * 100)}%.`,
+        bedAt > 0 ? `It comes in ${fmtSeconds(bedAt)} into the edit; nothing plays before that.` : `It starts with the video${musicLead ? `, so ${musicLead}s of it play under the title before the edit starts` : ""}.`,
+        bedLeft !== undefined && bedEnd > total + 0.05 ? `The striped part (${fmtSeconds(bedEnd - total)}) is past the edit's end: it plays on under the end card and stops with the video.` : "",
+        "Drag it to bring it in later. Double-click for its settings.",
+      ]
+        .filter(Boolean)
+        .join(" ")
+    : "";
   const idle = () => !locked;
   const reachFor = (alt: boolean) => (snap && !alt ? SNAP_PX / pxPerSec : 0);
 
@@ -229,6 +253,14 @@ export const Timeline: React.FC<{
     onEditWord(null);
     drag.current = { on: "marker", id, x0: e.clientX, at0: m.at, base: seqRef.current, moved: false };
   };
+  const onMusicDown = (e: React.MouseEvent) => {
+    if (e.button !== 0 || !idle()) return;
+    e.stopPropagation();
+    onPause();
+    onEditWord(null);
+    onSeek(timeAtX(e.clientX));
+    drag.current = { on: "music", x0: e.clientX, at0: seqRef.current.music?.at ?? 0, base: seqRef.current, moved: false };
+  };
   const onMenu = (kind: Context["kind"], track: number) => (e: React.MouseEvent) => {
     e.preventDefault();
     if (!idle()) return;
@@ -252,6 +284,14 @@ export const Timeline: React.FC<{
         const next = moveMarker(d.base, d.id, d.at0 + dt);
         onLive(next);
         onSeek(next.markers?.find((m) => m.id === d.id)?.at ?? d.at0);
+        return;
+      }
+      if (d.on === "music") {
+        // The bed slides along its lane; where it comes in snaps like a clip's start.
+        const want = Math.max(0, d.at0 + dt);
+        const snapped = snapTo(want, 0, snapPoints(d.base, [], tRef.current), reach);
+        setSnapLine(Math.abs(snapped - want) > 1e-6 ? snapped : null);
+        onLive(moveMusic(d.base, snapped));
         return;
       }
       if (d.on === "trim" && d.kind === "overlay") {
@@ -362,24 +402,23 @@ export const Timeline: React.FC<{
 
   /** A clip's filmstrip: its recording's strip, sized so its slice lines up. Zoomed in, a denser one (in doubling steps) is layered over the coarse one. */
   const stripOf = (c: Clip): string => {
-    const file = fileOf(c.src);
     const coarse = Math.max(24, Math.min(96, Math.ceil(c.sourceSeconds / 0.75)));
     const want = Math.ceil((c.sourceSeconds * pxPerSec) / (ROW.video * Math.min(4, c.aspect)));
     const dense = Math.min(1024, 2 ** Math.ceil(Math.log2(Math.max(1, want))));
-    return [...(dense > coarse ? [dense] : []), coarse].map((n) => `url("${api.clipStrip(file, n)}")`).join(", ");
+    return [...(dense > coarse ? [dense] : []), coarse].map((n) => `url("${stripUrl(api, game, c.src, n)}")`).join(", ");
   };
-  const muteButton = (kind: Kind, id: string, muted: boolean, trackMuted: boolean) => (
+  const muteButton = (kind: Kind, id: string, muted: boolean, trackMuted: boolean, volume = 1) => (
     <button
-      className={`cmute${muted ? " off" : ""}`}
+      className={`cmute${muted ? " off" : volume !== 1 ? " set" : ""}`}
       disabled={locked}
-      title={trackMuted ? "The whole track is silent" : muted ? "This clip is silent: click to hear it" : "Silence this clip's sound"}
+      title={trackMuted ? "The whole track is silent" : muted ? "This clip is silent: click to hear it" : volume !== 1 ? `Playing at ${Math.round(volume * 100)}% (set on the Clip tab). Click to silence it.` : "Silence this clip's sound"}
       onMouseDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation();
         onMuteClip(kind, id, !muted);
       }}
     >
-      {muted || trackMuted ? "🔇" : "🔊"}
+      {muted || trackMuted ? "🔇" : volume !== 1 ? `🔊 ${Math.round(volume * 100)}%` : "🔊"}
     </button>
   );
 
@@ -418,7 +457,7 @@ export const Timeline: React.FC<{
         {videoRows.map((i) => {
           const tr = seq.video[i]!;
           return (
-            <div key={`vn${i}`} style={{ height: ROW.video }} className={focus.kind === "video" && focus.track === i ? "on" : ""} title={i === 0 ? "The bottom track: it fills the frame when it has picture" : "Plays stacked over the track below where both have picture"}>
+            <div key={`vn${i}`} style={{ height: ROW.video }} className={focus.kind === "video" && focus.track === i ? "on" : ""} title={i === 0 ? "The bottom track: it fills the frame when it has picture" : seq.layers === "cover" ? "Covers the tracks below wherever it has picture" : "Plays stacked over the track below where both have picture"}>
               <span className="tname">V{i + 1}</span>
               <button className={`vmute${tr.muted ? " off" : ""}`} disabled={locked} onClick={() => onToggleVideoTrack(i)} title={tr.muted ? "This track's footage is silent: click to hear it" : "Silence the footage on this whole track (the picture still plays)"}>
                 {tr.muted ? "🔇" : "🔊"}
@@ -448,7 +487,7 @@ export const Timeline: React.FC<{
         <div style={{ height: ROW.words }}>
           <span className="tname">words</span>
         </div>
-        <div style={{ height: ROW.music }} title="The song under the whole edit">
+        <div style={{ height: ROW.music }} title="The song under the edit. Drag it along its lane to bring it in later.">
           <span className="tname">music</span>
         </div>
       </div>
@@ -502,20 +541,20 @@ export const Timeline: React.FC<{
                       key={c.id}
                       className={`fpiece${selected.has(c.id) ? " on" : ""}${c.muted ? " mute" : ""}`}
                       style={{ left: px(c.at), width: px(c.end - c.start), backgroundImage: stripOf(c), backgroundSize: `${c.sourceSeconds * pxPerSec}px 100%`, backgroundPosition: `${-c.start * pxPerSec}px 0` }}
-                      title={`${stem(fileOf(c.src))} · ${fmtSeconds(c.start)} → ${fmtSeconds(c.end)} of the recording, at ${fmtSeconds(c.at)}${c.muted ? " · silenced" : ""}. Drag to move it (shift-click to select several), its edges to take more or less.`}
+                      title={`${footageName(game, c.src, names)} · ${fmtSeconds(c.start)} → ${fmtSeconds(c.end)} of the recording, at ${fmtSeconds(c.at)}${c.muted ? " · silenced" : ""}. Drag to move it (shift-click to select several), its edges to take more or less.`}
                       onMouseDown={onClipDown("video", i, c.id)}
                     >
-                      <span className="fname">{stem(fileOf(c.src))}</span>
-                      {muteButton("video", c.id, Boolean(c.muted), Boolean(track.muted))}
+                      <span className="fname">{footageName(game, c.src, names)}</span>
+                      {muteButton("video", c.id, Boolean(c.muted), Boolean(track.muted), c.volume)}
                       {tm.arrive === "slide" ? <span className="fslide" style={{ width: `${(tm.overlap / (c.end - c.start)) * 100}%` }} title={`Slides in over ${tm.overlap.toFixed(2)}s`} /> : null}
-                      {tm.arrive === "cut" ? <span className="fcut" title="A hard cut (the clips touch). Drag it over the clip before for a slide." /> : null}
+                      {tm.arrive === "cut" ? <span className="fcut" title={seq.layers === "cover" ? "A hard cut (the clips touch). Drag it over the clip before for a crossfade." : "A hard cut (the clips touch). Drag it over the clip before for a slide."} /> : null}
                       <div className="edge l" onMouseDown={onEdgeDown("video", i, c.id, "start")} />
                       <div className="edge r" onMouseDown={onEdgeDown("video", i, c.id, "end")} />
                     </div>
                   );
                 })}
                 {ghost?.kind === "video" && ghost.track === i ? <div className="fghost" style={{ left: px(ghost.at), width: px(ghost.seconds) }} /> : null}
-                {!clips.length && !(ghost?.kind === "video" && ghost.track === i) ? <div className="vempty">{i === 0 ? "Nothing here yet: click a recording in the library, or drag one here." : "An empty track. Drag a clip up here and it plays stacked over the track below."}</div> : null}
+                {!clips.length && !(ghost?.kind === "video" && ghost.track === i) ? <div className="vempty">{i === 0 ? "Nothing here yet: click a recording in the library, or drag one here." : seq.layers === "cover" ? "An empty track. Drag a clip up here and it covers the tracks below while it plays." : "An empty track. Drag a clip up here and it plays stacked over the track below."}</div> : null}
               </div>
             );
           })}
@@ -535,7 +574,7 @@ export const Timeline: React.FC<{
                     >
                       <Wave peaks={peaks[take?.file ?? ""]} start={p.start} end={p.end} width={pieceSeconds(p) * pxPerSec} height={ROW.audio - 4} />
                       <span className="fname">take {p.take + 1}</span>
-                      {muteButton("audio", p.id, Boolean(p.muted), Boolean(track.muted))}
+                      {muteButton("audio", p.id, Boolean(p.muted), Boolean(track.muted), p.volume)}
                       <div className="edge l" onMouseDown={onEdgeDown("audio", i, p.id, "start")} />
                       <div className="edge r" onMouseDown={onEdgeDown("audio", i, p.id, "end")} />
                     </div>
@@ -595,10 +634,20 @@ export const Timeline: React.FC<{
             {seq.audio.some((a) => a.clips.length) && !words.length ? <div className="vempty">{rec.state === "words" ? "Listening…" : "No words heard yet."}</div> : null}
           </div>
           <div className="vrow music" style={{ height: ROW.music }} onContextMenu={onMenu("music", 0)} onDoubleClick={onMusic}>
-            {seq.music ? (
-              <div className="mpiece" style={{ left: 0, width: laneWidthPx }} title={`${seq.music.song} from ${fmtSeconds(seq.music.from)} at ${Math.round(seq.music.level * 100)}%. Double-click to change it.`}>
-                ♪ {stem(seq.music.song)} · from {fmtSeconds(seq.music.from)} · {Math.round(seq.music.level * 100)}%
-              </div>
+            {bed ? (
+              <>
+                <div className="mpiece" style={{ left: px(bedAt), width: px(Math.max(0.5, Math.min(bedEnd, laneSeconds) - bedAt)) }} title={bedTitle} onMouseDown={onMusicDown}>
+                  ♪ {bed.song.startsWith("generated/score-") ? "the score" : stem(bed.song)} · {Math.round(bed.level * 100)}%{bedAt > 0 ? ` · in at ${fmtSeconds(bedAt)}` : ""}
+                  {bed.from > 0 ? ` · from ${fmtSeconds(bed.from)}` : ""}
+                  {/* What runs on after the edit's last frame: an end card's music, or cut off with the video. */}
+                  {bedEnd > total + 0.05 && total > bedAt ? <div className="mpast" style={{ left: px(total - bedAt) }} /> : null}
+                </div>
+                {bedEnd < total - 0.05 ? (
+                  <div className="mpiece again" style={{ left: px(bedEnd), width: px(total - bedEnd) }}>
+                    ↻ plays again
+                  </div>
+                ) : null}
+              </>
             ) : (
               <div className="vempty">No music. Pick a song on the Music tab (or double-click here).</div>
             )}

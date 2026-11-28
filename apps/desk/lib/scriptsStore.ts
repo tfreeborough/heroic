@@ -10,7 +10,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { GameConfig } from "../game";
-import { type Beat, type BeatCard, type BeatMood, type BeatPicture, type Cut, PICTURE_STYLES, SCORE_MOODS, type ScoreMood, DEFAULT_GAP, type Script, type ScriptPatch, type ScriptSummary, type ScriptTake, cutsOf, emptyScript, isoDate, slugify, summarise, youtubeId } from "./scripts";
+import { type Beat, type BeatCard, type BeatMood, type BeatPicture, type Cut, PICTURE_STYLES, SCORE_MOODS, VISUALS, type ScoreMood, DEFAULT_GAP, type Script, type ScriptPatch, type ScriptSummary, type ScriptTake, cutsOf, emptyScript, isoDate, slugify, summarise, youtubeId } from "./scripts";
 import { rendersDir } from "./render";
 import { forRewrite } from "./doc";
 
@@ -227,6 +227,8 @@ export const updateScript = (g: GameConfig, id: string, patch: ScriptPatch): Scr
   }
   // Any style the Desk knows (PICTURE_STYLES): a hand-kept list here dropped conté silently (11-05).
   if (patch.pictureStyle && patch.pictureStyle in PICTURE_STYLES) s.pictureStyle = patch.pictureStyle;
+  // Any kind the Desk knows (VISUALS), the same way.
+  if (patch.visuals && patch.visuals in VISUALS) s.visuals = patch.visuals === "pictures" ? undefined : patch.visuals;
   if (patch.titles !== undefined) s.titles = (Array.isArray(patch.titles) ? patch.titles : []).flatMap((t) => (t?.id ? [{ id: String(t.id), text: String(t.text ?? "").slice(0, 100), ...(t.why ? { why: String(t.why) } : {}) }] : []));
   if (patch.writeup !== undefined) {
     // The words are the page's to change; where it was saved is the server's.

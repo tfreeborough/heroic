@@ -81,8 +81,8 @@ export type VideoTrack = {
   muted?: boolean;
 };
 
-/** A slice of a take (`take` = index into the sequence's takes), placed on an audio track. The Piece shape, so the caption and ducking maths apply as they are. */
-export type AudioClip = Piece & { id: string; muted?: boolean; volume?: number };
+/** A slice of a take (`take` = index into the sequence's takes), placed on an audio track. The Piece shape, so the caption and ducking maths apply as they are. `beat`: the script beat it reads (organise writes it), so the score and a later update know what's said where however the clips are moved. */
+export type AudioClip = Piece & { id: string; muted?: boolean; volume?: number; beat?: string };
 
 export type AudioTrack = {
   id: string;
@@ -92,12 +92,18 @@ export type AudioTrack = {
   muted?: boolean;
 };
 
-/** One song under the whole edit. */
+/** One song under the edit. */
 export type Music = {
   /** The song's file under the game's music folder. */
   song: string;
   /** Seconds into the song it starts from. */
   from: number;
+  /**
+   * Where in the edit it comes in, seconds. Unset or 0: with the video, so
+   * it plays under a template's title too. Later: nothing plays until then
+   * (footage first, the music after).
+   */
+  at?: number;
   /** 0–1. */
   level: number;
 };
@@ -174,6 +180,20 @@ export type Sequence = {
   markers?: Marker[];
   /** Seconds a slide takes by default: how far + Add footage overlaps the clip before, and a snap point when dragging. */
   slide: number;
+  /**
+   * How video tracks share the frame (docs/design/desk-own-footage.md).
+   * Unset: at most two show, as a split screen, and an overlap on one track
+   * is a slide (a short). "cover": a long cut of the maker's own footage:
+   * every clip fills the frame, a higher track covers the ones under it,
+   * and an overlap on one track is a crossfade. A template takes it to mean
+   * the footage is the picture and drops its own picture dressing.
+   */
+  layers?: "cover";
+  /**
+   * The edit's footage (docs/design/desk-bank-footage.md): the banked videos picked for it, by asset id, in the
+   * order they were picked. What's on the timeline is always among them, whether or not it's listed here.
+   */
+  bin?: string[];
   /** Where it was started from, so the Clips screen opens the same edit again. */
   origin?: { file: string; from?: string };
   createdAt: string;
@@ -181,7 +201,7 @@ export type Sequence = {
 };
 
 /** What the player needs of a sequence (the editor passes an unsaved one inline). */
-export type Playable = Pick<Sequence, "video" | "audio" | "takes" | "voice" | "music" | "markers" | "slide" | "overlay"> & Partial<Pick<Sequence, "title">>;
+export type Playable = Pick<Sequence, "video" | "audio" | "takes" | "voice" | "music" | "markers" | "slide" | "overlay" | "layers"> & Partial<Pick<Sequence, "title">>;
 
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 const len = (c: { start: number; end: number }) => c.end - c.start;
@@ -191,6 +211,16 @@ export const MIN_CLIP = 0.1;
 export const DEFAULT_SLIDE = 0.4;
 
 export const newId = (): string => Math.random().toString(36).slice(2, 10);
+
+/**
+ * A clip's `src` for a video in the footage bank (docs/design/desk-bank-footage.md):
+ * "bank:<asset id>". The edit keeps only that; a template turns it into something
+ * playable when it's needed (`mediaSrc` in ./remotion), because a link to the file
+ * itself runs out after a few hours.
+ */
+export const bankSrc = (id: string): string => `bank:${id}`;
+/** The banked video a `src` names, if it names one. */
+export const bankIdOf = (src: string): string | undefined => /^bank:([a-z0-9]+)$/.exec(src)?.[1];
 export const clipEnd = (c: { at: number; start: number; end: number }): number => r3(c.at + len(c));
 export const sortClips = <T extends { at: number }>(clips: T[]): T[] => [...clips].sort((a, b) => a.at - b.at);
 
@@ -782,7 +812,13 @@ export const removeMarker = <T extends Pick<Playable, "markers">>(seq: T, id: st
 
 // ── the music bed ──
 
-export const setMusic = <T extends Pick<Playable, "music">>(seq: T, music: Music | undefined): T => ({ ...seq, music: music?.song ? { song: music.song, from: Math.max(0, music.from || 0), level: Math.max(0, Math.min(1, music.level)) } : undefined });
+export const setMusic = <T extends Pick<Playable, "music">>(seq: T, music: Music | undefined): T => ({
+  ...seq,
+  music: music?.song ? { song: music.song, from: Math.max(0, music.from || 0), level: Math.max(0, Math.min(1, music.level)), ...(music.at && music.at > 0.001 ? { at: r3(music.at) } : {}) } : undefined,
+});
+
+/** The bed moved to come in at `at` seconds into the edit (0: with the video). */
+export const moveMusic = <T extends Pick<Playable, "music">>(seq: T, at: number): T => (seq.music ? setMusic(seq, { ...seq.music, at: Math.max(0, at) }) : seq);
 
 /** Is it a sequence file at all (either shape)? */
 export const looksLikeSequence = (v: unknown): v is { video?: unknown; shots?: unknown } => Boolean(v && typeof v === "object" && (Array.isArray((v as { video?: unknown }).video) || Array.isArray((v as { shots?: unknown }).shots)));

@@ -20,6 +20,7 @@ export const hookClipSchema = z.object({
     .describe('The hook: on screen from the very first frame, big (e.g. "He had 1 HP. Then the Harpoon."). In the Desk, add several and each renders as its own video to test against each other'),
   hookFor: z.number().min(1).max(10).optional().describe("Seconds the hook stays up before it lifts off (default 3 — the scroll decision window)"),
   look: z.enum(["bold", "gold"]).optional().describe("How the hook is set: bold white sans with a crimson bar (default), or the game's tracked gold caps"),
+  brand: z.enum(["studio", "game", "none"]).optional().describe("The mark in the top corner once the hook lifts: studio (default) is just the studio's name, no icon; game is the game's icon and name with the REC chip; none leaves the corner clear"),
   follow: z.string().optional().describe('An optional second line on the lower third once the hook lifts (e.g. "Nothing is aimed. Everything is a telegraph.")'),
   durationSeconds: z.number().min(1).describe("Seconds of gameplay (plus the end card, if it has one). A loop wants 7–15s ending ON the payoff. In the Desk, leave empty for the rest of the clip"),
   startFrom: z.number().min(0).optional().describe("Seconds into the recording to start from — start ON the action, one second before the payoff, never on the setup"),
@@ -31,9 +32,9 @@ export const hookClipSchema = z.object({
   cropTop: z.number().min(0).max(0.4).optional().describe("Fraction of the recording's height to shave off the top (status strip)"),
   cropBottom: z.number().min(0).max(0.4).optional().describe("Fraction of the recording's height to shave off the bottom (nav bar)"),
   ending: z
-    .enum(["loop", "signoff", "pitch"])
+    .enum(["loop", "fade", "signoff", "pitch"])
     .optional()
-    .describe("How it closes: loop (default) has no end card and runs straight back into the hook, so the platform's replay reads as one clip; or the developer's sign-off, or the feature-list pitch the spotlights use"),
+    .describe("How it closes: loop (default) has no end card and runs straight back into the hook, so the platform's replay reads as one clip; fade has no end card either, the picture and sound just fade out; or the developer's sign-off, or the feature-list pitch the spotlights use"),
   tail: z
     .string()
     .optional()
@@ -54,13 +55,18 @@ export type HookClipProps = z.infer<typeof hookClipSchema>;
  * tail line sits before the replay, `returnFrames` how long the hook takes
  * to drop back in (frames), `blend` the default footage crossfade.
  */
-export const HOOK_TIMING = { outro: 6, hookFor: 3.0, followAfter: 0.3, followFor: 4.0, dip: 0.4, tail: 1.5, returnFrames: 8, blend: 0.3 } as const;
+export const HOOK_TIMING = { outro: 6, hookFor: 3.0, followAfter: 0.3, followFor: 4.0, dip: 0.4, fade: 1.2, tail: 1.5, returnFrames: 8, blend: 0.3 } as const;
 
-/** Loop is the default ending: an end card tells the viewer it's over. */
-export const isLoop = (ending: HookClipProps["ending"]): boolean => (ending ?? "loop") === "loop";
+type Ending = "loop" | "fade" | "signoff" | "pitch" | undefined;
 
-/** Total length: the cut, plus the end card unless it loops. */
-export const hookClipDurationSeconds = (p: Pick<HookClipProps, "durationSeconds" | "ending">): number => p.durationSeconds + (isLoop(p.ending) ? 0 : HOOK_TIMING.outro);
+/** Loop is the default ending (unset or empty): an end card tells the viewer it's over. */
+export const isLoop = (ending: Ending): boolean => (ending || "loop") === "loop";
+
+/** Only the sign-off and the pitch add a card after the cut; loop and fade end on the footage. */
+export const hasEndCard = (ending: Ending): boolean => ending === "signoff" || ending === "pitch";
+
+/** Total length: the cut, plus the end card if it has one. */
+export const hookClipDurationSeconds = (p: Pick<HookClipProps, "durationSeconds" | "ending">): number => p.durationSeconds + (hasEndCard(p.ending) ? HOOK_TIMING.outro : 0);
 
 /**
  * The hook card: fully legible on frame zero (that frame is also the
@@ -157,20 +163,21 @@ export const HookCard: React.FC<{ hook: string; until: number; look: "bold" | "g
  * default it loops: no end card, the chrome clears, the footage crossfades
  * back into its opening frames and the hook drops back in (or a tail line
  * runs on into it), so the platform's replay reads as one continuous clip.
- * The other endings dip the audio into the developer's sign-off or the
- * pitch. The footage never moves (pixel art crawls under a zoom); the
+ * Fade just fades the picture and sound out, no card. The other endings
+ * dip the audio into the developer's sign-off or the pitch. The footage never moves (pixel art crawls under a zoom); the
  * blurred fill breathes.
  *
  * It is the match clip's sibling, kept separate so hook experiments never
  * disturb the premium cut. Everything after the hook is the same grammar.
  */
-export const HookClip: React.FC<HookClipProps> = ({ clip, hook, hookFor = HOOK_TIMING.hookFor, look = "bold", follow, startFrom = 0, muted = false, music, musicFrom, musicVolume, videoVolume = 1, cropTop, cropBottom, ending, tail, loopBlend = HOOK_TIMING.blend, push, sourceAspect, voice, voiceData, captions, voiceVolume, duck, sequenceData }) => {
+export const HookClip: React.FC<HookClipProps> = ({ clip, hook, hookFor = HOOK_TIMING.hookFor, look = "bold", follow, startFrom = 0, muted = false, music, musicFrom, musicVolume, videoVolume = 1, cropTop, cropBottom, ending, brand = "studio", tail, loopBlend = HOOK_TIMING.blend, push, sourceAspect, voice, voiceData, captions, voiceVolume, duck, sequenceData }) => {
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
   const { format } = useFormat();
   const loop = isLoop(ending);
-  const bodyEnd = loop ? durationInFrames : durationInFrames - Math.round(HOOK_TIMING.outro * fps);
-  const dip = Math.round(HOOK_TIMING.dip * fps);
+  const card = hasEndCard(ending);
+  const bodyEnd = card ? durationInFrames - Math.round(HOOK_TIMING.outro * fps) : durationInFrames;
+  const dip = Math.round((card ? HOOK_TIMING.dip : HOOK_TIMING.fade) * fps);
   const bodyOut = loop ? 1 : interpolate(frame, [bodyEnd - dip, bodyEnd], [1, 0], clamp);
   const hookUntil = Math.min(Math.round(hookFor * fps), bodyEnd - 12);
   const followAt = hookUntil + Math.round(HOOK_TIMING.followAfter * fps);
@@ -179,8 +186,8 @@ export const HookClip: React.FC<HookClipProps> = ({ clip, hook, hookFor = HOOK_T
   // A loop only de-clicks the last few frames; the replay picks the sound straight back up.
   const track = useSequence(src, (sequenceData as Playable | undefined) ?? null);
   const spoken = useVoice({ voice, voiceData, duck }, track, startFrom, bodyEnd, fps);
-  const bed = useBed(track, { music, musicFrom, musicVolume });
-  const clipVolume = loop ? (f: number) => spoken.duck(f) * videoVolume * interpolate(f, [bodyEnd - 4, bodyEnd], [1, 0], clamp) : (f: number) => spoken.duck(f) * videoVolume * interpolate(f, [bodyEnd - fps * 0.8, bodyEnd], [1, 0], clamp);
+  const bed = useBed(track, { music, musicFrom, musicVolume }, { startFrom });
+  const clipVolume = loop ? (f: number) => spoken.duck(f) * videoVolume * interpolate(f, [bodyEnd - 4, bodyEnd], [1, 0], clamp) : (f: number) => spoken.duck(f) * videoVolume * interpolate(f, [bodyEnd - (card ? fps * 0.8 : dip), bodyEnd], [1, 0], clamp);
 
   // The loop's tail: the tail line (if there's room after the hook lifts) or
   // the hook dropping back in; the brand chrome clears before either, since
@@ -199,14 +206,14 @@ export const HookClip: React.FC<HookClipProps> = ({ clip, hook, hookFor = HOOK_T
 
   return (
     <AbsoluteFill style={{ backgroundColor: palette.night }}>
-      <MusicBed music={bed.music} from={bed.from} level={bed.level} loop={loop} duck={spoken.duck} />
+      <MusicBed music={bed.music} from={bed.from} at={bed.at} level={bed.level} loop={loop} duck={spoken.duck} />
       <Sequence durationInFrames={bodyEnd}>
         <AbsoluteFill style={{ opacity: bodyOut }}>
           {src ? (
             <Stage src={src} startFrom={startFrame} muted={muted} cropTop={cropTop} cropBottom={cropBottom} aspect={aspect} volume={clipVolume} push={push} blend={blend} sequence={track}>
               <AbsoluteFill style={{ opacity: chrome }}>
-                <BrandMark from={hookUntil} />
-                <RecChip from={hookUntil + 6} top={chromeTop(format)} />
+                {brand === "none" ? null : <BrandMark from={hookUntil} kind={brand} />}
+                {brand === "game" ? <RecChip from={hookUntil + 6} top={chromeTop(format)} /> : null}
               </AbsoluteFill>
               {hook ? <HookCard hook={hook} until={hookUntil} look={look} returnAt={returnAt} /> : null}
               {follow ? <LowerThird kicker={DEV.matchClip.real} line={follow} at={followAt} until={followUntil} /> : null}
@@ -227,7 +234,7 @@ export const HookClip: React.FC<HookClipProps> = ({ clip, hook, hookFor = HOOK_T
           )}
         </AbsoluteFill>
       </Sequence>
-      {loop ? null : <Sequence from={bodyEnd}>{ending === "pitch" ? <Outro /> : <SignOff />}</Sequence>}
+      {card ? <Sequence from={bodyEnd}>{ending === "pitch" ? <Outro /> : <SignOff />}</Sequence> : null}
     </AbsoluteFill>
   );
 };

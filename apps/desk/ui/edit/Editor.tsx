@@ -8,6 +8,8 @@ import {
   type PlacedWord,
   type Sequence,
   type Take,
+  bankIdOf,
+  bankSrc,
   addAudioTrack,
   addMarker,
   addVideoTrack,
@@ -26,6 +28,7 @@ import {
   placeCard,
   placeVideo,
   placedWords,
+  moveMusic,
   removeAudio,
   removeCards,
   removeMarker,
@@ -48,9 +51,12 @@ import type { VoicePreview } from "../../game";
 import { type Clip as LibraryClip, type GameApi, type GameInfo, type SavedSequence, type Script, type ScriptSummary, type WhisperStatus, fmtSeconds } from "../api";
 import { go } from "../App";
 import { sketchesOf } from "../../lib/scripts";
-import { loadTemplates, loadVoicePreview } from "../games";
+import { loadLongPreview, loadTemplates, loadVoicePreview } from "../games";
 import { type Mic, type MicDevice, listMics, micPermission, micSupported, openMic, peaksOf } from "../mic";
 import { TikTokOverlay } from "../TikTokOverlay";
+import type { AssetLite } from "../../lib/bank/types";
+import { type BankState, bank } from "../bank";
+import { FootagePicker } from "./FootagePicker";
 import { Library, type Sketch } from "./Library";
 import { AudioClipPanel, CaptionsPanel, CardPanel, EditPanel, MusicPanel, ScriptPanel, VideoClipPanel, VoicePanel } from "./panels";
 import { type Context, type Focus, type Kind, type Picked, type RecState, Timeline } from "./Timeline";
@@ -113,6 +119,8 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
   const [doc, setDoc] = useState<SavedSequence | null>(null);
   const [clips, setClips] = useState<LibraryClip[]>([]);
   const [preview, setPreview] = useState<VoicePreview | null | undefined>(undefined);
+  /** The preview for a long cut of own footage (an edit marked `layers: "cover"`), when the game has one. */
+  const [longPreview, setLongPreview] = useState<VoicePreview | undefined>(undefined);
   const [songs, setSongs] = useState<{ value: string; label: string }[]>([]);
   const [snap, setSnapState] = useState<Sequence | null>(null);
   const snapRef = useRef<Sequence | null>(null);
@@ -145,6 +153,25 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
   const [clipSound, setClipSound] = useState(() => remember("clip") !== "off");
   const [frameMode, setFrameMode] = useState<"alone" | "stacked">("alone");
   const [msg, setMsg] = useState("");
+  /** How long the bed's song is (read off the file), so the music lane draws it at its real length. */
+  const [songLength, setSongLength] = useState<{ song: string; seconds: number } | null>(null);
+  /** The score is being written again for the edit as it is. */
+  const [fitting, setFitting] = useState(false);
+  /** The footage picker is open. */
+  const [finding, setFinding] = useState(false);
+  /** Still on screen: something that finishes after the editor's been left (a score being fitted) doesn't touch it. */
+  const here = useRef(true);
+  useEffect(() => {
+    here.current = true;
+    return () => void (here.current = false);
+  }, []);
+  /** The footage bank, as last asked (docs/design/desk-bank-footage.md): what an edit's footage is picked from, and played from. */
+  const [bankState, setBankState] = useState<BankState | null>(null);
+  const [bankErr, setBankErr] = useState("");
+  const loadBank = useCallback(() => void bank.state().then((s) => (setBankState(s), setBankErr("")), (e: Error) => setBankErr(e.message)), []);
+  useEffect(() => loadBank(), [loadBank]);
+  const assetOf = useMemo(() => new Map((bankState?.assets ?? []).map((a) => [a.id, a])), [bankState]);
+  const assetNames = useMemo(() => new Map((bankState?.assets ?? []).map((a) => [a.id, a.name])), [bankState]);
   const [whisper, setWhisper] = useState<WhisperStatus | null>(null);
   const [busy, setBusy] = useState(false);
   // the mic
@@ -257,6 +284,7 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
   useEffect(() => {
     let alive = true;
     void loadVoicePreview(game.id).then((p) => alive && setPreview(p ?? null));
+    void loadLongPreview(game.id).then((p) => alive && setLongPreview(p));
     void loadTemplates(game.id).then((ts) => alive && setSongs(ts.find((x) => x.options?.music)?.options?.music ?? []));
     void api.whisper().then((w) => alive && setWhisper(w)).catch(() => {});
     void api.clips().then((c) => alive && setClips(c));
@@ -270,6 +298,8 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
         // A fresh edit takes the noise setting and the level you last used.
         const voice = rest.takes.length ? rest.voice : { ...rest.voice, denoise: Math.max(0, Math.min(3, last.denoise)), ...(last.volume < 1 ? { volume: Math.max(0.1, last.volume) } : {}) };
         const full: Sequence = { ...rest, voice };
+        // A long cut of own footage is a 16:9 video: open it that shape.
+        if (full.layers === "cover" && game.formats.landscape) setShape("landscape");
         setDoc(s);
         setName(s.name);
         setNote(s.note ?? "");
@@ -293,6 +323,58 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
       alive = false;
     };
   }, [api, idea]);
+
+  // The bed's length, for the music lane.
+  const bedSong = seq?.music?.song;
+  useEffect(() => {
+    if (!bedSong) return;
+    const a = new Audio();
+    a.preload = "metadata";
+    a.onloadedmetadata = () => {
+      if (Number.isFinite(a.duration)) setSongLength({ song: bedSong, seconds: a.duration });
+    };
+    a.src = api.publicUrl(`music/${bedSong}`);
+    return () => {
+      a.onloadedmetadata = null;
+      a.removeAttribute("src");
+    };
+  }, [bedSong, api]);
+
+  /**
+   * The generated score written again for the edit as it is now (same seed:
+   * the same piece), from where the bed comes in. The server writes it from
+   * the edit on disk and in the background, so: save first, ask, then wait
+   * for it and put it on the bed here too (else the next save would put the
+   * old one back).
+   */
+  const fitScore = async () => {
+    const cur = snapRef.current;
+    if (!cur || !doc || !idea || fitting) return;
+    setFitting(true);
+    setMsg("");
+    try {
+      const onDisk: Sequence = { ...cur, id, name: name.trim() || doc.name, note: note || undefined, idea };
+      await api.saveSequence(onDisk);
+      saved.current = JSON.stringify(onDisk);
+      await api.remakeScore(idea, false, id);
+      for (;;) {
+        await new Promise((r) => setTimeout(r, 3000));
+        if (!here.current) return;
+        const st = (await api.script(idea)).score;
+        if (!st || st.seq !== id) throw new Error("the score went to another edit");
+        if (st.state === "failed") throw new Error(st.error ?? "the score didn't make");
+        if (st.state !== "ready") continue;
+        const now = snapRef.current;
+        // Your own song, picked while it was being written, stays.
+        if (now && (!now.music || now.music.song.startsWith("generated/score-")) && now.music?.song !== st.file) commit(setMusic(now, { song: st.file, from: 0, level: now.music?.level ?? 0.1, at: now.music?.at }));
+        return;
+      }
+    } catch (e) {
+      if (here.current) setMsg(`✖ ${(e as Error).message}`);
+    } finally {
+      if (here.current) setFitting(false);
+    }
+  };
 
   // The edit saves itself, a moment after the last change.
   useEffect(() => {
@@ -335,16 +417,19 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
   }, [whisper?.installing, api]);
 
   // ── the player ──
+  // A long cut of own footage plays through its own template (footage full frame, the terminal line), so what you cut is what renders.
+  const long = Boolean(seq?.layers === "cover" && longPreview);
+  const shows = long ? longPreview! : preview;
   const inputProps = useMemo(() => {
-    if (!doc || !preview || !seq) return null;
+    if (!doc || !shows || !seq) return null;
     return {
-      ...preview.props(doc.path, playSeconds, { width: 1080, height: 1920, cropTop: 0, cropBottom: 0 }),
+      ...shows.props(doc.path, playSeconds, { width: 1080, height: 1920, cropTop: 0, cropBottom: 0 }),
       sequenceData: seq,
       muted: !clipSound,
-      captions: style,
+      captions: long ? (style === "off" ? "off" : "terminal") : style,
       format: shape,
     };
-  }, [doc, preview, seq, playSeconds, clipSound, style, shape]);
+  }, [doc, shows, long, seq, playSeconds, clipSound, style, shape]);
   const ready = Boolean(inputProps);
 
   /** `e` = the click that asked for it: browsers that ration sound (Safari) only let a page play what a gesture started. */
@@ -536,15 +621,16 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
     p.play();
   };
 
-  const addAudioFile = async (f: File) => {
+  /** `sound`: music or a sound effect, not speech: kept as it is, no captions, nothing ducks under it. */
+  const addAudioFile = async (f: File, sound = false) => {
     if (!snapRef.current) return;
     setRec({ state: "saving" });
     setMsg("");
     try {
       const ext = /\.([a-z0-9]+)$/i.exec(f.name)?.[1] ?? "wav";
-      const take = await api.addSequenceTake(id, f, { tidy: snapRef.current.voice.tidy, denoise: snapRef.current.voice.denoise ?? 0, ext });
+      const take = await api.addSequenceTake(id, f, { tidy: snapRef.current.voice.tidy, denoise: snapRef.current.voice.denoise ?? 0, ext, sound });
       layDown(take, tRef.current, recordTrack());
-      await hear(take);
+      if (!sound) await hear(take);
     } catch (e) {
       setMsg(`✖ ${(e as Error).message}`);
     } finally {
@@ -553,19 +639,41 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
   };
 
   // ── edits ──
-  /** New footage on `track`: at `where`, or at the playhead (on the end of the track, overlapping by a slide, if the playhead is past it). */
-  const addFootage = (file: string, track: number, where?: number) => {
+  /**
+   * New footage on `track`: at `where`, or at the playhead (on the end of the track, overlapping by a slide, if the playhead is past it).
+   * `ref` is a banked video's `src` ("bank:<id>"), or, in an edit from before the bank, a recording's file name.
+   */
+  const addFootage = (ref: string, track: number, where?: number) => {
     const cur = snapRef.current;
-    const c = clips.find((x) => x.file === file);
-    if (!cur || !c) return;
+    if (!cur) return;
+    const id = bankIdOf(ref);
+    const asset = id ? assetOf.get(id) : undefined;
+    const c = id ? undefined : clips.find((x) => x.file === ref);
+    if (!asset && !c) return;
     const tr = cur.video[track] ?? { id: "", clips: [] };
-    const at = where ?? appendAt(tr, tRef.current, cur.slide);
-    const clip = clipOf(`${game.footagePublic}/${c.file}`, c.facts, { crop: cropBox(c.cropTop, c.cropBottom), muted: c.muted || track > 0, at });
-    const next = placeVideo(cur, track, clip, at);
+    // A long cut of own footage: exactly at the playhead (footage goes under the words it's for), never slid onto the end of the track.
+    const at = where ?? (cur.layers === "cover" ? Math.max(0, tRef.current) : appendAt(tr, tRef.current, cur.slide));
+    const clip = asset ? clipOf(bankSrc(asset.id), asset.facts, { muted: track > 0, at }) : clipOf(`${game.footagePublic}/${c!.file}`, c!.facts, { crop: cropBox(c!.cropTop, c!.cropBottom), muted: c!.muted || track > 0, at });
+    const placed = placeVideo(cur, track, clip, at);
+    const next = asset ? { ...placed, bin: listed(placed, [asset.id]) } : placed;
     commit(next);
     setPicked({ clips: [clip.id] });
     setFocus({ kind: "video", track });
     seek(findClip(next, clip.id)?.clip.at ?? at);
+  };
+  /** The edit's footage list with `more` on the end: asset ids, each once, in the order they were picked. */
+  const listed = (cur: Sequence, more: string[]): string[] => [...new Set([...(cur.bin ?? []), ...more])];
+  /** Banked videos onto this edit's footage list (the picker's Add). */
+  const addToFootage = (picked: AssetLite[]) => {
+    const cur = snapRef.current;
+    if (!cur) return;
+    commit({ ...cur, bin: listed(cur, picked.map((a) => a.id)) });
+  };
+  /** One off the list. What's on the timeline stays on it. */
+  const dropFromFootage = (id: string) => {
+    const cur = snapRef.current;
+    if (!cur || cur.video.some((tr) => tr.clips.some((c) => c.src === bankSrc(id)))) return;
+    commit({ ...cur, bin: (cur.bin ?? []).filter((x) => x !== id) });
   };
   /** A take already in the edit, as a whole clip again, on `track` at `where` (or the playhead). */
   const addTake = (take: number, track: number, where?: number) => {
@@ -785,7 +893,8 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
       if (e.key === " " && !typing(e.target)) e.preventDefault();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (typing(e.target) || busy) return;
+      // The footage picker has the keys while it's open (it closes itself on Escape).
+      if (typing(e.target) || busy || finding) return;
       const r = recRef.current.state;
       if (r === "on" || r === "count") {
         if (e.key === " " || e.key === "r" || e.key === "R" || e.key === "Escape") {
@@ -829,11 +938,13 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
     };
   });
 
+  /** This edit's footage: the banked videos picked for it, then any on the timeline that somehow aren't listed. */
+  const footageIds = useMemo(() => (seq ? [...new Set([...(seq.bin ?? []), ...seq.video.flatMap((tr) => tr.clips.flatMap((c) => bankIdOf(c.src) ?? []))])] : []), [seq]);
   const heard = useMemo(() => (seq ? audioPieces(seq) : []), [seq]);
   const words: PlacedWord[] = useMemo(() => (seq ? placedWords({ takes: seq.takes, captionNudgeMs: seq.voice.captionNudgeMs }, heard, { hidden: true }) : []), [seq, heard]);
 
   if (preview === null) return <div className="panel muted" style={{ margin: 24 }}>This game's templates can't preview an edit yet: its desk.templates.ts needs a VOICE_PREVIEW.</div>;
-  if (!doc || !seq || !inputProps || !preview) return <div className="muted" style={{ margin: 24 }}>{msg || "loading…"}</div>;
+  if (!doc || !seq || !inputProps || !preview || !shows) return <div className="muted" style={{ margin: 24 }}>{msg || "loading…"}</div>;
 
   const recording = rec.state !== "idle";
   const locked = recording || busy;
@@ -852,7 +963,8 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
   const asel = one && !vsel ? findAudio(seq, one) : undefined;
   const csel = one && !vsel && !asel ? findCard(seq, one) : undefined;
   const stacks = stackIntervals(seq);
-  const stackable = Boolean(vsel && stacks.some((s) => s.start < clipEnd(vsel.clip) && s.end > vsel.clip.at));
+  // A covering cut never splits the frame, so there's no stacked framing to set.
+  const stackable = Boolean(seq.layers !== "cover" && vsel && stacks.some((s) => s.start < clipEnd(vsel.clip) && s.end > vsel.clip.at));
   const vtimed = vsel ? timeTrack(seq.video[vsel.track]!)[vsel.index] : undefined;
   const vprev = vsel && vsel.index > 0 ? [...seq.video[vsel.track]!.clips].sort((a, b) => a.at - b.at)[vsel.index - 1] : undefined;
   const pickedTake = asel ? asel.clip.take : picked.word ? picked.word.take : undefined;
@@ -890,7 +1002,17 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
           focus={focus}
           t={t}
           locked={locked}
+          game={game}
+          footage={footageIds.flatMap((id) => assetOf.get(id) ?? [])}
+          gone={bankState?.ready ? footageIds.filter((id) => !assetOf.has(id)) : []}
           onAddFootage={(f) => addFootage(f, focus.kind === "video" ? focus.track : 0)}
+          onDrop={dropFromFootage}
+          onFind={() => {
+            pause();
+            // Whatever's gone into the bank since the edit was opened.
+            loadBank();
+            setFinding(true);
+          }}
           onAddTake={(i) => addTake(i, focus.kind === "audio" ? focus.track : 0)}
           onAddCard={(c) => addCard(c)}
           onGoCard={(c) => {
@@ -923,7 +1045,7 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
           </div>
           <div ref={stageBox} className="stage-box">
             <div ref={stage} className="stage-player" style={{ width: playerW, height: playerH }} onClick={(e) => !locked && (playing ? pause() : play(e))}>
-              <Player ref={player} component={preview.component} inputProps={inputProps} durationInFrames={frames} fps={FPS} compositionWidth={size.width} compositionHeight={size.height} style={{ width: playerW, height: playerH }} />
+              <Player ref={player} component={shows.component} inputProps={inputProps} durationInFrames={frames} fps={FPS} compositionWidth={size.width} compositionHeight={size.height} style={{ width: playerW, height: playerH }} />
               {overlay && shape === "vertical" ? <TikTokOverlay /> : null}
               {rec.state === "count" ? <div className="countin">{rec.n}</div> : null}
               {rec.state === "on" ? <div className="recdot">● REC {fmtSeconds(Math.max(0, t - rec.at))}</div> : null}
@@ -967,6 +1089,7 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
                 <VideoClipPanel
                   game={game}
                   api={api}
+                  names={assetNames}
                   seq={seq}
                   track={vsel.track}
                   clip={vsel.clip}
@@ -995,7 +1118,7 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
               ) : picked.marker ? (
                 <div className="small muted">Drag it along the ruler to move it; Delete removes it. A list clip lands one item on each marker.</div>
               ) : (
-                <div className="small muted">Click a clip on the timeline to frame it, shave it or set its sound. Shift-click to pick several and drag them together. Drag a clip onto another track; where two tracks have picture they share the frame (code on top, gameplay underneath).</div>
+                <div className="small muted">Click a clip on the timeline to frame it, shave it or set its sound. Shift-click to pick several and drag them together. {seq.layers === "cover" ? "Drag a clip onto a higher track and it covers whatever is under it while it plays; overlap two clips on one track for a crossfade." : "Drag a clip onto another track; where two tracks have picture they share the frame (code on top, gameplay underneath)."}</div>
               )
             ) : null}
             {tab === "voice" ? (
@@ -1020,7 +1143,7 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
                 onSound={(w) => void setSound(w)}
                 onVoice={setVoice}
                 onCheckpoint={checkpoint}
-                onAudioFile={(f) => void addAudioFile(f)}
+                onAudioFile={(f, sound) => void addAudioFile(f, sound)}
                 onBackup={() => void backup()}
               />
             ) : null}
@@ -1050,10 +1173,12 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
                 music={seq.music}
                 songs={songs}
                 locked={locked}
+                score={idea && seq.music?.song.startsWith("generated/score-") ? { fitting, onFit: () => void fitScore() } : undefined}
                 onCheckpoint={checkpoint}
                 onChange={(m) => {
                   const cur = snapRef.current;
-                  if (cur) (m && cur.music && m.song === cur.music.song && m.from === cur.music.from ? setSnap : commit)(setMusic(cur, m));
+                  // Only the level slider is a run of changes (its checkpoint makes them one undo); anything else is an edit of its own.
+                  if (cur) (m && cur.music && m.song === cur.music.song && m.from === cur.music.from && (m.at ?? 0) === (cur.music.at ?? 0) ? setSnap : commit)(setMusic(cur, m));
                 }}
               />
             ) : null}
@@ -1106,6 +1231,7 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
           <Timeline
             game={game}
             api={api}
+            names={assetNames}
             seq={seq}
             laneSeconds={laneSeconds}
             total={total}
@@ -1121,6 +1247,8 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
             words={words}
             editing={editing}
             peaks={peaks}
+            musicSeconds={songLength && songLength.song === seq.music?.song ? songLength.seconds : undefined}
+            musicLead={shows.lead ?? 0}
             onPps={setPps}
             onWidth={setLaneWidth}
             onSeek={seek}
@@ -1147,9 +1275,22 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
           />
         </div>
         <div className="tl-help small muted">
-          Click or drag the ruler to move the playhead · wheel zooms · click a clip, <b>shift-click</b> for several · drag to move (together), edges to trim · 🔊 on a clip or a track name silences it · cards row: text and sketches over the footage · <b>S</b> split · <b>Delete</b> leaves the gap · <b>M</b> marker · <b>N</b> snap · <b>R</b> record onto A{recordTrack() + 1} · double-click a word to fix it · <b>⌘Z</b> undo
+          Click or drag the ruler to move the playhead · wheel zooms · click a clip, <b>shift-click</b> for several · drag to move (together), edges to trim · drag the music to bring it in later · 🔊 on a clip or a track name silences it · cards row: text and sketches over the footage · <b>S</b> split · <b>Delete</b> leaves the gap · <b>M</b> marker · <b>N</b> snap · <b>R</b> record onto A{recordTrack() + 1} · double-click a word to fix it · <b>⌘Z</b> undo
         </div>
       </div>
+
+      {finding ? (
+        <FootagePicker
+          state={bankState}
+          err={bankErr}
+          inEdit={new Set(footageIds)}
+          onAdd={(picked) => {
+            setFinding(false);
+            if (!locked) addToFootage(picked);
+          }}
+          onClose={() => setFinding(false)}
+        />
+      ) : null}
 
       {msg ? (
         <div className={`toast${msg.startsWith("✖") ? " bad" : ""}`} onClick={() => setMsg("")} title="Click to dismiss">
@@ -1223,6 +1364,30 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
             >
               {seq.video[menu.track]?.muted ? "Unsilence" : "Silence"} all of V{menu.track + 1}
             </button>
+          ) : null}
+          {menu.kind === "music" && seq.music ? (
+            <>
+              <button
+                onClick={() => {
+                  const cur = snapRef.current;
+                  if (cur) commit(moveMusic(cur, menu.at));
+                  setMenu(null);
+                }}
+              >
+                Bring the music in here
+              </button>
+              {seq.music.at ? (
+                <button
+                  onClick={() => {
+                    const cur = snapRef.current;
+                    if (cur) commit(moveMusic(cur, 0));
+                    setMenu(null);
+                  }}
+                >
+                  Start the music with the video
+                </button>
+              ) : null}
+            </>
           ) : null}
           {menu.kind === "audio" ? (
             <button

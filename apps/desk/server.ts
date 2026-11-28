@@ -25,7 +25,7 @@ import { addScript, addTakeToScript, listScripts, readScript, removeScript, remo
 import { adjustScript, anotherShort, binEdit, castRefsMaking, chooseCastRef, hasClaude as hasRewriter, makeCastRefs, makePictures, makeThumbnails, chooseScore, organise, ownPicture, ownThumbnail, pendingPictures, planState, planStory, planThumbnails, redoBeat, redoCut, redoPicturePrompt, remakeScore, scriptScores, rewriteScript, planTitles, ownSiteStill, saveArticle, videoPublishDate, writeArticle, writePrompts, writeYouTube, writeShortPost, draftHooks, findShorts, reshapeShort, previewShort, renderShorts, shortRenderState, shortsState } from "./lib/scriptSteps";
 import { scoreState } from "./lib/score";
 import { decide, researchState, startResearch } from "./lib/researcher";
-import { docModified, listDocs, pullDoc, unlinkDoc } from "./lib/scriptDocs";
+import { docModified, listDocs, listTabs, pullDoc, unlinkDoc } from "./lib/scriptDocs";
 import { hasImages } from "./lib/cards";
 import { type PostPatch, movePost, presentSchedule, pruneSchedule, queueBatches, redraftPost, reflow, removePost, setIgnored, updatePost, updateSettings } from "./lib/scheduleStore";
 import { type FootageSidecar, MEDIA_EXT, freshSidecar } from "./lib/sidecar";
@@ -35,8 +35,19 @@ import { installWhisper, whisperStatus } from "./lib/whisper";
 import { backupImports, importJobs, startImport } from "./lib/imports";
 import { createSequence, footageSrc, listSequences, readSequence, sequenceFrom, sequencePath, trashSequence, writeSequence } from "./lib/sequences";
 import type { Sequence, Take } from "@heroic/voiceover";
+import { backfillCuts, bankJobs, resumeJobs, startLink, startRetag, startUpload } from "./lib/bank/ingest";
+import * as r2 from "./lib/bank/r2";
+import { forget, search, warm } from "./lib/bank/search";
+import { deleteAsset, listAssets, mediaPath, newId, readAsset, readSubjects, refresh, refreshSubjects, saveAsset, saveSubjects, thumbFile } from "./lib/bank/store";
+import { KINDS, type Asset, type Subject, lite } from "./lib/bank/types";
+import { frameFile, stripFile } from "./lib/bank/stills";
+import { adopt, editsUsing, notInBank, useInGame } from "./lib/bank/use";
+import { hasYtDlp, safeUrl } from "./lib/bank/youtube";
 
 const PORT = Number(process.env.DESK_PORT ?? 3400);
+// Something thrown where nothing could catch it (it has come from inside Bun's own stream code before) is
+// said out loud and the Desk carries on: stopping would lose every upload and render in hand.
+process.on("uncaughtException", (e) => console.error(`\n⚠ the Desk caught a stray error and carried on: ${(e as Error)?.stack ?? e}\n`));
 
 const json = (data: unknown, status = 200) => Response.json(data, { status });
 const fail = (e: unknown, status = 500) => json({ error: (e as Error).message ?? String(e) }, status);
@@ -112,6 +123,196 @@ const server = Bun.serve({
         return fail(e);
       }
     }),
+
+    // ── the footage bank: one for the studio, the same on every game's Desk (docs/design/desk-assets.md) ──
+    "/api/bank": {
+      GET: async () => {
+        // Finished jobs stay ten minutes, so the page that started them sees them land.
+        for (const [id, j] of bankJobs) if ((j.state === "done" && Date.now() - j.startedAt > 10 * 60_000) || (j.state === "failed" && Date.now() - j.startedAt > 6 * 3600_000)) bankJobs.delete(id);
+        const assets = listAssets();
+        return json({
+          ready: r2.hasR2(),
+          claude: hasClaude(),
+          whisper: whisperStatus().ready,
+          ytdlp: await hasYtDlp(),
+          assets: assets.map(lite),
+          subjects: readSubjects(),
+          jobs: [...bankJobs.values()].sort((a, b) => b.startedAt - a.startedAt),
+          spent: Math.round(assets.reduce((s, a) => s + (a.usage?.cost ?? 0), 0) * 100) / 100,
+          bytes: assets.reduce((s, a) => s + a.facts.bytes, 0),
+        });
+      },
+    },
+    /** Look in R2 again (something added from another machine). */
+    "/api/bank/refresh": { POST: () => Promise.all([refresh(), refreshSubjects()]).then(([changed]) => json({ changed }), fail) },
+    /** A video from this Mac: the body is the file, `?name=` its name, `?subject=` and `?hint=` what was said about the batch. Answers once it's on disk; the rest is a job. */
+    "/api/bank/upload": {
+      POST: async (req) => {
+        const q = new URL(req.url).searchParams;
+        try {
+          return json(await startUpload(req, safeName(q.get("name") ?? "video.mp4"), { subject: q.get("subject") || undefined, hint: q.get("hint") || undefined }));
+        } catch (e) {
+          return fail(e, 400);
+        }
+      },
+    },
+    /** A video from a link (YouTube): fetched by yt-dlp as a job. */
+    "/api/bank/link": {
+      POST: async (req) => {
+        const body = (await req.json().catch(() => ({}))) as { url?: string; subject?: string; hint?: string };
+        try {
+          if (!(await hasYtDlp())) throw new Error("yt-dlp isn't installed. In a terminal: brew install yt-dlp");
+          return json(startLink(safeUrl(String(body.url ?? "")), { subject: body.subject || undefined, hint: body.hint || undefined }));
+        } catch (e) {
+          return fail(e, 400);
+        }
+      },
+    },
+    "/api/bank/search": { GET: (req) => search(new URL(req.url).searchParams.get("q") ?? "").then((hits) => json({ hits }), fail) },
+    /** The things the tagger knows on sight. */
+    "/api/bank/subjects": {
+      PUT: async (req) => {
+        const body = (await req.json().catch(() => ({}))) as { subjects?: Subject[] };
+        return saveSubjects(Array.isArray(body.subjects) ? body.subjects : []).then((subjects) => json({ subjects }), fail);
+      },
+    },
+    /** A frame of a banked video as a reference picture for a subject. */
+    "/api/bank/subjects/ref": {
+      POST: async (req) => {
+        const body = (await req.json().catch(() => ({}))) as { subject?: string; asset?: string; frame?: number };
+        try {
+          const subjects = readSubjects();
+          const s = subjects.find((x) => x.name === body.subject);
+          const a = readAsset(String(body.asset ?? ""));
+          const n = Number(body.frame);
+          if (!s || !a || !Number.isInteger(n) || n < 0 || n >= a.frames.length) throw new Error("no such subject or frame");
+          if (s.refs.length >= 4) throw new Error(`${s.name} already has four reference pictures; take one off first`);
+          const tmp = join(import.meta.dir, ".cache", "bank", `ref-${newId()}.jpg`);
+          const path = `subjects/${newId()}.jpg`;
+          await r2.getFile(mediaPath(a.id, `frames/${String(n).padStart(3, "0")}.jpg`), tmp);
+          await r2.putFile(path, tmp, "image/jpeg");
+          rmSync(tmp, { force: true });
+          return json({ subjects: await saveSubjects(subjects.map((x) => (x === s ? { ...x, refs: [...x.refs, path] } : x))) });
+        } catch (e) {
+          return fail(e, 400);
+        }
+      },
+    },
+    /** A subject's reference picture, by its path. */
+    "/api/bank/ref": {
+      GET: (req) => {
+        const path = new URL(req.url).searchParams.get("path") ?? "";
+        return /^subjects\/[a-z0-9]+\.jpg$/.test(path) ? Response.redirect(r2.signed(path, 1), 302) : json({ error: "not a reference picture" }, 400);
+      },
+    },
+    "/api/bank/assets/:id": {
+      GET: (req) => {
+        const a = readAsset(req.params.id);
+        return a ? json(a) : json({ error: "not in the bank" }, 404);
+      },
+      /** Tom's own edits. A field he sets is his from then on: a re-tag leaves it alone (send `unlock` to hand one back). */
+      PATCH: async (req) => {
+        const a = readAsset(req.params.id);
+        if (!a) return json({ error: "not in the bank" }, 404);
+        const body = (await req.json().catch(() => ({}))) as Partial<Pick<Asset, "name" | "subject" | "kind" | "tags" | "description" | "note" | "hint">> & { unlock?: string[] };
+        const next: Asset = { ...a };
+        const locked = new Set(a.locked);
+        if (typeof body.name === "string" && body.name.trim()) (next.name = body.name.trim()), locked.add("name");
+        if (typeof body.subject === "string") (next.subject = body.subject.trim()), locked.add("subject");
+        if (typeof body.kind === "string" && (KINDS as readonly string[]).includes(body.kind)) (next.kind = body.kind), locked.add("kind");
+        if (Array.isArray(body.tags)) (next.tags = [...new Set(body.tags.map((t) => String(t).toLowerCase().trim()).filter(Boolean))]), locked.add("tags");
+        if (typeof body.description === "string") (next.description = body.description.trim()), locked.add("description");
+        if (typeof body.note === "string") next.note = body.note;
+        if (typeof body.hint === "string") next.hint = body.hint;
+        for (const k of body.unlock ?? []) locked.delete(k);
+        next.locked = [...locked];
+        return saveAsset(next).then(json, fail);
+      },
+      /** Out of the bank for good. An edit that has it on its timeline would be left with a hole, so that's refused (409, naming the edits) unless `?anyway=1`. */
+      DELETE: (req) => {
+        const used = new URL(req.url).searchParams.get("anyway") === "1" ? [] : editsUsing(GAMES, req.params.id);
+        if (used.length) return json({ error: `It's on the timeline of ${used.length === 1 ? "an edit" : `${used.length} edits`} (${used.slice(0, 4).map((u) => u.name).join(", ")}${used.length > 4 ? "…" : ""}), which would be left with a hole where it was.`, used }, 409);
+        return deleteAsset(req.params.id).then(() => {
+          forget(req.params.id);
+          return json({ ok: true });
+        }, fail);
+      },
+    },
+    "/api/bank/assets/:id/thumb": { GET: (req) => (readAsset(req.params.id) ? thumbFile(req.params.id).then((p) => new Response(Bun.file(p), { headers: { "Cache-Control": "max-age=86400" } }), fail) : json({ error: "not in the bank" }, 404)) },
+    /**
+     * A banked video, played straight from R2 (the browser, or a render, is sent on to a signed link and seeks in it by
+     * itself). The small copy unless asked: `?copy=cut` is the one a video is rendered from (the original, until it has
+     * one), `?copy=original` (or `?original=1`) the file as it arrived. The link is the same one for a few hours, so
+     * what a browser has fetched it keeps.
+     */
+    "/api/bank/assets/:id/video": {
+      GET: (req) => {
+        const a = readAsset(req.params.id);
+        if (!a) return json({ error: "not in the bank" }, 404);
+        const q = new URL(req.url).searchParams;
+        const copy = q.get("copy") ?? (q.get("original") === "1" ? "original" : "proxy");
+        const file = copy === "cut" && a.cut ? "cut.mp4" : copy === "cut" || copy === "original" ? `original${a.ext}` : "proxy.mp4";
+        return Response.redirect(r2.steady(mediaPath(a.id, file)), 302);
+      },
+    },
+    /** A banked video's filmstrip for the timeline (`?frames=`), made from the small copy in R2 and kept. */
+    "/api/bank/assets/:id/strip": {
+      GET: (req) => {
+        const a = readAsset(req.params.id);
+        if (!a) return json({ error: "not in the bank" }, 404);
+        return stripFile(a, Number(new URL(req.url).searchParams.get("frames") ?? 24) || 24).then((p) => new Response(Bun.file(p), { headers: { "Cache-Control": "max-age=86400" } }), fail);
+      },
+    },
+    /** One frame of a banked video (`?at=` seconds, to the nearest half), for the editor's framing panel. */
+    "/api/bank/assets/:id/frame": {
+      GET: (req) => {
+        const a = readAsset(req.params.id);
+        if (!a) return json({ error: "not in the bank" }, 404);
+        return frameFile(a, Number(new URL(req.url).searchParams.get("at") ?? 0) || 0).then((p) => new Response(Bun.file(p), { headers: { "Cache-Control": "max-age=86400" } }), fail);
+      },
+    },
+    "/api/bank/assets/:id/frames/:n": {
+      GET: (req) => {
+        const a = readAsset(req.params.id);
+        const n = Number(req.params.n);
+        return a && Number.isInteger(n) && n >= 0 && n < a.frames.length ? Response.redirect(r2.signed(mediaPath(a.id, `frames/${String(n).padStart(3, "0")}.jpg`), 1), 302) : json({ error: "no such frame" }, 404);
+      },
+    },
+    "/api/bank/assets/:id/retag": {
+      POST: (req) => {
+        try {
+          return json(startRetag(req.params.id));
+        } catch (e) {
+          return fail(e, 400);
+        }
+      },
+    },
+    /** A banked video (or `start`–`end` seconds of it) into this game's footage: a job on the Clips page's import list. */
+    "/api/:game/bank/use": {
+      POST: withGame(async (g, req) => {
+        const body = (await req.json().catch(() => ({}))) as { id?: string; start?: number; end?: number; shelf?: string };
+        try {
+          return json(useInGame(g, String(body.id ?? ""), { ...(typeof body.start === "number" ? { start: body.start } : {}), ...(typeof body.end === "number" ? { end: body.end } : {}) }, safeShelf(body.shelf ?? "")));
+        } catch (e) {
+          return fail(e, 400);
+        }
+      }),
+    },
+    /** This game's own recordings that aren't in the bank yet (GET: how many), and putting them in (POST, `limit` for a trial run). */
+    "/api/:game/bank/adopt": {
+      GET: withGame((g) => {
+        const waiting = notInBank(g);
+        return json({ waiting: waiting.length, bytes: waiting.reduce((s, c) => s + c.facts.bytes, 0), seconds: Math.round(waiting.reduce((s, c) => s + c.facts.seconds, 0)) });
+      }),
+      POST: withGame(async (g, req) => {
+        const body = (await req.json().catch(() => ({}))) as { limit?: number };
+        try {
+          return json({ jobs: adopt(g, typeof body.limit === "number" && body.limit > 0 ? Math.floor(body.limit) : undefined) });
+        } catch (e) {
+          return fail(e, 400);
+        }
+      }),
+    },
 
     // ── raw clips ──
     "/api/:game/clips": { GET: withGame((g) => json(listClips(g))) },
@@ -279,7 +480,7 @@ const server = Bun.serve({
         try {
           const bytes = new Uint8Array(await req.arrayBuffer());
           if (bytes.byteLength < 100) return json({ error: "that recording is empty" }, 400);
-          return json(await saveTake(g, req.params.id!, bytes, { ext: q.get("ext") ?? "wav", tidy: q.get("tidy") !== "0", denoise: Number(q.get("denoise")) || 0, signal: req.signal }));
+          return json(await saveTake(g, req.params.id!, bytes, { ext: q.get("ext") ?? "wav", tidy: q.get("tidy") !== "0", denoise: Number(q.get("denoise")) || 0, sound: q.get("sound") === "1", signal: req.signal }));
         } catch (e) {
           return fail(e);
         }
@@ -535,12 +736,17 @@ const server = Bun.serve({
     "/api/:game/docs": {
       GET: withGame(async (g, req) => listDocs(g, new URL(req.url).searchParams.get("fresh") === "1").then((docs) => json({ docs }), fail)),
     },
-    /** A script's Doc: GET = Drive's modified time now; POST `{ id? }` = pull it in (link to `id`, or the latest of the linked one); DELETE = unlink (the words stay). */
+    /** A Doc's tabs, in the order Docs shows them: none when it only has the one. */
+    "/api/:game/docs/:doc/tabs": {
+      GET: withGame(async (g, req) => listTabs(g, req.params.doc!).then((tabs) => json({ tabs }), fail)),
+    },
+    /** A script's Doc: GET = Drive's modified time now; POST `{ id?, tab? }` = pull it in (link to `id`, only its `tab` if one's named, or the latest of the linked one); DELETE = unlink (the words stay). */
     "/api/:game/scripts/:id/doc": {
       GET: withGame(async (g, req) => docModified(g, req.params.id!).then((modified) => json({ modified }), fail)),
       POST: withGame(async (g, req) => {
-        const body = (await req.json().catch(() => ({}))) as { id?: string };
-        return pullDoc(g, req.params.id!, body.id ? String(body.id) : undefined).then(json, fail);
+        const body = (await req.json().catch(() => ({}))) as { id?: string; tab?: { id?: string; name?: string } };
+        const tab = body.tab?.id ? { id: String(body.tab.id), name: String(body.tab.name ?? "") } : undefined;
+        return pullDoc(g, req.params.id!, body.id ? String(body.id) : undefined, tab).then(json, fail);
       }),
       DELETE: withGame((g, req) => {
         try {
@@ -575,10 +781,12 @@ const server = Bun.serve({
     "/api/:game/scripts/:id/story": {
       /** `{ fresh: true }`: a new look and cast for the world line, in the script's picture style. */
       POST: withGame(async (g, req) => {
-        const body = (await req.json().catch(() => ({}))) as { fresh?: boolean; style?: string };
+        const body = (await req.json().catch(() => ({}))) as { fresh?: boolean; style?: string; visuals?: string };
         try {
           // The style picked on the page, saved first (the page's own save may not have landed yet).
           if (body.style && body.style in PICTURE_STYLES) updateScript(g, req.params.id!, { pictureStyle: body.style as PictureStyle });
+          // Pictures or own footage, the same way (own footage plans only the music's moods and the chapters).
+          if (body.visuals === "footage" || body.visuals === "pictures") updateScript(g, req.params.id!, { visuals: body.visuals });
           return json(planStory(g, req.params.id!, body.fresh === true));
         } catch (e) {
           return fail(e);
@@ -754,9 +962,9 @@ const server = Bun.serve({
     /** The newest edit's score made again (`another`: a new seed, a whole new soundtrack). Answers at once with the script. */
     "/api/:game/scripts/:id/score": {
       POST: withGame(async (g, req) => {
-        const body = (await req.json().catch(() => ({}))) as { another?: boolean };
+        const body = (await req.json().catch(() => ({}))) as { another?: boolean; seq?: string };
         try {
-          return json(remakeScore(g, req.params.id!, Boolean(body.another)));
+          return json(remakeScore(g, req.params.id!, Boolean(body.another), body.seq ? String(body.seq) : undefined));
         } catch (e) {
           return fail(e);
         }
@@ -880,4 +1088,17 @@ const server = Bun.serve({
     return new Response("not found", { status: 404 });
   },
 });
+// The footage bank: bring this machine's catalogue in line with R2, pick up any upload a stopped Desk left half done, and get search ready.
+if (r2.hasR2()) {
+  void Promise.all([refresh(), refreshSubjects()])
+    .then(() => {
+      const n = resumeJobs();
+      if (n) console.log(`  bank: picking up ${n} unfinished upload${n === 1 ? "" : "s"}`);
+      // The videos from before there was a render copy get theirs, behind everything else.
+      void backfillCuts().then((made) => made && console.log(`  bank: made the render copy for ${made} video${made === 1 ? "" : "s"}`));
+      return warm();
+    })
+    .catch((e) => console.warn(`⚠ bank: ${(e as Error).message}`));
+}
+
 console.log(`\n  The Desk → http://localhost:${server.port}   (${GAMES.map((g) => g.name).join(", ")})\n`);

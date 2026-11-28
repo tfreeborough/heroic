@@ -559,14 +559,18 @@ const PROMPT_LITERAL = [
 const GLYPH_RULES =
   "EVERY PICTURE MUST READ AS GLYPHS. About 280 characters across the screen is all the detail there is, so: one subject (two at most) that fills at least a third of the frame, in big simple shapes, lit by one strong light against darkness. Close-ups and medium shots carry most of the video. A wide shot is one big clear silhouette or shape against a lit sky, doorway or window, never a scene full of small things. Never: crowds, fleets, queues or rows of many small things, fine textures (nets, mesh, rain, snow, fog, smoke, foliage, crowds of stars), anything tiny that carries the point (a small figure far away, a coin, a ring, a key in a big scene), or a picture whose point depends on reading a detail. If the beat's point needs many things (thousands of games, a packed market), show one of them close, standing for the rest. No words, letters, numbers, screens full of text or UI in the picture (they turn to mush as glyphs).";
 
+const MOOD_GUIDE = `Moods for the music: ${SCORE_MOODS.join(", ")}. focus is for explaining how something works (the most common), curious for a question or a what-if, tense for a problem, eerie for something wrong or strange, driving for momentum and getting work done, melancholy for something lost or cut, triumph for the payoff; the first six are the soft ones. Neighbouring beats usually share a mood or move to a near one; a jump is for a real turn in the story.`;
+const CHAPTER_GUIDE =
+  "Chapters: only when the video is long enough (the total is given). A chapter is a real turn in the story, never just a new paragraph. At most one every three minutes of speaking, so a ten minute video has three or four. When there are chapters, the first beat starts the first one. When the total is under six minutes, give no chapters of your own. These rules are for chapters you come up with; the author's own headings (below) get theirs regardless.";
+
 const STORY_RULES = [
   "You plan the pictures for a video one person made about making their game: the story told in pictures while they talk. Every beat of the script gets a picture on screen while it's said (two for a long one). Each picture is turned into ASCII art (built out of typed characters, light becoming glyphs, shadow becoming empty screen). You decide WHAT every picture shows; someone else writes each picture's full prompt from your line later, so your lines are the one place the whole story is held together.",
   "Every video has its own world, and every picture lives in it. Find it in this script before planning a single scene: read what the script is really arguing (what's at stake, who is up against what, what it feels like to be in the author's shoes) and pick a setting where that same struggle plays out, then run with it like a film director would. It must belong to this script and no other: if the same world would fit any video about making games, it's the wrong one. Real, historical, everyday or science fiction all work, as long as every beat can be shown in it. Swords, castles and fantasy are the obvious picks, so take them only when this script really calls for them. In the theme, name the world and say which idea in the script it stands for. Then write down what the world looks like (the look) and its cast.",
   "Show each beat's point as a moment in that world, often a metaphor. Give the world recurring characters, places and objects (the cast) and keep them the same from scene to scene, so the video feels like one story told in pictures: a thread the viewer can follow, with an image from early on coming back when its idea does (say which beat it's from). Even a beat about the game itself is shown in the video's world, never as the game.",
   "THE SCENE LINE IS A SHOT, NOT A SUMMARY. One short sentence saying what is literally in the picture: who or what, doing what, where. Never what the beat is about, never a feeling or an idea on its own (a feeling is a pose, a gesture, a face). Name the cast member or place by its cast name so the prompt writer looks up its look. Tell most moments through what people do (hands at work, a figure in a doorway, someone from behind, the object close), and save a face showing its feeling for the beats that turn on it, about one in four. Don't write the light, the camera or the style: that's the prompt writer's job. Vary what's shown down the video: never two beats running with the same subject doing the same thing, unless it's a deliberate return.",
   GLYPH_RULES,
-  `Moods for the music: ${SCORE_MOODS.join(", ")}. focus is for explaining how something works (the most common), curious for a question or a what-if, tense for a problem, eerie for something wrong or strange, driving for momentum and getting work done, melancholy for something lost or cut, triumph for the payoff; the first six are the soft ones. Neighbouring beats usually share a mood or move to a near one; a jump is for a real turn in the story.`,
-  "Chapters: only when the video is long enough (the total is given). A chapter is a real turn in the story, never just a new paragraph. At most one every three minutes of speaking, so a ten minute video has three or four. When there are chapters, the first beat starts the first one. When the total is under six minutes, give no chapters of your own. These rules are for chapters you come up with; the author's own headings (below) get theirs regardless.",
+  MOOD_GUIDE,
+  CHAPTER_GUIDE,
 ].join("\n\n");
 
 export type StoryLine = { scene: string; mood: BeatMood; pulled: string[]; chapter?: string };
@@ -654,6 +658,54 @@ export const planStory = async (
     });
   }
   return { world: next, lines };
+};
+
+// ── own footage: only the music's moods and the chapters (docs/design/desk-own-footage.md) ──
+
+const MoodsOut = z.object({
+  items: z.array(
+    z.object({
+      n: z.number().describe("The beat's number."),
+      mood: z.enum(SCORE_MOODS).describe("What the music under this beat should feel like."),
+      intensity: z.number().describe("0 to 1: how much is going on in the music. Most beats sit between 0.2 and 0.6; save 0.8 and up for the real peaks."),
+      lift: z.boolean().describe("True only for the one or two beats that are the turn of the whole video (the music steps up a key). Almost always false."),
+      chapter: z.string().nullable().describe("When a new chapter starts at this beat: its name, two to four words, plain, no numbering. null otherwise."),
+    }),
+  ),
+});
+
+const MOODS_RULES = [
+  "You plan the music and the chapters for a video one person made about making their game. They talk straight through it, beat by beat, over footage they cut themselves, so there are no pictures to plan. A score is written to follow the beats: for every beat you say what the music under it should feel like, how much is going on in it, and whether a chapter starts there.",
+  MOOD_GUIDE,
+  CHAPTER_GUIDE,
+].join("\n\n");
+
+/** A script cut from the maker's own footage: each beat's mood (and chapter), in one small call. No world, no scenes. */
+export const planMoods = async (title: string, all: { n: number; text: string }[], headings: { heading: string; before: string }[] = []): Promise<Map<number, { mood: BeatMood; chapter?: string }>> => {
+  const total = all.reduce((t, b) => t + spokenSeconds(b.text), 0);
+  const user = [
+    `The video: "${title}". About ${Math.round(total / 60)} minutes spoken (${total} seconds).`,
+    "",
+    "The whole script, beat by beat (roughly how long each takes to say in brackets):",
+    ...all.map((b) => `${b.n}. (${spokenSeconds(b.text)}s) ${b.text}`),
+    "",
+    ...(headings.length
+      ? [
+          "The author's own section headings from their Doc, each with the start of what's said after it. A heading usually means a chapter starts at the beat that says those words: name the chapter from the heading (cut to two to four words if it's longer). Keep every one, however short the video or close together they are: the author chose them. Only skip a heading that's plainly not a section (a title, a note to self).",
+          ...headings.map((h) => `- "${h.heading}", before: "${h.before}…"`),
+          "",
+        ]
+      : []),
+    "Give one item for every beat, by number.",
+  ].join("\n");
+  const out = await ask(MOODS_RULES, user, MoodsOut, "low");
+  const lines = new Map<number, { mood: BeatMood; chapter?: string }>();
+  for (const it of out.items) {
+    const n = Math.round(it.n);
+    if (!all.some((b) => b.n === n)) continue;
+    lines.set(n, { mood: { mood: it.mood, intensity: Math.max(0, Math.min(1, it.intensity)), ...(it.lift ? { lift: true } : {}) }, ...(it.chapter?.trim() ? { chapter: clean(it.chapter) } : {}) });
+  }
+  return lines;
 };
 
 // ── the prompts: each beat's scene line told in full, a batch of beats a call ──

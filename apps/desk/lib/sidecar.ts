@@ -29,6 +29,8 @@ export type FootageSidecar = {
   muted: boolean;
   /** Dropped on the Desk from the Mac (not synced from Drive): its untouched original, under the footage dir. */
   imported?: string;
+  /** Pulled from the footage bank (docs/design/desk-assets.md): which asset, and the stretch of it when it isn't the whole video. */
+  bank?: { id: string; start?: number; end?: number };
   /** The shelf the Clips screen files it on: the Drive folder it sits in
    * ("B-ROLL", "gameplay/ranked"…). Unset = the top of the Drive folder. */
   shelf?: string;

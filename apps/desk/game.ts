@@ -93,6 +93,8 @@ export type DeskTemplate = {
  * + `captions` so the captions on screen are the render's own. */
 export type VoicePreview = {
   component: React.FC<any>;
+  /** Seconds the finished video runs before the edit's first frame (a title the preview leaves out). A music bed that starts with the video is this far in when the edit starts; the editor draws it so. */
+  lead?: number;
   props: (clipPath: string, clipSeconds: number, clip: { width: number; height: number; cropTop: number; cropBottom: number }) => Record<string, unknown>;
 };
 
@@ -135,8 +137,10 @@ export type GameConfig = {
     scriptsFolderId?: string;
     /** rclone remote (drive.readonly) rooted at that folder. */
     scriptsRemote?: string;
+    /** More Drive folders of scripts to look in as well (the id from each one's URL, and what the picker calls it). They're read through the same remote, so they need no setup of their own. */
+    scriptsAlso?: { id: string; name: string }[];
   };
-  templates: () => Promise<{ TEMPLATES: DeskTemplate[]; VOICE_PREVIEW?: VoicePreview }>;
+  templates: () => Promise<{ TEMPLATES: DeskTemplate[]; VOICE_PREVIEW?: VoicePreview; /** The editor's preview for a long cut of own footage (an edit marked `layers: "cover"`); VOICE_PREVIEW when there's none. */ LONG_PREVIEW?: VoicePreview }>;
   /** The posting queue's words: draft a title (Shorts) and description
    * (everywhere) from a render's template + props, in the game's voice.
    * Without it the queue uses the batch name and the hook. */

@@ -6,6 +6,7 @@ import { HookClip, hookClipDurationSeconds, hookClipSchema } from "./HookClip";
 import { ListClip, listClipDurationSeconds, listClipSchema } from "./ListClip";
 import { Spotlight, spotlightSchema, spotlightSeconds } from "./Spotlight";
 import { Beats, beatsDurationSeconds, beatsSchema } from "./Beats";
+import { Footage, footageDurationSeconds, footageSchema } from "./Footage";
 import { Talk, talkDurationSeconds, talkSchema } from "./Talk";
 import { APPLE_SHOT_SIZE, BANNER_SIZES, DevNote, FEATURE_SIZE, FeatureGraphic, PREVIEW_SIZES, SHOT_SIZE, StoreBanner, StoreBannerStill, StorePreview, StoreShot } from "./Store";
 import { STORE_SHOTS, bannerSeconds, previewSeconds } from "./data/store";
@@ -15,6 +16,7 @@ import { ThumbReal, thumbRealSchema } from "./experiments/thumbnail/ThumbReal";
 import { ATTENTION_CHECKPOINTS, AttentionTest, attentionSchema, attentionSeconds } from "./experiments/attention/AttentionTest";
 import { BEATS_LOOK } from "@heroic/ascii-build";
 import { LookLab, lookLabSchema } from "./experiments/look/LookLab";
+import { HOWTO_FORMATS, HowItsMade, howtoSchema } from "./experiments/howto/HowItsMade";
 
 /**
  * Vertical 1080×1920 by default — the one format TikTok, Reels and Shorts all
@@ -108,8 +110,23 @@ export const Root: React.FC = () => (
         ...formatSize(props.format),
       })}
     />
+    <Composition
+      id="Footage"
+      component={Footage}
+      schema={footageSchema}
+      durationInFrames={FPS * 80}
+      fps={FPS}
+      {...formatSize("landscape")}
+      defaultProps={{ clip: "", title: "", durationSeconds: 60, startFrom: 0, opening: "none" as const, chapters: "glyphs" as const, ending: "card" as const, captions: "terminal" as const, format: "landscape" as const }}
+      calculateMetadata={({ props }) => ({
+        durationInFrames: Math.round(footageDurationSeconds(props) * FPS),
+        ...formatSize(props.format),
+      })}
+    />
     {/* Experiments: one-off videos built to test the algorithm, not formats to reuse (docs/design/social-experiments.md). */}
     {/* The look lab: one Beats picture, the glyph look's knobs as props (glow, punch, outline, columns, camera move). */}
+    {/* The how-it's-made slideshow: stills only, one prop per slide (scripts/render-howto.ts). */}
+    <Composition id="HowItsMade" component={HowItsMade} schema={howtoSchema} durationInFrames={1} fps={FPS} width={1080} height={1350} defaultProps={{ slide: "cover" as const, format: "portrait" as const, src: "", depth: "", seed: 7, from: 12, to: 23.5, rainAt: 24, closeAt: 24.3, nearFrom: 0, nearTo: 0, farFrom: 0, farTo: 0 }} calculateMetadata={({ props }) => ({ width: HOWTO_FORMATS[props.format].width, height: HOWTO_FORMATS[props.format].height })} />
     <Composition id="LookLab" component={LookLab} schema={lookLabSchema} durationInFrames={FPS * 12} fps={FPS} width={1920} height={1080} defaultProps={{ src: "", seconds: 11 }} calculateMetadata={({ props }) => ({ durationInFrames: Math.round((props.seconds + 1) * FPS) })} />
     <Composition
       id="AttentionTest"

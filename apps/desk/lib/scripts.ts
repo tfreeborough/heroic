@@ -47,6 +47,10 @@ export type BeatCard = {
  * chiaroscuro print). Conté and film use cast reference pictures in their own medium.
  */
 export type PictureStyle = "conte" | "film" | "woodcut";
+/** What a script's video shows: a glyph picture per beat, or the maker's own footage (docs/design/desk-own-footage.md). */
+export const VISUALS = { pictures: "glyph pictures", footage: "my own footage" } as const;
+export type Visuals = keyof typeof VISUALS;
+export const visualsOf = (s: Pick<Script, "visuals">): Visuals => (s.visuals === "footage" ? "footage" : "pictures");
 export const PICTURE_STYLES: Record<PictureStyle, string> = { conte: "conté drawing (Spilliaert × Seurat)", film: "film stills", woodcut: "woodcut (old)" };
 /** A cast member's reference picture: made for one look in one style (an older one without a style was a film still). */
 export type CastRef = { look: string; style?: PictureStyle; candidates: string[]; chosen?: string; error?: string };
@@ -312,6 +316,14 @@ export type Script = {
   castRefs?: Record<string, CastRef>;
   /** How this script's pictures are made (cards.ts): "film" (black-and-white film stills with cast references, 11-05) or "woodcut" (the old chiaroscuro print). Unset: woodcut if any picture was made before film existed, else film. */
   pictureStyle?: PictureStyle;
+  /**
+   * What's on screen while the beats are said (docs/design/desk-own-footage.md):
+   * "pictures" (a glyph picture per beat, the default) or "footage" (Tom's
+   * own footage, cut by hand in the editor: no pictures are planned or made,
+   * organise lays only the voice, and the render shows the footage plain
+   * under the terminal line).
+   */
+  visuals?: Visuals;
   /** Looks thrown away by New look & cast (newest last, a few kept): the next plan is told to go somewhere else. Server-owned. */
   triedLooks?: string[];
   /** ISO timestamp once the video's made. */
@@ -332,7 +344,7 @@ export type ShortsState = { state: "running"; startedAt: string; /** A Reshape o
 export const SHORT_MIN = 20;
 export const SHORT_MAX = 90;
 
-export type ScriptPatch = Partial<Pick<Script, "title" | "source" | "long" | "shorts" | "gap" | "takes" | "thumbnails" | "titles" | "youtube" | "writeup" | "theme" | "look" | "cast" | "pictureStyle">> & { done?: boolean };
+export type ScriptPatch = Partial<Pick<Script, "title" | "source" | "long" | "shorts" | "gap" | "takes" | "thumbnails" | "titles" | "youtube" | "writeup" | "theme" | "look" | "cast" | "pictureStyle" | "visuals">> & { done?: boolean };
 
 export const DEFAULT_GAP = 0.3;
 

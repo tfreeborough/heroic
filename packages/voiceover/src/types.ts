@@ -31,6 +31,8 @@ export type Take = {
   words: Word[];
   /** Whisper has been over it (an empty `words` then means silence, not "not yet"). */
   transcribed?: boolean;
+  /** Not speech: a song or a sound effect brought in from a file. Kept as it is (stereo, never tidied or transcribed), no captions, and the music and footage don't duck under it. */
+  sound?: boolean;
 };
 
 export type Piece = {

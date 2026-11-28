@@ -16,10 +16,59 @@ export type ScriptDoc = {
   pulledAt: string;
   /** Drive's modified time for the version pulled. */
   modified: string;
+  /** The one tab of the Doc the script is (a Doc often holds a version per tab). None = the whole Doc, every tab one after another. */
+  tab?: { id: string; name: string };
 };
 
-/** A Doc in the scripts folder, for the picker. */
-export type DocEntry = { id: string; name: string; path: string; modified: string };
+/** A tab of a Doc (the list down the left of the page in Docs). `depth` above 0 = a tab inside another. */
+export type DocTab = { id: string; name: string; depth: number };
+
+/** Where a script's Doc opens in Docs: on its tab, when it has one. */
+export const docUrl = (doc: { id: string; tab?: { id: string } }): string => `https://docs.google.com/document/d/${doc.id}/edit${doc.tab ? `?tab=${encodeURIComponent(doc.tab.id)}` : ""}`;
+
+/** A JSON string's inside, read (the page writes an apostrophe as a unicode escape). */
+const unquote = (s: string): string => {
+  try {
+    return JSON.parse(`"${s}"`) as string;
+  } catch {
+    return s;
+  }
+};
+
+/**
+ * A Doc's tabs, in the order Docs shows them, read from the Doc's own page
+ * (…/edit): Drive's exports don't name the tabs, and the Docs API (which
+ * would) isn't switched on for rclone's shared login. The page carries the
+ * Doc as a list of commands: one names the first tab (always t.0), one adds
+ * each tab after it with its id, its name and where it sits. A Doc that
+ * never had a second tab has neither, and the answer is no tabs at all.
+ *
+ * This is Google's own format, not a promise: if it changes, this finds
+ * nothing and the picker pulls the whole Doc, as it did before tabs.
+ */
+export const docTabs = (page: string): DocTab[] => {
+  const added = [...page.matchAll(/\{"ty":"ac","d":\["(t\.[\w-]+)",\[\d+,"((?:[^"\\]|\\.)*)"\],\[([\d,\s]*)\]/g)].map((m) => ({
+    id: m[1]!,
+    name: unquote(m[2]!),
+    at: m[3]!.split(",").filter((n) => n.trim()).map(Number),
+  }));
+  if (!added.length) return [];
+  const first = /\{"ty":"mkch","d":\[\[\d+,"((?:[^"\\]|\\.)*)"\]\]\}/.exec(page);
+  const all = [{ id: "t.0", name: first ? unquote(first[1]!) : "Tab 1", at: [0] }, ...added];
+  // By where each sits: [1] before [2], and (a tab inside another) [1, 0] straight after [1].
+  const byPlace = (a: number[], b: number[]): number => {
+    for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return a[i]! - b[i]!;
+    return a.length - b.length;
+  };
+  const seen = new Set<string>();
+  return all
+    .filter((t) => !seen.has(t.id) && seen.add(t.id))
+    .sort((a, b) => byPlace(a.at, b.at))
+    .map((t) => ({ id: t.id, name: t.name.trim() || "Untitled tab", depth: Math.max(0, t.at.length - 1) }));
+};
+
+/** A Doc in the scripts folder, for the picker. `path` is within its folder; `folder` is set when that's one of the extra folders (drive.scriptsAlso), not the main one. */
+export type DocEntry = { id: string; name: string; path: string; modified: string; folder?: { id: string; name: string } };
 
 const HEADING = /^\s{0,3}#{1,6}\s+/;
 /** A quoted line: Tom's own notes (his Sources list is one). */

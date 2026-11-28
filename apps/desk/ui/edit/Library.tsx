@@ -1,5 +1,6 @@
 /**
- * The library, down the editor's left side: the game's recordings, the
+ * The library, down the editor's left side: the edit's footage (the banked
+ * videos picked for it, docs/design/desk-bank-footage.md), the
  * edit's takes, and the cards (a new text card or b-roll slot, the
  * script's sketches, the cards already in the edit). Click one and it
  * lands at the playhead on the track you last clicked in; drag it onto any
@@ -7,8 +8,10 @@
  */
 import { useMemo, useState } from "react";
 import type * as React from "react";
-import { type Card, type Sequence, cardLabel, cardOf } from "@heroic/voiceover";
-import { type Clip as LibraryClip, type GameApi, fmtDate, fmtSeconds, thumbOf } from "../api";
+import { type Card, type Sequence, bankSrc, cardLabel, cardOf } from "@heroic/voiceover";
+import type { AssetLite } from "../../lib/bank/types";
+import { type Clip as LibraryClip, type GameApi, type GameInfo, fmtDate, fmtSeconds, thumbOf } from "../api";
+import { bank } from "../bank";
 import { type Focus } from "./Timeline";
 import { dragPayload, remember, stem } from "./widgets";
 
@@ -22,31 +25,40 @@ export type Sketch = { src: string; label: string; beat?: string; look?: number 
 
 export const Library: React.FC<{
   api: GameApi;
+  game: GameInfo;
+  /** The edit's footage: the banked videos picked for it, in the order they were picked. */
+  footage: AssetLite[];
+  /** On the edit's list, but the bank doesn't have them any more (asset ids). */
+  gone: string[];
+  /** The game's own recordings: an edit from before the bank still shows the ones it uses. */
   clips: LibraryClip[];
   seq: Sequence;
   focus: Focus;
   t: number;
   locked: boolean;
-  onAddFootage: (file: string) => void;
+  /** Put footage at the playhead: a clip `src` ("bank:<id>"), or an older edit's recording by file name. */
+  onAddFootage: (ref: string) => void;
+  /** Take a banked video off the edit's list (one that isn't on the timeline). */
+  onDrop: (id: string) => void;
   onAddTake: (take: number) => void;
   /** A new card at the playhead. */
   onAddCard: (card: Card) => void;
   /** Seek to a card already in the edit. */
   onGoCard: (card: Card) => void;
+  /** Open the footage picker: the whole footage bank, to add to this edit's list. */
+  onFind: () => void;
   sketches: Sketch[];
-}> = ({ api, clips, seq, focus, t, locked, onAddFootage, onAddTake, onAddCard, onGoCard, sketches }) => {
+}> = ({ api, game, footage, gone, clips, seq, focus, t, locked, onAddFootage, onDrop, onAddTake, onAddCard, onGoCard, onFind, sketches }) => {
   const [tab, setTab] = useState<Tab>(() => (remember("library") === "takes" ? "takes" : remember("library") === "cards" ? "cards" : "footage"));
-  const [q, setQ] = useState("");
   const pick = (next: Tab) => {
     setTab(next);
     remember("library", next);
   };
 
-  // Recordings only (an edit can't hold another edit), newest first.
-  const footage = useMemo(() => clips.filter((c) => !c.path && !c.file.startsWith("seq:")).sort((a, b) => (a.facts.recordedAt < b.facts.recordedAt ? 1 : -1)), [clips]);
-  const needle = q.trim().toLowerCase();
-  const shown = footage.filter((c) => !needle || `${c.title} ${c.file} ${c.note ?? ""}`.toLowerCase().includes(needle));
-  const used = useMemo(() => new Set(seq.video.flatMap((tr) => tr.clips.map((c) => c.src.split("/").pop() ?? ""))), [seq.video]);
+  // What's on the timeline, by `src`.
+  const used = useMemo(() => new Set(seq.video.flatMap((tr) => tr.clips.map((c) => c.src))), [seq.video]);
+  // An edit from before the bank: the game's recordings it uses, so they can be added again. The rest aren't offered any more.
+  const older = useMemo(() => clips.filter((c) => !c.path && !c.file.startsWith("seq:") && used.has(`${game.footagePublic}/${c.file}`)), [clips, used, game.footagePublic]);
   const takeUses = useMemo(() => {
     const n = new Map<number, number>();
     for (const tr of seq.audio) for (const c of tr.clips) n.set(c.take, (n.get(c.take) ?? 0) + 1);
@@ -69,7 +81,7 @@ export const Library: React.FC<{
     <aside className="lib">
       <div className="lib-tabs">
         <button className={tab === "footage" ? "on" : ""} onClick={() => pick("footage")}>
-          Footage <span className="muted">{footage.length}</span>
+          Footage <span className="muted">{footage.length + gone.length + older.length}</span>
         </button>
         <button className={tab === "takes" ? "on" : ""} onClick={() => pick("takes")}>
           Takes <span className="muted">{seq.takes.length}</span>
@@ -80,29 +92,73 @@ export const Library: React.FC<{
       </div>
       {tab === "footage" ? (
         <>
-          <input type="text" className="lib-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="search the recordings…" />
+          <button className="small lib-find" disabled={locked} onClick={onFind} title="The whole footage bank, searched by name, tags, subject and what happens in it. Tick the ones you want for this edit; they play straight from the bank.">
+            Find footage…
+          </button>
           <div className="lib-hint">
-            Click: at the playhead ({fmtSeconds(t)}) on V{videoTrack + 1}. Drag onto a track to place it.
+            {footage.length || older.length ? `This edit's footage. Click: at the playhead (${fmtSeconds(t)}) on V${videoTrack + 1}. Drag onto a track to place it.` : "Nothing picked for this edit yet. Find footage… looks through the bank."}
           </div>
           <div className="lib-list">
-            {shown.length === 0 ? <div className="small muted" style={{ padding: 12 }}>{footage.length ? "Nothing matching that." : "No recordings yet. Sync from Drive or drop files on the Clips tab."}</div> : null}
-            {shown.map((c) => (
+            {footage.map((a) => {
+              const src = bankSrc(a.id);
+              const on = used.has(src);
+              return (
+                <div
+                  key={a.id}
+                  className={`lib-row${on ? " used" : ""}${locked ? " locked" : ""}`}
+                  draggable={!locked}
+                  onDragStart={startDrag({ kind: "footage", file: src, seconds: a.facts.seconds }, a.name)}
+                  onDragEnd={endDrag}
+                  onClick={() => !locked && onAddFootage(src)}
+                  title={`${a.name}\n${fmtSeconds(a.facts.seconds)}${a.subject ? ` · ${a.subject}` : ""} · ${a.kind}${a.description ? `\n${a.description}` : ""}\n\nClick to add it at the playhead on V${videoTrack + 1}; drag it onto a track.`}
+                >
+                  <img src={bank.thumb(a.id)} alt="" loading="lazy" className="wide" />
+                  <div className="what">
+                    <div className="name">{a.name}</div>
+                    <div className="small muted">
+                      {fmtSeconds(a.facts.seconds)}
+                      {a.subject ? ` · ${a.subject}` : ""}
+                      {on ? " · on the timeline" : ""}
+                    </div>
+                  </div>
+                  {on || locked ? null : (
+                    <button className="lib-x" onClick={(e) => (e.stopPropagation(), onDrop(a.id))} title="Take it off this edit's footage. It stays in the bank.">
+                      ×
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+            {gone.map((id) => (
+              <div key={id} className="lib-row locked" title="This edit had a video on its list that the bank doesn't have any more.">
+                <div className="sym">?</div>
+                <div className="what">
+                  <div className="name">No longer in the bank</div>
+                  <div className="small muted">{used.has(bankSrc(id)) ? "still on the timeline, as a hole" : "it was on this edit's list"}</div>
+                </div>
+                {used.has(bankSrc(id)) || locked ? null : (
+                  <button className="lib-x" onClick={() => onDrop(id)} title="Take it off this edit's footage.">
+                    ×
+                  </button>
+                )}
+              </div>
+            ))}
+            {older.length ? <div className="lib-hint">From this Mac (an edit from before the bank)</div> : null}
+            {older.map((c) => (
               <div
                 key={c.file}
-                className={`lib-row${used.has(c.file) ? " used" : ""}${locked ? " locked" : ""}`}
+                className={`lib-row used${locked ? " locked" : ""}`}
                 draggable={!locked}
                 onDragStart={startDrag({ kind: "footage", file: c.file, seconds: c.facts.seconds }, c.file)}
                 onDragEnd={endDrag}
                 onClick={() => !locked && onAddFootage(c.file)}
-                title={`${c.file}\n${fmtSeconds(c.facts.seconds)} · ${fmtDate(c.facts.recordedAt)}${c.note ? `\n${c.note}` : ""}\n\nClick to add it at the playhead on V${videoTrack + 1}; drag it onto a track.`}
+                title={`${c.file}\n${fmtSeconds(c.facts.seconds)} · ${fmtDate(c.facts.recordedAt)}${c.note ? `\n${c.note}` : ""}\n\nA recording in this game's footage folder. Click to add it at the playhead on V${videoTrack + 1}; drag it onto a track.`}
               >
                 <img src={thumbOf(api, c)} alt="" loading="lazy" className={c.facts.width > c.facts.height ? "wide" : ""} />
                 <div className="what">
                   <div className="name">{c.title || stem(c.file)}</div>
                   <div className="small muted">
                     {fmtSeconds(c.facts.seconds)} · {fmtDate(c.facts.recordedAt)}
-                    {c.source ? " · cut" : ""}
-                    {used.has(c.file) ? " · in this edit" : ""}
                   </div>
                 </div>
               </div>

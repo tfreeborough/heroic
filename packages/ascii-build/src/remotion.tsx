@@ -806,8 +806,9 @@ const typed = (text: string, from: number, t: number, cps = 26) => text.slice(0,
  * the middle, holds, and rains away into the next picture. No "CHAPTER
  * TWO" above it: the opening chapter sits under the title, so the first
  * one anyone sees would say two. CHAPTER_CARD seconds; frame 0 is its start.
+ * `cols`: glyph columns across the name's box (more = finer letters).
  */
-export const ChapterCard: React.FC<{ name: string; palette: Palette; family: string; nameFont: string; look: Look; seed: number }> = ({ name, palette, family, nameFont, look, seed }) => {
+export const ChapterCard: React.FC<{ name: string; palette: Palette; family: string; nameFont: string; look: Look; seed: number; cols?: number }> = ({ name, palette, family, nameFont, look, seed, cols = 190 }) => {
   const { width, height } = useVideoConfig();
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
@@ -817,7 +818,7 @@ export const ChapterCard: React.FC<{ name: string; palette: Palette; family: str
         maxWidth={1800}
         box={{ x: width * 0.1, y: height * 0.33, w: width * 0.8, h: height * 0.34 }}
         look={look}
-        cols={190}
+        cols={cols}
         seed={seed}
         timing={{ start: 0.35, end: 0.8, exit: { start: CHAPTER_CARD - 0.65, end: CHAPTER_CARD + 0.4 } }}
         palette={palette}
@@ -834,6 +835,8 @@ export const ChapterCard: React.FC<{ name: string; palette: Palette; family: str
 const REEL = 6;
 const MOSAIC = { from: REEL, to: REEL + 1.6 };
 const NAME = { from: REEL + 2.1, to: REEL + 3.5 };
+/** Seconds into the end card the channel name starts to build: a video with no pictures to replay (own footage) starts the card from just before here. */
+export const END_NAME_AT = NAME.from;
 
 /** The reel: each picture's slot, faster and faster but never under 0.4s, so each one still reads (each cross-dissolves into the next, so it never strobes). */
 const reelSlots = (n: number): { i: number; from: number; to: number }[] => {

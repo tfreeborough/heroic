@@ -12,6 +12,7 @@ import type { MicDevice } from "../mic";
 import { fmtSeconds } from "../api";
 import { go } from "../App";
 import { ScriptReading } from "../Scripts";
+import { footageName, frameUrl } from "./footage";
 import { Framer, sizeBox, stem } from "./widgets";
 import { ARRIVALS, ORDERS, lookFromSeed } from "@heroic/ascii-build";
 
@@ -23,6 +24,8 @@ const lookLabel = (seed: number) => {
 export const VideoClipPanel: React.FC<{
   game: GameInfo;
   api: GameApi;
+  /** Banked videos' names, by asset id. */
+  names: Map<string, string>;
   seq: Sequence;
   track: number;
   clip: Clip;
@@ -37,9 +40,7 @@ export const VideoClipPanel: React.FC<{
   onCheckpoint: () => void;
   onPatch: (patch: Partial<Clip>, undoable?: boolean) => void;
   onPatchAll: (patch: (c: Clip) => Partial<Clip>) => void;
-}> = ({ game, api, seq, track, clip, timed, prev, shape, stackable, frameMode, locked, onFrameMode, onCheckpoint, onPatch, onPatchAll }) => {
-  const prefix = `${game.footagePublic}/`;
-  const file = clip.src.startsWith(prefix) ? clip.src.slice(prefix.length) : clip.src;
+}> = ({ game, api, names, seq, track, clip, timed, prev, shape, stackable, frameMode, locked, onFrameMode, onCheckpoint, onPatch, onPatchAll }) => {
   const size = game.formats[shape] ?? { width: 1080, height: 1920, label: "" };
   const frameAspect = size.width / size.height;
   const regions = stackRegions(frameAspect);
@@ -58,13 +59,25 @@ export const VideoClipPanel: React.FC<{
   return (
     <>
       <div className="small muted">
-        <b>{stem(file)}</b> · {fmtSeconds(clip.start)} → {fmtSeconds(clip.end)} of the recording · at {fmtSeconds(clip.at)} on V{track + 1}
+        <b>{footageName(game, clip.src, names)}</b> · {fmtSeconds(clip.start)} → {fmtSeconds(clip.end)} of the recording · at {fmtSeconds(clip.at)} on V{track + 1}
       </div>
       {timed ? (
         <div className="small muted">
-          {timed.arrive === "first" ? "The first clip on its track." : timed.arrive === "slide" ? `Slides in over the clip before (${timed.overlap.toFixed(2)}s: as long as they overlap).` : timed.arrive === "cut" ? "A hard cut from the clip before (they touch). Drag it over the clip before for a slide." : timed.arrive === "continue" ? `Carries straight on from the clip before (same recording, nothing taken out between)${reframes ? "; framed differently, so the camera glides" : ""}.` : "After a gap: the track below shows through until it starts."}
+          {timed.arrive === "first" ? "The first clip on its track." : timed.arrive === "slide" ? `${seq.layers === "cover" ? "Fades" : "Slides"} in over the clip before (${timed.overlap.toFixed(2)}s: as long as they overlap).` : timed.arrive === "cut" ? `A hard cut from the clip before (they touch). Drag it over the clip before for a ${seq.layers === "cover" ? "crossfade" : "slide"}.` : timed.arrive === "continue" ? `Carries straight on from the clip before (same recording, nothing taken out between)${reframes ? "; framed differently, so the camera glides" : ""}.` : "After a gap: the track below shows through until it starts."}
         </div>
       ) : null}
+      <div className="row">
+        <div className="field inline">
+          <input id="clip-muted" type="checkbox" checked={Boolean(clip.muted)} disabled={locked} onChange={(e) => onPatch({ muted: e.target.checked })} />
+          <label htmlFor="clip-muted">Silence this clip</label>
+        </div>
+        {!clip.muted ? (
+          <div className="field" style={{ flex: 1, minWidth: 160 }}>
+            <label>Its sound · {Math.round((clip.volume ?? 1) * 100)}%</label>
+            <input type="range" min={0} max={1.5} step={0.05} value={clip.volume ?? 1} disabled={locked} onPointerDown={onCheckpoint} onChange={(e) => onPatch({ volume: Number(e.target.value) }, false)} />
+          </div>
+        ) : null}
+      </div>
       {stackable ? (
         <div className="row" style={{ gap: 6 }}>
           <span className="small muted">Framing</span>
@@ -80,7 +93,7 @@ export const VideoClipPanel: React.FC<{
           Framing for {shape}
           {stacked ? ", stacked" : ""} {framedSet ? "" : <span className="muted">(not set: {stacked ? "the middle, filling its half" : boxAspect(crop, clip.aspect) > 1 && want < 1 ? "the middle of the picture" : "the whole picture"})</span>}
         </label>
-        <Framer img={api.clipThumb(file, Math.min(clip.sourceSeconds - 0.05, clip.start + Math.min(1, (clip.end - clip.start) / 2)))} aspect={clip.aspect} box={framed} set={framedSet} want={want} disabled={locked} onStart={onCheckpoint} onChange={(b) => onPatch({ frames: { ...clip.frames, [frameKey]: b } }, false)} />
+        <Framer img={frameUrl(api, game, clip.src, Math.min(clip.sourceSeconds - 0.05, clip.start + Math.min(1, (clip.end - clip.start) / 2)))} aspect={clip.aspect} box={framed} set={framedSet} want={want} disabled={locked} onStart={onCheckpoint} onChange={(b) => onPatch({ frames: { ...clip.frames, [frameKey]: b } }, false)} />
         <div className="row" style={{ gap: 8 }}>
           <span className="small muted">zoom</span>
           <input
@@ -134,18 +147,6 @@ export const VideoClipPanel: React.FC<{
           </button>
         </div>
       ) : null}
-      <div className="row">
-        <div className="field inline">
-          <input id="clip-muted" type="checkbox" checked={Boolean(clip.muted)} disabled={locked} onChange={(e) => onPatch({ muted: e.target.checked })} />
-          <label htmlFor="clip-muted">Silence this clip</label>
-        </div>
-        {!clip.muted ? (
-          <div className="field" style={{ flex: 1, minWidth: 160 }}>
-            <label>Its sound · {Math.round((clip.volume ?? 1) * 100)}%</label>
-            <input type="range" min={0} max={1.5} step={0.05} value={clip.volume ?? 1} disabled={locked} onPointerDown={onCheckpoint} onChange={(e) => onPatch({ volume: Number(e.target.value) }, false)} />
-          </div>
-        ) : null}
-      </div>
     </>
   );
 };
@@ -194,11 +195,20 @@ export const AudioClipPanel: React.FC<{
   );
 };
 
-export const MusicPanel: React.FC<{ music: Music | undefined; songs: { value: string; label: string }[]; locked: boolean; onChange: (m: Music | undefined) => void; onCheckpoint: () => void }> = ({ music, songs, locked, onChange, onCheckpoint }) => (
+export const MusicPanel: React.FC<{
+  music: Music | undefined;
+  songs: { value: string; label: string }[];
+  locked: boolean;
+  /** The bed is the score written for this edit: it can be written again to fit where things are now. */
+  score?: { fitting: boolean; onFit: () => void };
+  onChange: (m: Music | undefined) => void;
+  onCheckpoint: () => void;
+}> = ({ music, songs, locked, score, onChange, onCheckpoint }) => (
   <div className="stack" id="music-panel">
     <div className="field">
-      <label title="One song under the whole edit. It ducks while you talk. Every video made from this edit plays it; Make's own music fields are hidden when the edit has one.">Song</label>
-      <select value={music?.song ?? ""} disabled={locked} onChange={(e) => onChange(e.target.value ? { song: e.target.value, from: music?.from ?? 0, level: music?.level ?? 0.8 } : undefined)}>
+      <label title="One song under the edit. It ducks while you talk. Every video made from this edit plays it; Make's own music fields are hidden when the edit has one.">Song</label>
+      <select value={music?.song ?? ""} disabled={locked} onChange={(e) => onChange(e.target.value ? { song: e.target.value, from: music?.from ?? 0, level: music?.level ?? 0.8, ...(music?.at ? { at: music.at } : {}) } : undefined)}>
+        {music && !songs.some((s) => s.value === music.song) ? <option value={music.song}>{music.song.startsWith("generated/score-") ? "the score written for this edit" : music.song}</option> : null}
         <option value="">none (Make can still add one per video)</option>
         {songs.map((s) => (
           <option key={s.value} value={s.value}>
@@ -210,6 +220,10 @@ export const MusicPanel: React.FC<{ music: Music | undefined; songs: { value: st
     {music ? (
       <>
         <div className="field">
+          <label title="Where in the edit the music comes in. 0 is with the video, under the title too. Later than that and nothing plays until then, so you can open on footage alone. Dragging the music clip along its lane sets the same thing.">Comes in at (s) · {fmtSeconds(music.at ?? 0)}</label>
+          <input type="number" min={0} step={0.5} value={music.at ?? 0} disabled={locked} onChange={(e) => onChange({ ...music, at: Math.max(0, Number(e.target.value) || 0) })} />
+        </div>
+        <div className="field">
           <label title="The songs build: the heavy part is usually 60s or more in">Start the song from (s) · {fmtSeconds(music.from)}</label>
           <input type="number" min={0} step={1} value={music.from} disabled={locked} onChange={(e) => onChange({ ...music, from: Math.max(0, Number(e.target.value) || 0) })} />
         </div>
@@ -217,6 +231,14 @@ export const MusicPanel: React.FC<{ music: Music | undefined; songs: { value: st
           <label>Level · {Math.round(music.level * 100)}%</label>
           <input type="range" min={0} max={1} step={0.05} value={music.level} disabled={locked} onPointerDown={onCheckpoint} onChange={(e) => onChange({ ...music, level: Number(e.target.value) })} />
         </div>
+        {score ? (
+          <div className="stack" style={{ gap: 6 }}>
+            <button className="small" disabled={locked || score.fitting} onClick={score.onFit} title="The same piece (same key, tempo and theme) written again for the edit as it is now, starting where the music comes in. About a minute for ten minutes of video.">
+              {score.fitting ? "Writing the score…" : "Fit the score to the edit"}
+            </button>
+            <div className="small muted">The score was written for where everything sat when it was made. After moving the music or the clips, fit it again so its moods and chapter pauses land in the right places.</div>
+          </div>
+        ) : null}
       </>
     ) : (
       <div className="small muted">Record with the game's battle music off and lay a song here instead.</div>
@@ -284,7 +306,7 @@ export const VoicePanel: React.FC<{
   onSound: (want: { tidy?: boolean; denoise?: number }) => void;
   onVoice: (patch: Partial<Sequence["voice"]>, undoable?: boolean) => void;
   onCheckpoint: () => void;
-  onAudioFile: (f: File) => void;
+  onAudioFile: (f: File, sound?: boolean) => void;
   onBackup: () => void;
 }> = ({ seq, locked, recording, micOn, mics, device, meter, meterText, clipSound, onClipSound, onMic, onSound, onVoice, onCheckpoint, onAudioFile, onBackup }) => (
   <div className="stack">
@@ -354,6 +376,20 @@ export const VoicePanel: React.FC<{
             const f = e.target.files?.[0];
             e.target.value = "";
             if (f) onAudioFile(f);
+          }}
+        />
+      </label>
+      <label style={{ cursor: locked ? "default" : "pointer" }} title="A song or a sound effect, onto the audio track you last clicked in, at the playhead. It's kept as it is (no tidying), it never gets captions, and the music and footage don't turn down under it. Cut, move and level it like any clip.">
+        <span style={{ textDecoration: "underline" }}>Add music or a sound from a file</span>
+        <input
+          type="file"
+          accept="audio/*,.wav,.m4a,.mp3,.aiff,.aif"
+          disabled={locked}
+          style={{ display: "none" }}
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) onAudioFile(f, true);
           }}
         />
       </label>

@@ -36,6 +36,17 @@ export const ffprobe = (file: string): { seconds: number; width: number; height:
   return { seconds: Math.round(Number(json.format.duration) * 100) / 100, width: v.width, height: v.height, fps: Math.round((num ?? 0) / (den || 1)) };
 };
 
+/** The same measurements without blocking the loop, plus whether there's sound. For anything a request handler or a background job runs. */
+export const probeAsync = async (file: string, signal?: AbortSignal): Promise<{ seconds: number; width: number; height: number; fps: number; hasAudio: boolean }> => {
+  const r = await runAsync("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,width,height,avg_frame_rate:format=duration", "-of", "json", file], signal);
+  if (!r.ok) throw new Error(`ffprobe failed for ${basename(file)}: ${r.err.trim()}`);
+  const json = JSON.parse(r.out.slice(r.out.indexOf("{"))) as { streams: { codec_type: string; width?: number; height?: number; avg_frame_rate?: string }[]; format: { duration: string } };
+  const v = json.streams.find((s) => s.codec_type === "video");
+  if (!v) throw new Error(`no video stream in ${basename(file)}`);
+  const [num, den] = (v.avg_frame_rate ?? "0/1").split("/").map(Number);
+  return { seconds: Math.round(Number(json.format.duration) * 100) / 100, width: v.width ?? 0, height: v.height ?? 0, fps: Math.round((num ?? 0) / (den || 1)), hasAudio: json.streams.some((s) => s.codec_type === "audio") };
+};
+
 /**
  * A JPEG of one frame, cached by file + mtime + time. Returns the cache path.
  * Async, and killed when the browser drops the request: the editor's framing

@@ -66,12 +66,12 @@ export const GameplayClip: React.FC<GameplayClipProps> = ({ clip, title, line, s
   const aspect = useSourceAspect(src, sourceAspect);
   const track = useSequence(src, (sequenceData as Playable | undefined) ?? null);
   const spoken = useVoice({ voice, voiceData, duck }, track, startFrom, bodyEnd, fps);
-  const bed = useBed(track, { music, musicFrom, musicVolume });
+  const bed = useBed(track, { music, musicFrom, musicVolume }, { startFrom });
   const clipVolume = (f: number) => spoken.duck(f) * videoVolume * interpolate(f, [bodyEnd - fps * 0.8, bodyEnd], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
 
   return (
     <AbsoluteFill style={{ backgroundColor: palette.night }}>
-      <MusicBed music={bed.music} from={bed.from} level={bed.level} duck={spoken.duck} />
+      <MusicBed music={bed.music} from={bed.from} at={bed.at} level={bed.level} duck={spoken.duck} />
       <Sequence durationInFrames={bodyEnd}>
         <AbsoluteFill style={{ opacity: bodyOut }}>
           {src ? (

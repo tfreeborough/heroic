@@ -66,7 +66,7 @@ export const SchemaForm: React.FC<{
             <div key={f.key} className={`field${wide ? " wide" : ""}`}>
               <label>{f.key}</label>
               {opts ? (
-                <select value={String(v ?? "")} onChange={(e) => set(f.key, e.target.value)}>
+                <select value={String(v ?? "")} onChange={(e) => set(f.key, e.target.value === "" && f.optional ? undefined : e.target.value)}>
                   {f.optional ? <option value="">—</option> : null}
                   {opts.map((o) => (
                     <option key={o.value} value={o.value}>
