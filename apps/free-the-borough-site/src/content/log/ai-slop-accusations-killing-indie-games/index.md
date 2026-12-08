@@ -2,7 +2,9 @@
 title: "How 'AI slop' accusations are killing indie games"
 description: "Why calling a game AI slop does damage without any proof, through the innuendo, continued influence and illusory truth effects, and who it actually hurts."
 summary: "Calling a game AI slop damages it whether or not it's true. People spot AI art only 53% of the time, and an AI label alone knocked 62% off what people thought art was worth. The innuendo, continued influence and illusory truth effects make the accusation stick, so honest and human-made indie developers get hurt while mass-producing slop developers don't care."
-date: 2026-12-08
+date: 2026-12-06
+updated: 2026-12-08
+youtube: "KWe2q7bJSMA"
 cover: ./cover.jpg
 ---
 How well do you think you can tell if something is made by AI? Let's start with something easy. Here are four pieces of art, and I want you to tell me which one is AI.
