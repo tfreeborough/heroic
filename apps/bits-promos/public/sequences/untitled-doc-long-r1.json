@@ -1,0 +1,3939 @@
+{
+ "id": "untitled-doc-long-r1",
+ "name": "Untitled Doc · long (run 1)",
+ "idea": "4b008ce0-23f7-4321-bbcf-f4bae5d0564d",
+ "title": "Where I've been for seven years, and why this is my last video here",
+ "video": [
+  {
+   "id": "v1",
+   "clips": []
+  },
+  {
+   "id": "v2-x2lysgjh",
+   "muted": true,
+   "clips": []
+  },
+  {
+   "id": "v3-b8an67pw",
+   "muted": true,
+   "clips": [
+    {
+     "id": "q5mq8v1k",
+     "src": "bank:mx9lqixg3r2j",
+     "start": 93.663,
+     "end": 107.83,
+     "at": 0,
+     "sourceSeconds": 659.47,
+     "aspect": 1.7777777777777777
+    },
+    {
+     "id": "tvw1dp1d",
+     "src": "bank:mx9lqiri7l3g",
+     "start": 53.181,
+     "end": 74.723,
+     "at": 14.167,
+     "sourceSeconds": 488.32,
+     "aspect": 1.7777777777777777,
+     "muted": true
+    },
+    {
+     "id": "wqrecrlx",
+     "src": "bank:mx9lqi6x8ihp",
+     "start": 214.431,
+     "end": 228.165,
+     "at": 35.709,
+     "sourceSeconds": 596.87,
+     "aspect": 1.7777777777777777,
+     "muted": true
+    },
+    {
+     "id": "ot5kd2jw",
+     "src": "bank:mx9lqhr8gb9v",
+     "start": 508.402,
+     "end": 540.936,
+     "at": 49.443,
+     "sourceSeconds": 702.75,
+     "aspect": 1.7777777777777777,
+     "muted": true
+    },
+    {
+     "id": "4jeix36n",
+     "src": "bank:mx9lqiri7l3g",
+     "start": 118.098,
+     "end": 139.844,
+     "at": 81.977,
+     "sourceSeconds": 488.32,
+     "aspect": 1.7777777777777777,
+     "muted": true
+    },
+    {
+     "id": "4wm1hwps",
+     "src": "bank:mx9lqixg3r2j",
+     "start": 154.463,
+     "end": 181.163,
+     "at": 103.723,
+     "sourceSeconds": 659.47,
+     "aspect": 1.7777777777777777
+    },
+    {
+     "id": "5pryk782",
+     "src": "bank:mx9lqi6x8ihp",
+     "start": 170.911,
+     "end": 198.165,
+     "at": 130.423,
+     "sourceSeconds": 596.87,
+     "aspect": 1.7777777777777777,
+     "muted": true
+    },
+    {
+     "id": "qyidvcld",
+     "src": "bank:mx9lqixg3r2j",
+     "start": 227.363,
+     "end": 253.64,
+     "at": 157.677,
+     "sourceSeconds": 659.47,
+     "aspect": 1.7777777777777777
+    },
+    {
+     "id": "qzlvz3u5",
+     "src": "bank:mx9lqhr8gb9v",
+     "start": 401.7,
+     "end": 432.669,
+     "at": 183.954,
+     "sourceSeconds": 702.75,
+     "aspect": 1.7777777777777777,
+     "muted": true
+    }
+   ]
+  }
+ ],
+ "audio": [
+  {
+   "id": "a1",
+   "clips": [
+    {
+     "id": "2q4rp5k6",
+     "take": 0,
+     "start": 0.33,
+     "end": 15.835,
+     "at": 0,
+     "beat": "y2ldibfk"
+    },
+    {
+     "id": "h7udrmac",
+     "take": 1,
+     "start": 0.34,
+     "end": 8.695,
+     "at": 16.005,
+     "beat": "yyzoxqae"
+    },
+    {
+     "id": "yktz2jjd",
+     "take": 2,
+     "start": 0.32,
+     "end": 13.648,
+     "at": 24.86,
+     "beat": "39jcfdv4"
+    },
+    {
+     "id": "kcffyywm",
+     "take": 3,
+     "start": 0.19,
+     "end": 19.365,
+     "at": 38.688,
+     "beat": "t1xf6vqp"
+    },
+    {
+     "id": "t6z7btln",
+     "take": 4,
+     "start": 0.34,
+     "end": 11.415,
+     "at": 58.363,
+     "beat": "oukuwgfc"
+    },
+    {
+     "id": "brr6tje0",
+     "take": 5,
+     "start": 0.32,
+     "end": 11.355,
+     "at": 69.938,
+     "beat": "twav18ah"
+    },
+    {
+     "id": "git42khl",
+     "take": 6,
+     "start": 0.29,
+     "end": 17.235,
+     "at": 81.473,
+     "beat": "idfusdrt"
+    },
+    {
+     "id": "3vjkwf5j",
+     "take": 7,
+     "start": 0.39,
+     "end": 18.935,
+     "at": 98.918,
+     "beat": "sxbeneoc"
+    },
+    {
+     "id": "h9zjcydo",
+     "take": 8,
+     "start": 0.52,
+     "end": 16.015,
+     "at": 117.963,
+     "beat": "ydgjohvy"
+    },
+    {
+     "id": "met8tvup",
+     "take": 9,
+     "start": 0.17,
+     "end": 11.495,
+     "at": 133.958,
+     "beat": "z1kbl2uf"
+    },
+    {
+     "id": "ua3aq20b",
+     "take": 10,
+     "start": 0.24,
+     "end": 11.365,
+     "at": 145.783,
+     "beat": "5hajxdzm"
+    },
+    {
+     "id": "soi5loqa",
+     "take": 11,
+     "start": 0.37,
+     "end": 16.245,
+     "at": 157.408,
+     "beat": "9kjy2d59"
+    },
+    {
+     "id": "d3jjmq0y",
+     "take": 12,
+     "start": 0.61,
+     "end": 17.985,
+     "at": 173.783,
+     "beat": "2ophplwa"
+    },
+    {
+     "id": "0tk4dlgh",
+     "take": 13,
+     "start": 0.27,
+     "end": 9.305,
+     "at": 191.658,
+     "beat": "o7r6wwof"
+    },
+    {
+     "id": "r1mw3iof",
+     "take": 14,
+     "start": 0.35,
+     "end": 10.815,
+     "at": 201.193,
+     "beat": "i0g3d31j"
+    }
+   ]
+  }
+ ],
+ "takes": [
+  {
+   "file": "voice/takes/script-4b008ce0-1.n1v1.wav",
+   "seconds": 16.496,
+   "recordedAt": "2026-12-04T23:47:05.995Z",
+   "words": [
+    {
+     "text": "Hello",
+     "start": 0.68,
+     "end": 1.024
+    },
+    {
+     "text": "there.",
+     "start": 1.024,
+     "end": 1.285
+    },
+    {
+     "text": "It's",
+     "start": 1.58,
+     "end": 1.865
+    },
+    {
+     "text": "been",
+     "start": 1.92,
+     "end": 2.108
+    },
+    {
+     "text": "a",
+     "start": 2.108,
+     "end": 2.202
+    },
+    {
+     "text": "while.",
+     "start": 2.202,
+     "end": 2.475
+    },
+    {
+     "text": "Sorry",
+     "start": 2.68,
+     "end": 3.025
+    },
+    {
+     "text": "for",
+     "start": 3.025,
+     "end": 3.203
+    },
+    {
+     "text": "the",
+     "start": 3.203,
+     "end": 3.321
+    },
+    {
+     "text": "silence",
+     "start": 3.321,
+     "end": 3.716
+    },
+    {
+     "text": "for",
+     "start": 3.716,
+     "end": 3.913
+    },
+    {
+     "text": "seven",
+     "start": 3.913,
+     "end": 4.169
+    },
+    {
+     "text": "years.",
+     "start": 4.169,
+     "end": 4.485
+    },
+    {
+     "text": "I",
+     "start": 5.17,
+     "end": 5.264
+    },
+    {
+     "text": "just",
+     "start": 5.264,
+     "end": 5.495
+    },
+    {
+     "text": "wanted",
+     "start": 5.495,
+     "end": 5.845
+    },
+    {
+     "text": "to",
+     "start": 5.845,
+     "end": 5.999
+    },
+    {
+     "text": "make",
+     "start": 5.999,
+     "end": 6.178
+    },
+    {
+     "text": "a",
+     "start": 6.178,
+     "end": 6.268
+    },
+    {
+     "text": "quick",
+     "start": 6.268,
+     "end": 6.49
+    },
+    {
+     "text": "video",
+     "start": 6.49,
+     "end": 6.781
+    },
+    {
+     "text": "as",
+     "start": 6.781,
+     "end": 6.926
+    },
+    {
+     "text": "I",
+     "start": 6.926,
+     "end": 7.02
+    },
+    {
+     "text": "saw",
+     "start": 7.02,
+     "end": 7.191
+    },
+    {
+     "text": "some",
+     "start": 7.191,
+     "end": 7.379
+    },
+    {
+     "text": "comments",
+     "start": 7.379,
+     "end": 7.763
+    },
+    {
+     "text": "from",
+     "start": 7.763,
+     "end": 7.908
+    },
+    {
+     "text": "people",
+     "start": 7.908,
+     "end": 8.173
+    },
+    {
+     "text": "wondering",
+     "start": 8.173,
+     "end": 8.601
+    },
+    {
+     "text": "what",
+     "start": 8.601,
+     "end": 8.789
+    },
+    {
+     "text": "on",
+     "start": 8.789,
+     "end": 8.891
+    },
+    {
+     "text": "earth",
+     "start": 8.891,
+     "end": 9.13
+    },
+    {
+     "text": "happened",
+     "start": 9.13,
+     "end": 9.498
+    },
+    {
+     "text": "and",
+     "start": 9.498,
+     "end": 9.694
+    },
+    {
+     "text": "why",
+     "start": 9.694,
+     "end": 9.891
+    },
+    {
+     "text": "I",
+     "start": 9.891,
+     "end": 9.985
+    },
+    {
+     "text": "never",
+     "start": 9.985,
+     "end": 10.284
+    },
+    {
+     "text": "finished",
+     "start": 10.284,
+     "end": 10.737
+    },
+    {
+     "text": "making",
+     "start": 10.737,
+     "end": 11.087
+    },
+    {
+     "text": "the",
+     "start": 11.087,
+     "end": 11.275
+    },
+    {
+     "text": "World",
+     "start": 11.275,
+     "end": 11.574
+    },
+    {
+     "text": "of",
+     "start": 11.574,
+     "end": 11.702
+    },
+    {
+     "text": "Warcraft",
+     "start": 11.702,
+     "end": 12.155
+    },
+    {
+     "text": "videos",
+     "start": 12.21,
+     "end": 12.675
+    },
+    {
+     "text": "and",
+     "start": 13.27,
+     "end": 13.447
+    },
+    {
+     "text": "some",
+     "start": 13.447,
+     "end": 13.679
+    },
+    {
+     "text": "of",
+     "start": 13.679,
+     "end": 13.795
+    },
+    {
+     "text": "you",
+     "start": 13.795,
+     "end": 13.964
+    },
+    {
+     "text": "were",
+     "start": 13.964,
+     "end": 14.188
+    },
+    {
+     "text": "even",
+     "start": 14.188,
+     "end": 14.412
+    },
+    {
+     "text": "worrying",
+     "start": 14.412,
+     "end": 14.666
+    },
+    {
+     "text": "that",
+     "start": 14.666,
+     "end": 14.89
+    },
+    {
+     "text": "I",
+     "start": 14.89,
+     "end": 14.975
+    },
+    {
+     "text": "died.",
+     "start": 15.02,
+     "end": 15.385
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-4b008ce0-2.n1v1.wav",
+   "seconds": 9.376,
+   "recordedAt": "2026-12-04T23:47:24.031Z",
+   "words": [
+    {
+     "text": "Well,",
+     "start": 0.69,
+     "end": 0.999
+    },
+    {
+     "text": "I",
+     "start": 0.999,
+     "end": 1.096
+    },
+    {
+     "text": "haven't",
+     "start": 1.096,
+     "end": 1.501
+    },
+    {
+     "text": "died.",
+     "start": 1.501,
+     "end": 1.785
+    },
+    {
+     "text": "I",
+     "start": 2.14,
+     "end": 2.323
+    },
+    {
+     "text": "should",
+     "start": 2.323,
+     "end": 2.495
+    },
+    {
+     "text": "probably",
+     "start": 2.56,
+     "end": 2.812
+    },
+    {
+     "text": "give",
+     "start": 2.812,
+     "end": 2.947
+    },
+    {
+     "text": "you",
+     "start": 2.947,
+     "end": 3.039
+    },
+    {
+     "text": "an",
+     "start": 3.039,
+     "end": 3.14
+    },
+    {
+     "text": "update",
+     "start": 3.14,
+     "end": 3.384
+    },
+    {
+     "text": "on",
+     "start": 3.384,
+     "end": 3.518
+    },
+    {
+     "text": "what's",
+     "start": 3.518,
+     "end": 3.754
+    },
+    {
+     "text": "been",
+     "start": 3.754,
+     "end": 3.896
+    },
+    {
+     "text": "going",
+     "start": 3.896,
+     "end": 4.039
+    },
+    {
+     "text": "on",
+     "start": 4.039,
+     "end": 4.174
+    },
+    {
+     "text": "with",
+     "start": 4.174,
+     "end": 4.376
+    },
+    {
+     "text": "me",
+     "start": 4.376,
+     "end": 4.476
+    },
+    {
+     "text": "though",
+     "start": 4.476,
+     "end": 4.695
+    },
+    {
+     "text": "and",
+     "start": 4.76,
+     "end": 4.983
+    },
+    {
+     "text": "why",
+     "start": 4.983,
+     "end": 5.207
+    },
+    {
+     "text": "I'll",
+     "start": 5.207,
+     "end": 5.391
+    },
+    {
+     "text": "probably",
+     "start": 5.391,
+     "end": 5.682
+    },
+    {
+     "text": "never",
+     "start": 5.682,
+     "end": 5.954
+    },
+    {
+     "text": "post",
+     "start": 5.954,
+     "end": 6.236
+    },
+    {
+     "text": "another",
+     "start": 6.236,
+     "end": 6.604
+    },
+    {
+     "text": "video",
+     "start": 6.604,
+     "end": 6.896
+    },
+    {
+     "text": "on",
+     "start": 6.896,
+     "end": 7.051
+    },
+    {
+     "text": "this",
+     "start": 7.051,
+     "end": 7.235
+    },
+    {
+     "text": "channel",
+     "start": 7.235,
+     "end": 7.595
+    },
+    {
+     "text": "after",
+     "start": 7.595,
+     "end": 7.847
+    },
+    {
+     "text": "this",
+     "start": 7.847,
+     "end": 8.051
+    },
+    {
+     "text": "one.",
+     "start": 8.051,
+     "end": 8.245
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-4b008ce0-3.n1v1.wav",
+   "seconds": 13.648,
+   "recordedAt": "2026-12-04T23:47:47.065Z",
+   "words": [
+    {
+     "text": "Firstly,",
+     "start": 0.67,
+     "end": 1.217
+    },
+    {
+     "text": "where",
+     "start": 1.217,
+     "end": 1.578
+    },
+    {
+     "text": "did",
+     "start": 1.578,
+     "end": 1.816
+    },
+    {
+     "text": "I",
+     "start": 1.816,
+     "end": 1.929
+    },
+    {
+     "text": "go?",
+     "start": 1.929,
+     "end": 2.105
+    },
+    {
+     "text": "Well,",
+     "start": 2.19,
+     "end": 2.575
+    },
+    {
+     "text": "truth",
+     "start": 2.78,
+     "end": 2.995
+    },
+    {
+     "text": "be",
+     "start": 3.05,
+     "end": 3.231
+    },
+    {
+     "text": "told,",
+     "start": 3.231,
+     "end": 3.507
+    },
+    {
+     "text": "life",
+     "start": 3.507,
+     "end": 3.751
+    },
+    {
+     "text": "sort",
+     "start": 3.751,
+     "end": 4.027
+    },
+    {
+     "text": "of",
+     "start": 4.027,
+     "end": 4.165
+    },
+    {
+     "text": "got",
+     "start": 4.22,
+     "end": 4.402
+    },
+    {
+     "text": "in",
+     "start": 4.402,
+     "end": 4.552
+    },
+    {
+     "text": "the",
+     "start": 4.552,
+     "end": 4.716
+    },
+    {
+     "text": "way",
+     "start": 4.716,
+     "end": 4.898
+    },
+    {
+     "text": "of",
+     "start": 4.898,
+     "end": 5.025
+    },
+    {
+     "text": "making",
+     "start": 5.025,
+     "end": 5.398
+    },
+    {
+     "text": "videos.",
+     "start": 5.398,
+     "end": 5.835
+    },
+    {
+     "text": "Since",
+     "start": 5.98,
+     "end": 6.271
+    },
+    {
+     "text": "my",
+     "start": 6.271,
+     "end": 6.473
+    },
+    {
+     "text": "last",
+     "start": 6.473,
+     "end": 6.777
+    },
+    {
+     "text": "upload",
+     "start": 6.777,
+     "end": 7.295
+    },
+    {
+     "text": "I",
+     "start": 7.295,
+     "end": 7.434
+    },
+    {
+     "text": "changed",
+     "start": 7.434,
+     "end": 8.028
+    },
+    {
+     "text": "jobs,",
+     "start": 8.028,
+     "end": 8.395
+    },
+    {
+     "text": "quit",
+     "start": 8.97,
+     "end": 9.138
+    },
+    {
+     "text": "that",
+     "start": 9.138,
+     "end": 9.41
+    },
+    {
+     "text": "job,",
+     "start": 9.41,
+     "end": 9.625
+    },
+    {
+     "text": "started",
+     "start": 10.09,
+     "end": 10.444
+    },
+    {
+     "text": "a",
+     "start": 10.444,
+     "end": 10.553
+    },
+    {
+     "text": "company,",
+     "start": 10.553,
+     "end": 11.015
+    },
+    {
+     "text": "failed",
+     "start": 11.53,
+     "end": 11.795
+    },
+    {
+     "text": "to",
+     "start": 11.795,
+     "end": 11.875
+    },
+    {
+     "text": "get",
+     "start": 11.875,
+     "end": 12.049
+    },
+    {
+     "text": "that",
+     "start": 12.049,
+     "end": 12.263
+    },
+    {
+     "text": "company",
+     "start": 12.263,
+     "end": 12.635
+    },
+    {
+     "text": "off",
+     "start": 12.635,
+     "end": 12.77
+    },
+    {
+     "text": "the",
+     "start": 12.77,
+     "end": 12.944
+    },
+    {
+     "text": "ground.",
+     "start": 12.944,
+     "end": 13.245
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-4b008ce0-4.n1v1.wav",
+   "seconds": 19.856,
+   "recordedAt": "2026-12-04T23:48:13.996Z",
+   "words": [
+    {
+     "text": "Then",
+     "start": 0.54,
+     "end": 0.805
+    },
+    {
+     "text": "I",
+     "start": 0.805,
+     "end": 0.908
+    },
+    {
+     "text": "joined",
+     "start": 0.908,
+     "end": 1.15
+    },
+    {
+     "text": "a",
+     "start": 1.15,
+     "end": 1.257
+    },
+    {
+     "text": "startup,",
+     "start": 1.257,
+     "end": 1.695
+    },
+    {
+     "text": "then",
+     "start": 1.94,
+     "end": 2.182
+    },
+    {
+     "text": "I",
+     "start": 2.182,
+     "end": 2.293
+    },
+    {
+     "text": "got",
+     "start": 2.293,
+     "end": 2.425
+    },
+    {
+     "text": "engaged,",
+     "start": 2.425,
+     "end": 2.965
+    },
+    {
+     "text": "then",
+     "start": 3.23,
+     "end": 3.479
+    },
+    {
+     "text": "I",
+     "start": 3.479,
+     "end": 3.584
+    },
+    {
+     "text": "left",
+     "start": 3.584,
+     "end": 3.851
+    },
+    {
+     "text": "when",
+     "start": 3.851,
+     "end": 4.118
+    },
+    {
+     "text": "they",
+     "start": 4.118,
+     "end": 4.266
+    },
+    {
+     "text": "ran",
+     "start": 4.266,
+     "end": 4.441
+    },
+    {
+     "text": "out",
+     "start": 4.441,
+     "end": 4.634
+    },
+    {
+     "text": "of",
+     "start": 4.634,
+     "end": 4.763
+    },
+    {
+     "text": "money,",
+     "start": 4.763,
+     "end": 5.085
+    },
+    {
+     "text": "meaning",
+     "start": 5.23,
+     "end": 5.603
+    },
+    {
+     "text": "the",
+     "start": 5.603,
+     "end": 5.785
+    },
+    {
+     "text": "company,",
+     "start": 5.84,
+     "end": 6.445
+    },
+    {
+     "text": "not",
+     "start": 6.445,
+     "end": 6.695
+    },
+    {
+     "text": "my",
+     "start": 6.695,
+     "end": 6.919
+    },
+    {
+     "text": "fiance.",
+     "start": 6.919,
+     "end": 7.445
+    },
+    {
+     "text": "I",
+     "start": 8.09,
+     "end": 8.206
+    },
+    {
+     "text": "joined",
+     "start": 8.206,
+     "end": 8.458
+    },
+    {
+     "text": "another",
+     "start": 8.458,
+     "end": 8.731
+    },
+    {
+     "text": "startup,",
+     "start": 8.731,
+     "end": 9.225
+    },
+    {
+     "text": "I",
+     "start": 9.66,
+     "end": 9.798
+    },
+    {
+     "text": "got",
+     "start": 9.798,
+     "end": 10.029
+    },
+    {
+     "text": "married,",
+     "start": 10.029,
+     "end": 10.455
+    },
+    {
+     "text": "I",
+     "start": 11,
+     "end": 11.118
+    },
+    {
+     "text": "got",
+     "start": 11.118,
+     "end": 11.354
+    },
+    {
+     "text": "made",
+     "start": 11.354,
+     "end": 11.525
+    },
+    {
+     "text": "redundant,",
+     "start": 11.525,
+     "end": 11.975
+    },
+    {
+     "text": "I",
+     "start": 12.5,
+     "end": 12.597
+    },
+    {
+     "text": "welcomed",
+     "start": 12.597,
+     "end": 12.916
+    },
+    {
+     "text": "a",
+     "start": 12.916,
+     "end": 13.014
+    },
+    {
+     "text": "beautiful",
+     "start": 13.014,
+     "end": 13.474
+    },
+    {
+     "text": "daughter",
+     "start": 13.474,
+     "end": 13.943
+    },
+    {
+     "text": "to",
+     "start": 13.943,
+     "end": 14.094
+    },
+    {
+     "text": "our",
+     "start": 14.094,
+     "end": 14.262
+    },
+    {
+     "text": "family,",
+     "start": 14.262,
+     "end": 14.625
+    },
+    {
+     "text": "and",
+     "start": 14.99,
+     "end": 15.252
+    },
+    {
+     "text": "then",
+     "start": 15.252,
+     "end": 15.45
+    },
+    {
+     "text": "I",
+     "start": 15.45,
+     "end": 15.525
+    },
+    {
+     "text": "joined",
+     "start": 15.525,
+     "end": 15.804
+    },
+    {
+     "text": "another",
+     "start": 15.804,
+     "end": 16.125
+    },
+    {
+     "text": "startup,",
+     "start": 16.125,
+     "end": 16.445
+    },
+    {
+     "text": "and",
+     "start": 17.1,
+     "end": 17.294
+    },
+    {
+     "text": "now",
+     "start": 17.294,
+     "end": 17.481
+    },
+    {
+     "text": "I",
+     "start": 17.481,
+     "end": 17.57
+    },
+    {
+     "text": "make",
+     "start": 17.57,
+     "end": 17.805
+    },
+    {
+     "text": "video",
+     "start": 17.805,
+     "end": 18.089
+    },
+    {
+     "text": "games",
+     "start": 18.089,
+     "end": 18.372
+    },
+    {
+     "text": "on",
+     "start": 18.372,
+     "end": 18.486
+    },
+    {
+     "text": "the",
+     "start": 18.486,
+     "end": 18.672
+    },
+    {
+     "text": "side.",
+     "start": 18.672,
+     "end": 18.915
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-4b008ce0-5.n1v1.wav",
+   "seconds": 11.739,
+   "recordedAt": "2026-12-04T23:48:33.631Z",
+   "words": [
+    {
+     "text": "And",
+     "start": 0.69,
+     "end": 0.934
+    },
+    {
+     "text": "aside",
+     "start": 0.934,
+     "end": 1.33
+    },
+    {
+     "text": "from",
+     "start": 1.33,
+     "end": 1.58
+    },
+    {
+     "text": "all",
+     "start": 1.58,
+     "end": 1.806
+    },
+    {
+     "text": "that,",
+     "start": 1.806,
+     "end": 2.135
+    },
+    {
+     "text": "the",
+     "start": 2.36,
+     "end": 2.518
+    },
+    {
+     "text": "reason",
+     "start": 2.518,
+     "end": 2.841
+    },
+    {
+     "text": "I",
+     "start": 2.841,
+     "end": 2.927
+    },
+    {
+     "text": "never",
+     "start": 2.927,
+     "end": 3.195
+    },
+    {
+     "text": "finished",
+     "start": 3.26,
+     "end": 3.661
+    },
+    {
+     "text": "the",
+     "start": 3.661,
+     "end": 3.797
+    },
+    {
+     "text": "WoW",
+     "start": 3.797,
+     "end": 3.948
+    },
+    {
+     "text": "videos",
+     "start": 3.948,
+     "end": 4.257
+    },
+    {
+     "text": "is",
+     "start": 4.257,
+     "end": 4.386
+    },
+    {
+     "text": "actually",
+     "start": 4.386,
+     "end": 4.786
+    },
+    {
+     "text": "quite",
+     "start": 4.786,
+     "end": 5.021
+    },
+    {
+     "text": "a",
+     "start": 5.021,
+     "end": 5.104
+    },
+    {
+     "text": "boring",
+     "start": 5.104,
+     "end": 5.414
+    },
+    {
+     "text": "one.",
+     "start": 5.414,
+     "end": 5.595
+    },
+    {
+     "text": "You",
+     "start": 6.24,
+     "end": 6.438
+    },
+    {
+     "text": "may",
+     "start": 6.438,
+     "end": 6.592
+    },
+    {
+     "text": "notice",
+     "start": 6.592,
+     "end": 6.833
+    },
+    {
+     "text": "that",
+     "start": 6.833,
+     "end": 7.048
+    },
+    {
+     "text": "all",
+     "start": 7.048,
+     "end": 7.202
+    },
+    {
+     "text": "of",
+     "start": 7.202,
+     "end": 7.314
+    },
+    {
+     "text": "my",
+     "start": 7.314,
+     "end": 7.426
+    },
+    {
+     "text": "previous",
+     "start": 7.426,
+     "end": 7.881
+    },
+    {
+     "text": "videos",
+     "start": 7.881,
+     "end": 8.233
+    },
+    {
+     "text": "were",
+     "start": 8.233,
+     "end": 8.414
+    },
+    {
+     "text": "released",
+     "start": 8.414,
+     "end": 8.74
+    },
+    {
+     "text": "in",
+     "start": 8.74,
+     "end": 8.886
+    },
+    {
+     "text": "roughly",
+     "start": 8.886,
+     "end": 9.264
+    },
+    {
+     "text": "ascending",
+     "start": 9.264,
+     "end": 9.771
+    },
+    {
+     "text": "order",
+     "start": 9.771,
+     "end": 10.063
+    },
+    {
+     "text": "of",
+     "start": 10.063,
+     "end": 10.209
+    },
+    {
+     "text": "the",
+     "start": 10.209,
+     "end": 10.381
+    },
+    {
+     "text": "zone",
+     "start": 10.381,
+     "end": 10.613
+    },
+    {
+     "text": "levels.",
+     "start": 10.613,
+     "end": 10.965
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-4b008ce0-7.n1v1.wav",
+   "seconds": 12.011,
+   "recordedAt": "2026-12-04T23:49:10.550Z",
+   "words": [
+    {
+     "text": "What",
+     "start": 0.67,
+     "end": 0.908
+    },
+    {
+     "text": "I",
+     "start": 0.908,
+     "end": 1.007
+    },
+    {
+     "text": "didn't",
+     "start": 1.007,
+     "end": 1.322
+    },
+    {
+     "text": "realise",
+     "start": 1.322,
+     "end": 1.672
+    },
+    {
+     "text": "when",
+     "start": 1.672,
+     "end": 1.888
+    },
+    {
+     "text": "I",
+     "start": 1.888,
+     "end": 1.942
+    },
+    {
+     "text": "was",
+     "start": 1.942,
+     "end": 2.104
+    },
+    {
+     "text": "making",
+     "start": 2.104,
+     "end": 2.409
+    },
+    {
+     "text": "those",
+     "start": 2.409,
+     "end": 2.679
+    },
+    {
+     "text": "is",
+     "start": 2.679,
+     "end": 2.832
+    },
+    {
+     "text": "that",
+     "start": 2.832,
+     "end": 3.047
+    },
+    {
+     "text": "when",
+     "start": 3.047,
+     "end": 3.254
+    },
+    {
+     "text": "the",
+     "start": 3.254,
+     "end": 3.407
+    },
+    {
+     "text": "original",
+     "start": 3.407,
+     "end": 3.811
+    },
+    {
+     "text": "World",
+     "start": 3.811,
+     "end": 4.081
+    },
+    {
+     "text": "of",
+     "start": 4.081,
+     "end": 4.189
+    },
+    {
+     "text": "Warcraft",
+     "start": 4.189,
+     "end": 4.584
+    },
+    {
+     "text": "was",
+     "start": 4.584,
+     "end": 4.782
+    },
+    {
+     "text": "in",
+     "start": 4.782,
+     "end": 4.935
+    },
+    {
+     "text": "development,",
+     "start": 4.935,
+     "end": 5.465
+    },
+    {
+     "text": "Blizzard",
+     "start": 5.81,
+     "end": 6.234
+    },
+    {
+     "text": "sort",
+     "start": 6.234,
+     "end": 6.465
+    },
+    {
+     "text": "of",
+     "start": 6.465,
+     "end": 6.581
+    },
+    {
+     "text": "just",
+     "start": 6.581,
+     "end": 6.805
+    },
+    {
+     "text": "gave",
+     "start": 6.89,
+     "end": 7.229
+    },
+    {
+     "text": "up",
+     "start": 7.229,
+     "end": 7.435
+    },
+    {
+     "text": "when",
+     "start": 7.51,
+     "end": 7.75
+    },
+    {
+     "text": "it",
+     "start": 7.75,
+     "end": 7.866
+    },
+    {
+     "text": "came",
+     "start": 7.866,
+     "end": 8.056
+    },
+    {
+     "text": "to",
+     "start": 8.056,
+     "end": 8.196
+    },
+    {
+     "text": "making",
+     "start": 8.196,
+     "end": 8.536
+    },
+    {
+     "text": "interesting",
+     "start": 8.536,
+     "end": 9.123
+    },
+    {
+     "text": "loot",
+     "start": 9.123,
+     "end": 9.363
+    },
+    {
+     "text": "for",
+     "start": 9.363,
+     "end": 9.545
+    },
+    {
+     "text": "the",
+     "start": 9.545,
+     "end": 9.718
+    },
+    {
+     "text": "rares",
+     "start": 9.718,
+     "end": 10.008
+    },
+    {
+     "text": "in",
+     "start": 10.008,
+     "end": 10.107
+    },
+    {
+     "text": "the",
+     "start": 10.107,
+     "end": 10.235
+    },
+    {
+     "text": "higher",
+     "start": 10.235,
+     "end": 10.574
+    },
+    {
+     "text": "zones.",
+     "start": 10.574,
+     "end": 10.905
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-4b008ce0-8.n1v1.wav",
+   "seconds": 17.589,
+   "recordedAt": "2026-12-04T23:49:34.525Z",
+   "words": [
+    {
+     "text": "So,",
+     "start": 0.64,
+     "end": 0.799
+    },
+    {
+     "text": "eventually",
+     "start": 0.799,
+     "end": 1.137
+    },
+    {
+     "text": "all",
+     "start": 1.137,
+     "end": 1.373
+    },
+    {
+     "text": "the",
+     "start": 1.373,
+     "end": 1.588
+    },
+    {
+     "text": "later",
+     "start": 1.588,
+     "end": 1.947
+    },
+    {
+     "text": "zones",
+     "start": 1.947,
+     "end": 2.305
+    },
+    {
+     "text": "are",
+     "start": 2.305,
+     "end": 2.541
+    },
+    {
+     "text": "basically",
+     "start": 2.541,
+     "end": 3.084
+    },
+    {
+     "text": "the",
+     "start": 3.084,
+     "end": 3.31
+    },
+    {
+     "text": "same",
+     "start": 3.31,
+     "end": 3.587
+    },
+    {
+     "text": "thing,",
+     "start": 3.587,
+     "end": 3.935
+    },
+    {
+     "text": "almost",
+     "start": 4.01,
+     "end": 4.451
+    },
+    {
+     "text": "every",
+     "start": 4.451,
+     "end": 4.827
+    },
+    {
+     "text": "rare",
+     "start": 4.827,
+     "end": 5.139
+    },
+    {
+     "text": "drops",
+     "start": 5.139,
+     "end": 5.515
+    },
+    {
+     "text": "a",
+     "start": 5.515,
+     "end": 5.655
+    },
+    {
+     "text": "random",
+     "start": 5.655,
+     "end": 5.978
+    },
+    {
+     "text": "green",
+     "start": 5.978,
+     "end": 6.343
+    },
+    {
+     "text": "item,",
+     "start": 6.343,
+     "end": 6.655
+    },
+    {
+     "text": "so",
+     "start": 7.19,
+     "end": 7.337
+    },
+    {
+     "text": "it's",
+     "start": 7.337,
+     "end": 7.457
+    },
+    {
+     "text": "not",
+     "start": 7.457,
+     "end": 7.595
+    },
+    {
+     "text": "really",
+     "start": 7.595,
+     "end": 7.751
+    },
+    {
+     "text": "something",
+     "start": 7.751,
+     "end": 8.182
+    },
+    {
+     "text": "I",
+     "start": 8.182,
+     "end": 8.277
+    },
+    {
+     "text": "can",
+     "start": 8.277,
+     "end": 8.415
+    },
+    {
+     "text": "make",
+     "start": 8.415,
+     "end": 8.665
+    },
+    {
+     "text": "a",
+     "start": 8.72,
+     "end": 8.821
+    },
+    {
+     "text": "10",
+     "start": 8.821,
+     "end": 8.977
+    },
+    {
+     "text": "minute",
+     "start": 8.977,
+     "end": 9.243
+    },
+    {
+     "text": "video",
+     "start": 9.243,
+     "end": 9.499
+    },
+    {
+     "text": "on,",
+     "start": 9.499,
+     "end": 9.655
+    },
+    {
+     "text": "couple",
+     "start": 10.11,
+     "end": 10.432
+    },
+    {
+     "text": "that",
+     "start": 10.432,
+     "end": 10.638
+    },
+    {
+     "text": "with",
+     "start": 10.638,
+     "end": 10.857
+    },
+    {
+     "text": "the",
+     "start": 10.857,
+     "end": 11.075
+    },
+    {
+     "text": "fact",
+     "start": 11.15,
+     "end": 11.412
+    },
+    {
+     "text": "it",
+     "start": 11.412,
+     "end": 11.566
+    },
+    {
+     "text": "would",
+     "start": 11.566,
+     "end": 11.847
+    },
+    {
+     "text": "take",
+     "start": 11.847,
+     "end": 12.073
+    },
+    {
+     "text": "me",
+     "start": 12.073,
+     "end": 12.227
+    },
+    {
+     "text": "between",
+     "start": 12.227,
+     "end": 12.625
+    },
+    {
+     "text": "10",
+     "start": 12.625,
+     "end": 12.933
+    },
+    {
+     "text": "to",
+     "start": 12.933,
+     "end": 13.086
+    },
+    {
+     "text": "20",
+     "start": 13.086,
+     "end": 13.358
+    },
+    {
+     "text": "hours",
+     "start": 13.358,
+     "end": 13.675
+    },
+    {
+     "text": "to",
+     "start": 13.675,
+     "end": 13.828
+    },
+    {
+     "text": "make",
+     "start": 13.828,
+     "end": 14.009
+    },
+    {
+     "text": "a",
+     "start": 14.009,
+     "end": 14.113
+    },
+    {
+     "text": "single",
+     "start": 14.113,
+     "end": 14.457
+    },
+    {
+     "text": "video,",
+     "start": 14.457,
+     "end": 14.765
+    },
+    {
+     "text": "and",
+     "start": 15.22,
+     "end": 15.406
+    },
+    {
+     "text": "it",
+     "start": 15.406,
+     "end": 15.523
+    },
+    {
+     "text": "just",
+     "start": 15.523,
+     "end": 15.725
+    },
+    {
+     "text": "got",
+     "start": 15.725,
+     "end": 15.855
+    },
+    {
+     "text": "a",
+     "start": 15.855,
+     "end": 15.936
+    },
+    {
+     "text": "little",
+     "start": 15.936,
+     "end": 16.243
+    },
+    {
+     "text": "bit",
+     "start": 16.243,
+     "end": 16.397
+    },
+    {
+     "text": "too",
+     "start": 16.397,
+     "end": 16.55
+    },
+    {
+     "text": "much.",
+     "start": 16.55,
+     "end": 16.785
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-4b008ce0-9.n1v1.wav",
+   "seconds": 19.733,
+   "recordedAt": "2026-12-04T23:50:01.072Z",
+   "words": [
+    {
+     "text": "And",
+     "start": 0.74,
+     "end": 1.195
+    },
+    {
+     "text": "I",
+     "start": 1.28,
+     "end": 1.38
+    },
+    {
+     "text": "started",
+     "start": 1.38,
+     "end": 1.688
+    },
+    {
+     "text": "playing",
+     "start": 1.688,
+     "end": 2.006
+    },
+    {
+     "text": "World",
+     "start": 2.006,
+     "end": 2.287
+    },
+    {
+     "text": "of",
+     "start": 2.287,
+     "end": 2.414
+    },
+    {
+     "text": "Warcraft",
+     "start": 2.414,
+     "end": 2.895
+    },
+    {
+     "text": "when",
+     "start": 2.895,
+     "end": 3.15
+    },
+    {
+     "text": "I",
+     "start": 3.15,
+     "end": 3.249
+    },
+    {
+     "text": "was",
+     "start": 3.249,
+     "end": 3.413
+    },
+    {
+     "text": "only",
+     "start": 3.413,
+     "end": 3.676
+    },
+    {
+     "text": "about",
+     "start": 3.676,
+     "end": 3.994
+    },
+    {
+     "text": "11",
+     "start": 3.994,
+     "end": 4.357
+    },
+    {
+     "text": "or",
+     "start": 4.357,
+     "end": 4.511
+    },
+    {
+     "text": "12",
+     "start": 4.511,
+     "end": 4.71
+    },
+    {
+     "text": "years",
+     "start": 4.71,
+     "end": 5.028
+    },
+    {
+     "text": "old,",
+     "start": 5.028,
+     "end": 5.255
+    },
+    {
+     "text": "and",
+     "start": 5.53,
+     "end": 5.791
+    },
+    {
+     "text": "I'm",
+     "start": 5.791,
+     "end": 6.018
+    },
+    {
+     "text": "now",
+     "start": 6.018,
+     "end": 6.245
+    },
+    {
+     "text": "in",
+     "start": 6.245,
+     "end": 6.438
+    },
+    {
+     "text": "my",
+     "start": 6.438,
+     "end": 6.597
+    },
+    {
+     "text": "30s,",
+     "start": 6.597,
+     "end": 7.005
+    },
+    {
+     "text": "and",
+     "start": 7.09,
+     "end": 7.275
+    },
+    {
+     "text": "I",
+     "start": 7.275,
+     "end": 7.388
+    },
+    {
+     "text": "realise",
+     "start": 7.388,
+     "end": 7.831
+    },
+    {
+     "text": "it",
+     "start": 7.831,
+     "end": 8.006
+    },
+    {
+     "text": "just",
+     "start": 8.006,
+     "end": 8.263
+    },
+    {
+     "text": "isn't",
+     "start": 8.263,
+     "end": 8.571
+    },
+    {
+     "text": "the",
+     "start": 8.571,
+     "end": 8.757
+    },
+    {
+     "text": "same.",
+     "start": 8.757,
+     "end": 9.055
+    },
+    {
+     "text": "I'm",
+     "start": 9.66,
+     "end": 9.814
+    },
+    {
+     "text": "never",
+     "start": 9.814,
+     "end": 10.08
+    },
+    {
+     "text": "going",
+     "start": 10.08,
+     "end": 10.251
+    },
+    {
+     "text": "to",
+     "start": 10.251,
+     "end": 10.388
+    },
+    {
+     "text": "get",
+     "start": 10.388,
+     "end": 10.542
+    },
+    {
+     "text": "that",
+     "start": 10.542,
+     "end": 10.748
+    },
+    {
+     "text": "childhood",
+     "start": 10.748,
+     "end": 11.227
+    },
+    {
+     "text": "nostalgia",
+     "start": 11.227,
+     "end": 11.707
+    },
+    {
+     "text": "back,",
+     "start": 11.707,
+     "end": 11.955
+    },
+    {
+     "text": "no",
+     "start": 12,
+     "end": 12.12
+    },
+    {
+     "text": "matter",
+     "start": 12.12,
+     "end": 12.489
+    },
+    {
+     "text": "how",
+     "start": 12.489,
+     "end": 12.709
+    },
+    {
+     "text": "many",
+     "start": 12.709,
+     "end": 12.948
+    },
+    {
+     "text": "times",
+     "start": 12.948,
+     "end": 13.258
+    },
+    {
+     "text": "I",
+     "start": 13.258,
+     "end": 13.368
+    },
+    {
+     "text": "resubscribe",
+     "start": 13.368,
+     "end": 14.036
+    },
+    {
+     "text": "to",
+     "start": 14.036,
+     "end": 14.206
+    },
+    {
+     "text": "Classic",
+     "start": 14.206,
+     "end": 14.535
+    },
+    {
+     "text": "WoW,",
+     "start": 14.535,
+     "end": 14.765
+    },
+    {
+     "text": "and",
+     "start": 15.32,
+     "end": 15.546
+    },
+    {
+     "text": "I",
+     "start": 15.546,
+     "end": 15.624
+    },
+    {
+     "text": "can",
+     "start": 15.624,
+     "end": 15.811
+    },
+    {
+     "text": "safely",
+     "start": 15.811,
+     "end": 16.183
+    },
+    {
+     "text": "say",
+     "start": 16.183,
+     "end": 16.399
+    },
+    {
+     "text": "that",
+     "start": 16.399,
+     "end": 16.615
+    },
+    {
+     "text": "I've",
+     "start": 16.66,
+     "end": 16.809
+    },
+    {
+     "text": "closed",
+     "start": 16.809,
+     "end": 17.125
+    },
+    {
+     "text": "that",
+     "start": 17.125,
+     "end": 17.332
+    },
+    {
+     "text": "chapter",
+     "start": 17.332,
+     "end": 17.697
+    },
+    {
+     "text": "on",
+     "start": 17.697,
+     "end": 17.83
+    },
+    {
+     "text": "my",
+     "start": 17.83,
+     "end": 17.929
+    },
+    {
+     "text": "life",
+     "start": 17.929,
+     "end": 18.161
+    },
+    {
+     "text": "for",
+     "start": 18.161,
+     "end": 18.319
+    },
+    {
+     "text": "good.",
+     "start": 18.319,
+     "end": 18.485
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-4b008ce0-10.n1v1.wav",
+   "seconds": 16.144,
+   "recordedAt": "2026-12-04T23:50:24.288Z",
+   "words": [
+    {
+     "text": "I",
+     "start": 0.87,
+     "end": 0.957
+    },
+    {
+     "text": "took",
+     "start": 0.957,
+     "end": 1.229
+    },
+    {
+     "text": "a",
+     "start": 1.229,
+     "end": 1.336
+    },
+    {
+     "text": "big",
+     "start": 1.336,
+     "end": 1.54
+    },
+    {
+     "text": "hiatus",
+     "start": 1.54,
+     "end": 1.947
+    },
+    {
+     "text": "from",
+     "start": 1.947,
+     "end": 2.219
+    },
+    {
+     "text": "YouTube",
+     "start": 2.219,
+     "end": 2.675
+    },
+    {
+     "text": "and",
+     "start": 2.77,
+     "end": 2.959
+    },
+    {
+     "text": "since",
+     "start": 2.959,
+     "end": 3.246
+    },
+    {
+     "text": "getting",
+     "start": 3.246,
+     "end": 3.632
+    },
+    {
+     "text": "back",
+     "start": 3.632,
+     "end": 3.861
+    },
+    {
+     "text": "into",
+     "start": 3.861,
+     "end": 4.099
+    },
+    {
+     "text": "doing",
+     "start": 4.099,
+     "end": 4.387
+    },
+    {
+     "text": "game",
+     "start": 4.387,
+     "end": 4.616
+    },
+    {
+     "text": "development",
+     "start": 4.616,
+     "end": 5.199
+    },
+    {
+     "text": "as",
+     "start": 5.199,
+     "end": 5.339
+    },
+    {
+     "text": "a",
+     "start": 5.339,
+     "end": 5.388
+    },
+    {
+     "text": "hobby",
+     "start": 5.388,
+     "end": 5.675
+    },
+    {
+     "text": "I",
+     "start": 6.23,
+     "end": 6.33
+    },
+    {
+     "text": "decided",
+     "start": 6.33,
+     "end": 6.712
+    },
+    {
+     "text": "I",
+     "start": 6.712,
+     "end": 6.812
+    },
+    {
+     "text": "wanted",
+     "start": 6.812,
+     "end": 7.185
+    },
+    {
+     "text": "to",
+     "start": 7.185,
+     "end": 7.34
+    },
+    {
+     "text": "start",
+     "start": 7.34,
+     "end": 7.658
+    },
+    {
+     "text": "making",
+     "start": 7.658,
+     "end": 8.031
+    },
+    {
+     "text": "videos",
+     "start": 8.031,
+     "end": 8.404
+    },
+    {
+     "text": "again.",
+     "start": 8.404,
+     "end": 8.695
+    },
+    {
+     "text": "My",
+     "start": 9.18,
+     "end": 9.329
+    },
+    {
+     "text": "wife",
+     "start": 9.329,
+     "end": 9.584
+    },
+    {
+     "text": "suggested",
+     "start": 9.584,
+     "end": 10.102
+    },
+    {
+     "text": "I",
+     "start": 10.102,
+     "end": 10.198
+    },
+    {
+     "text": "resurrect",
+     "start": 10.198,
+     "end": 10.716
+    },
+    {
+     "text": "this",
+     "start": 10.716,
+     "end": 10.962
+    },
+    {
+     "text": "channel",
+     "start": 10.962,
+     "end": 11.375
+    },
+    {
+     "text": "since",
+     "start": 11.61,
+     "end": 11.964
+    },
+    {
+     "text": "I'm",
+     "start": 11.964,
+     "end": 12.141
+    },
+    {
+     "text": "technically",
+     "start": 12.141,
+     "end": 12.838
+    },
+    {
+     "text": "monetized",
+     "start": 12.838,
+     "end": 13.477
+    },
+    {
+     "text": "and",
+     "start": 13.477,
+     "end": 13.703
+    },
+    {
+     "text": "I",
+     "start": 13.703,
+     "end": 13.845
+    },
+    {
+     "text": "have",
+     "start": 13.845,
+     "end": 14.081
+    },
+    {
+     "text": "a",
+     "start": 14.081,
+     "end": 14.18
+    },
+    {
+     "text": "few",
+     "start": 14.18,
+     "end": 14.376
+    },
+    {
+     "text": "thousand",
+     "start": 14.376,
+     "end": 14.897
+    },
+    {
+     "text": "subscribers.",
+     "start": 14.897,
+     "end": 15.565
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-4b008ce0-11.n1v1.wav",
+   "seconds": 12.363,
+   "recordedAt": "2026-12-04T23:50:43.511Z",
+   "words": [
+    {
+     "text": "But",
+     "start": 0.52,
+     "end": 0.703
+    },
+    {
+     "text": "even",
+     "start": 0.703,
+     "end": 0.899
+    },
+    {
+     "text": "though",
+     "start": 0.899,
+     "end": 1.103
+    },
+    {
+     "text": "I'm",
+     "start": 1.103,
+     "end": 1.264
+    },
+    {
+     "text": "monetized",
+     "start": 1.264,
+     "end": 1.727
+    },
+    {
+     "text": "I",
+     "start": 1.727,
+     "end": 1.825
+    },
+    {
+     "text": "never",
+     "start": 1.825,
+     "end": 2.092
+    },
+    {
+     "text": "actually",
+     "start": 2.092,
+     "end": 2.52
+    },
+    {
+     "text": "enabled",
+     "start": 2.52,
+     "end": 2.894
+    },
+    {
+     "text": "it",
+     "start": 2.894,
+     "end": 3.036
+    },
+    {
+     "text": "for",
+     "start": 3.036,
+     "end": 3.196
+    },
+    {
+     "text": "the",
+     "start": 3.196,
+     "end": 3.33
+    },
+    {
+     "text": "channel",
+     "start": 3.33,
+     "end": 3.615
+    },
+    {
+     "text": "and",
+     "start": 3.73,
+     "end": 3.944
+    },
+    {
+     "text": "it",
+     "start": 3.944,
+     "end": 4.101
+    },
+    {
+     "text": "doesn't",
+     "start": 4.101,
+     "end": 4.361
+    },
+    {
+     "text": "really",
+     "start": 4.361,
+     "end": 4.528
+    },
+    {
+     "text": "feel",
+     "start": 4.528,
+     "end": 4.76
+    },
+    {
+     "text": "right",
+     "start": 4.76,
+     "end": 5.039
+    },
+    {
+     "text": "to",
+     "start": 5.039,
+     "end": 5.197
+    },
+    {
+     "text": "come",
+     "start": 5.197,
+     "end": 5.392
+    },
+    {
+     "text": "back",
+     "start": 5.392,
+     "end": 5.596
+    },
+    {
+     "text": "to",
+     "start": 5.596,
+     "end": 5.754
+    },
+    {
+     "text": "making",
+     "start": 5.754,
+     "end": 6.106
+    },
+    {
+     "text": "videos",
+     "start": 6.106,
+     "end": 6.487
+    },
+    {
+     "text": "for",
+     "start": 6.487,
+     "end": 6.701
+    },
+    {
+     "text": "a",
+     "start": 6.701,
+     "end": 6.803
+    },
+    {
+     "text": "mostly",
+     "start": 6.803,
+     "end": 7.155
+    },
+    {
+     "text": "WoW",
+     "start": 7.155,
+     "end": 7.369
+    },
+    {
+     "text": "subscriber",
+     "start": 7.369,
+     "end": 7.963
+    },
+    {
+     "text": "base",
+     "start": 7.963,
+     "end": 8.288
+    },
+    {
+     "text": "when",
+     "start": 8.288,
+     "end": 8.557
+    },
+    {
+     "text": "I",
+     "start": 8.557,
+     "end": 8.65
+    },
+    {
+     "text": "mostly",
+     "start": 8.65,
+     "end": 9.031
+    },
+    {
+     "text": "now",
+     "start": 9.031,
+     "end": 9.272
+    },
+    {
+     "text": "talk",
+     "start": 9.272,
+     "end": 9.55
+    },
+    {
+     "text": "about",
+     "start": 9.55,
+     "end": 9.875
+    },
+    {
+     "text": "indie",
+     "start": 9.875,
+     "end": 10.2
+    },
+    {
+     "text": "game",
+     "start": 10.2,
+     "end": 10.386
+    },
+    {
+     "text": "development.",
+     "start": 10.386,
+     "end": 11.045
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-4b008ce0-12.n1v1.wav",
+   "seconds": 12.592,
+   "recordedAt": "2026-12-04T23:51:03.750Z",
+   "words": [
+    {
+     "text": "Of",
+     "start": 0.59,
+     "end": 0.722
+    },
+    {
+     "text": "course,",
+     "start": 0.722,
+     "end": 1.031
+    },
+    {
+     "text": "it",
+     "start": 1.031,
+     "end": 1.088
+    },
+    {
+     "text": "would",
+     "start": 1.088,
+     "end": 1.341
+    },
+    {
+     "text": "be",
+     "start": 1.341,
+     "end": 1.454
+    },
+    {
+     "text": "silly",
+     "start": 1.454,
+     "end": 1.708
+    },
+    {
+     "text": "if",
+     "start": 1.708,
+     "end": 1.858
+    },
+    {
+     "text": "I",
+     "start": 1.858,
+     "end": 1.952
+    },
+    {
+     "text": "didn't",
+     "start": 1.952,
+     "end": 2.271
+    },
+    {
+     "text": "leave",
+     "start": 2.271,
+     "end": 2.525
+    },
+    {
+     "text": "a",
+     "start": 2.525,
+     "end": 2.628
+    },
+    {
+     "text": "link",
+     "start": 2.628,
+     "end": 2.835
+    },
+    {
+     "text": "in",
+     "start": 2.835,
+     "end": 2.966
+    },
+    {
+     "text": "the",
+     "start": 2.966,
+     "end": 3.117
+    },
+    {
+     "text": "description",
+     "start": 3.117,
+     "end": 3.718
+    },
+    {
+     "text": "if",
+     "start": 3.718,
+     "end": 3.878
+    },
+    {
+     "text": "you",
+     "start": 3.878,
+     "end": 4.056
+    },
+    {
+     "text": "do",
+     "start": 4.056,
+     "end": 4.169
+    },
+    {
+     "text": "want",
+     "start": 4.169,
+     "end": 4.441
+    },
+    {
+     "text": "to",
+     "start": 4.441,
+     "end": 4.516
+    },
+    {
+     "text": "come",
+     "start": 4.516,
+     "end": 4.61
+    },
+    {
+     "text": "and",
+     "start": 4.61,
+     "end": 4.723
+    },
+    {
+     "text": "check",
+     "start": 4.723,
+     "end": 4.911
+    },
+    {
+     "text": "out",
+     "start": 4.911,
+     "end": 5.061
+    },
+    {
+     "text": "my",
+     "start": 5.061,
+     "end": 5.174
+    },
+    {
+     "text": "new",
+     "start": 5.174,
+     "end": 5.305
+    },
+    {
+     "text": "channel",
+     "start": 5.305,
+     "end": 5.606
+    },
+    {
+     "text": "or",
+     "start": 5.606,
+     "end": 5.766
+    },
+    {
+     "text": "even",
+     "start": 5.766,
+     "end": 6.038
+    },
+    {
+     "text": "play",
+     "start": 6.038,
+     "end": 6.31
+    },
+    {
+     "text": "the",
+     "start": 6.31,
+     "end": 6.442
+    },
+    {
+     "text": "games",
+     "start": 6.442,
+     "end": 6.742
+    },
+    {
+     "text": "I",
+     "start": 6.742,
+     "end": 6.846
+    },
+    {
+     "text": "made",
+     "start": 6.846,
+     "end": 7.09
+    },
+    {
+     "text": "available",
+     "start": 7.09,
+     "end": 7.644
+    },
+    {
+     "text": "for",
+     "start": 7.644,
+     "end": 7.851
+    },
+    {
+     "text": "free.",
+     "start": 7.851,
+     "end": 8.095
+    },
+    {
+     "text": "But",
+     "start": 8.74,
+     "end": 8.966
+    },
+    {
+     "text": "that",
+     "start": 8.966,
+     "end": 9.222
+    },
+    {
+     "text": "wasn't",
+     "start": 9.222,
+     "end": 9.468
+    },
+    {
+     "text": "the",
+     "start": 9.468,
+     "end": 9.655
+    },
+    {
+     "text": "point",
+     "start": 9.655,
+     "end": 9.921
+    },
+    {
+     "text": "to",
+     "start": 9.921,
+     "end": 10.039
+    },
+    {
+     "text": "make",
+     "start": 10.039,
+     "end": 10.236
+    },
+    {
+     "text": "in",
+     "start": 10.236,
+     "end": 10.334
+    },
+    {
+     "text": "this",
+     "start": 10.334,
+     "end": 10.59
+    },
+    {
+     "text": "video.",
+     "start": 10.59,
+     "end": 10.915
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-4b008ce0-13.n1v1.wav",
+   "seconds": 16.507,
+   "recordedAt": "2026-12-04T23:51:26.819Z",
+   "words": [
+    {
+     "text": "And",
+     "start": 0.72,
+     "end": 0.884
+    },
+    {
+     "text": "before",
+     "start": 0.884,
+     "end": 1.173
+    },
+    {
+     "text": "I",
+     "start": 1.173,
+     "end": 1.261
+    },
+    {
+     "text": "go",
+     "start": 1.261,
+     "end": 1.41
+    },
+    {
+     "text": "I",
+     "start": 1.41,
+     "end": 1.498
+    },
+    {
+     "text": "just",
+     "start": 1.498,
+     "end": 1.69
+    },
+    {
+     "text": "want",
+     "start": 1.69,
+     "end": 1.867
+    },
+    {
+     "text": "to",
+     "start": 1.867,
+     "end": 1.955
+    },
+    {
+     "text": "leave",
+     "start": 1.955,
+     "end": 2.196
+    },
+    {
+     "text": "you",
+     "start": 2.196,
+     "end": 2.34
+    },
+    {
+     "text": "with",
+     "start": 2.34,
+     "end": 2.532
+    },
+    {
+     "text": "some",
+     "start": 2.532,
+     "end": 2.709
+    },
+    {
+     "text": "interesting",
+     "start": 2.709,
+     "end": 3.246
+    },
+    {
+     "text": "statistics",
+     "start": 3.246,
+     "end": 3.767
+    },
+    {
+     "text": "about",
+     "start": 3.767,
+     "end": 4.04
+    },
+    {
+     "text": "my",
+     "start": 4.04,
+     "end": 4.176
+    },
+    {
+     "text": "channel",
+     "start": 4.176,
+     "end": 4.385
+    },
+    {
+     "text": "for",
+     "start": 4.44,
+     "end": 4.582
+    },
+    {
+     "text": "you",
+     "start": 4.582,
+     "end": 4.755
+    },
+    {
+     "text": "bearing",
+     "start": 4.83,
+     "end": 5.105
+    },
+    {
+     "text": "in",
+     "start": 5.105,
+     "end": 5.234
+    },
+    {
+     "text": "mind",
+     "start": 5.234,
+     "end": 5.39
+    },
+    {
+     "text": "I",
+     "start": 5.39,
+     "end": 5.532
+    },
+    {
+     "text": "haven't",
+     "start": 5.532,
+     "end": 5.881
+    },
+    {
+     "text": "made",
+     "start": 5.881,
+     "end": 6.119
+    },
+    {
+     "text": "a",
+     "start": 6.119,
+     "end": 6.211
+    },
+    {
+     "text": "video",
+     "start": 6.211,
+     "end": 6.459
+    },
+    {
+     "text": "in",
+     "start": 6.459,
+     "end": 6.615
+    },
+    {
+     "text": "seven",
+     "start": 6.615,
+     "end": 6.862
+    },
+    {
+     "text": "years",
+     "start": 6.862,
+     "end": 7.165
+    },
+    {
+     "text": "and",
+     "start": 7.98,
+     "end": 8.194
+    },
+    {
+     "text": "it",
+     "start": 8.194,
+     "end": 8.333
+    },
+    {
+     "text": "still",
+     "start": 8.333,
+     "end": 8.658
+    },
+    {
+     "text": "makes",
+     "start": 8.658,
+     "end": 8.844
+    },
+    {
+     "text": "me",
+     "start": 8.844,
+     "end": 8.974
+    },
+    {
+     "text": "so",
+     "start": 8.974,
+     "end": 9.131
+    },
+    {
+     "text": "happy",
+     "start": 9.131,
+     "end": 9.466
+    },
+    {
+     "text": "that",
+     "start": 9.466,
+     "end": 9.735
+    },
+    {
+     "text": "seven",
+     "start": 9.92,
+     "end": 10.233
+    },
+    {
+     "text": "years",
+     "start": 10.233,
+     "end": 10.487
+    },
+    {
+     "text": "later",
+     "start": 10.487,
+     "end": 10.741
+    },
+    {
+     "text": "after",
+     "start": 10.741,
+     "end": 11.038
+    },
+    {
+     "text": "my",
+     "start": 11.038,
+     "end": 11.165
+    },
+    {
+     "text": "last",
+     "start": 11.165,
+     "end": 11.385
+    },
+    {
+     "text": "post",
+     "start": 11.43,
+     "end": 11.667
+    },
+    {
+     "text": "I",
+     "start": 11.667,
+     "end": 11.757
+    },
+    {
+     "text": "still",
+     "start": 11.757,
+     "end": 12.044
+    },
+    {
+     "text": "get",
+     "start": 12.044,
+     "end": 12.216
+    },
+    {
+     "text": "thousands",
+     "start": 12.216,
+     "end": 12.698
+    },
+    {
+     "text": "of",
+     "start": 12.698,
+     "end": 12.838
+    },
+    {
+     "text": "viewers",
+     "start": 12.838,
+     "end": 13.222
+    },
+    {
+     "text": "a",
+     "start": 13.222,
+     "end": 13.312
+    },
+    {
+     "text": "month",
+     "start": 13.312,
+     "end": 13.525
+    },
+    {
+     "text": "checking",
+     "start": 13.59,
+     "end": 14.014
+    },
+    {
+     "text": "out",
+     "start": 14.014,
+     "end": 14.213
+    },
+    {
+     "text": "the",
+     "start": 14.213,
+     "end": 14.394
+    },
+    {
+     "text": "videos",
+     "start": 14.394,
+     "end": 14.705
+    },
+    {
+     "text": "and",
+     "start": 14.705,
+     "end": 14.896
+    },
+    {
+     "text": "finding",
+     "start": 14.896,
+     "end": 15.302
+    },
+    {
+     "text": "them",
+     "start": 15.302,
+     "end": 15.44
+    },
+    {
+     "text": "useful.",
+     "start": 15.44,
+     "end": 15.795
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-4b008ce0-16.n1v1.wav",
+   "seconds": 18.731,
+   "recordedAt": "2026-12-04T23:52:59.731Z",
+   "words": [
+    {
+     "text": "Over",
+     "start": 0.71,
+     "end": 0.981
+    },
+    {
+     "text": "the",
+     "start": 0.981,
+     "end": 1.174
+    },
+    {
+     "text": "lifetime",
+     "start": 1.174,
+     "end": 1.522
+    },
+    {
+     "text": "of",
+     "start": 1.522,
+     "end": 1.687
+    },
+    {
+     "text": "this",
+     "start": 1.687,
+     "end": 1.948
+    },
+    {
+     "text": "channel,",
+     "start": 1.948,
+     "end": 2.403
+    },
+    {
+     "text": "I've",
+     "start": 2.403,
+     "end": 2.625
+    },
+    {
+     "text": "had",
+     "start": 2.625,
+     "end": 2.818
+    },
+    {
+     "text": "almost",
+     "start": 2.818,
+     "end": 3.205
+    },
+    {
+     "text": "a",
+     "start": 3.205,
+     "end": 3.312
+    },
+    {
+     "text": "million",
+     "start": 3.312,
+     "end": 3.756
+    },
+    {
+     "text": "views,",
+     "start": 3.756,
+     "end": 4.095
+    },
+    {
+     "text": "66,000",
+     "start": 5.31,
+     "end": 6.155
+    },
+    {
+     "text": "watch",
+     "start": 6.155,
+     "end": 6.321
+    },
+    {
+     "text": "hours,",
+     "start": 6.321,
+     "end": 6.585
+    },
+    {
+     "text": "and",
+     "start": 6.585,
+     "end": 6.729
+    },
+    {
+     "text": "over",
+     "start": 6.729,
+     "end": 6.925
+    },
+    {
+     "text": "5,000",
+     "start": 6.98,
+     "end": 7.748
+    },
+    {
+     "text": "subscribers.",
+     "start": 7.748,
+     "end": 8.485
+    },
+    {
+     "text": "You're",
+     "start": 9.1,
+     "end": 9.532
+    },
+    {
+     "text": "almost",
+     "start": 9.532,
+     "end": 9.847
+    },
+    {
+     "text": "certainly",
+     "start": 9.847,
+     "end": 10.426
+    },
+    {
+     "text": "going",
+     "start": 10.426,
+     "end": 10.77
+    },
+    {
+     "text": "to",
+     "start": 10.77,
+     "end": 10.908
+    },
+    {
+     "text": "be",
+     "start": 10.908,
+     "end": 11.045
+    },
+    {
+     "text": "a",
+     "start": 11.045,
+     "end": 11.158
+    },
+    {
+     "text": "male,",
+     "start": 11.158,
+     "end": 11.443
+    },
+    {
+     "text": "as",
+     "start": 11.443,
+     "end": 11.521
+    },
+    {
+     "text": "99%",
+     "start": 11.521,
+     "end": 12.022
+    },
+    {
+     "text": "of",
+     "start": 12.022,
+     "end": 12.189
+    },
+    {
+     "text": "my",
+     "start": 12.189,
+     "end": 12.327
+    },
+    {
+     "text": "audience",
+     "start": 12.327,
+     "end": 12.769
+    },
+    {
+     "text": "are,",
+     "start": 12.769,
+     "end": 12.995
+    },
+    {
+     "text": "and",
+     "start": 13.41,
+     "end": 13.661
+    },
+    {
+     "text": "you're",
+     "start": 13.661,
+     "end": 14.044
+    },
+    {
+     "text": "most",
+     "start": 14.044,
+     "end": 14.306
+    },
+    {
+     "text": "likely",
+     "start": 14.306,
+     "end": 14.755
+    },
+    {
+     "text": "between",
+     "start": 14.755,
+     "end": 15.269
+    },
+    {
+     "text": "25",
+     "start": 15.269,
+     "end": 15.629
+    },
+    {
+     "text": "and",
+     "start": 15.629,
+     "end": 15.881
+    },
+    {
+     "text": "34",
+     "start": 15.881,
+     "end": 16.362
+    },
+    {
+     "text": "years",
+     "start": 16.362,
+     "end": 16.734
+    },
+    {
+     "text": "old,",
+     "start": 16.734,
+     "end": 16.985
+    },
+    {
+     "text": "quite",
+     "start": 17.08,
+     "end": 17.291
+    },
+    {
+     "text": "like",
+     "start": 17.291,
+     "end": 17.527
+    },
+    {
+     "text": "me.",
+     "start": 17.527,
+     "end": 17.685
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-4b008ce0-17.n1v1.wav",
+   "seconds": 10.016,
+   "recordedAt": "2026-12-04T23:53:51.729Z",
+   "words": [
+    {
+     "text": "The",
+     "start": 0.62,
+     "end": 0.736
+    },
+    {
+     "text": "most",
+     "start": 0.736,
+     "end": 0.885
+    },
+    {
+     "text": "popular",
+     "start": 0.93,
+     "end": 1.371
+    },
+    {
+     "text": "countries,",
+     "start": 1.371,
+     "end": 2.039
+    },
+    {
+     "text": "so",
+     "start": 2.039,
+     "end": 2.197
+    },
+    {
+     "text": "most",
+     "start": 2.197,
+     "end": 2.525
+    },
+    {
+     "text": "of",
+     "start": 2.525,
+     "end": 2.718
+    },
+    {
+     "text": "you",
+     "start": 2.718,
+     "end": 2.967
+    },
+    {
+     "text": "are",
+     "start": 2.967,
+     "end": 3.216
+    },
+    {
+     "text": "from",
+     "start": 3.216,
+     "end": 3.544
+    },
+    {
+     "text": "the",
+     "start": 3.544,
+     "end": 3.793
+    },
+    {
+     "text": "US,",
+     "start": 3.793,
+     "end": 3.985
+    },
+    {
+     "text": "then",
+     "start": 4.08,
+     "end": 4.388
+    },
+    {
+     "text": "Germany,",
+     "start": 4.388,
+     "end": 4.924
+    },
+    {
+     "text": "then",
+     "start": 4.924,
+     "end": 5.186
+    },
+    {
+     "text": "Sweden",
+     "start": 5.186,
+     "end": 5.665
+    },
+    {
+     "text": "and",
+     "start": 6.14,
+     "end": 6.679
+    },
+    {
+     "text": "my",
+     "start": 6.679,
+     "end": 6.796
+    },
+    {
+     "text": "home",
+     "start": 6.796,
+     "end": 6.997
+    },
+    {
+     "text": "country",
+     "start": 6.997,
+     "end": 7.321
+    },
+    {
+     "text": "of",
+     "start": 7.321,
+     "end": 7.432
+    },
+    {
+     "text": "the",
+     "start": 7.432,
+     "end": 7.584
+    },
+    {
+     "text": "United",
+     "start": 7.584,
+     "end": 7.867
+    },
+    {
+     "text": "Kingdom",
+     "start": 7.867,
+     "end": 8.157
+    },
+    {
+     "text": "comes",
+     "start": 8.157,
+     "end": 8.447
+    },
+    {
+     "text": "in",
+     "start": 8.447,
+     "end": 8.572
+    },
+    {
+     "text": "fourth.",
+     "start": 8.572,
+     "end": 8.855
+    }
+   ],
+   "transcribed": true
+  },
+  {
+   "file": "voice/takes/script-4b008ce0-18.n1v1.wav",
+   "seconds": 11.893,
+   "recordedAt": "2026-12-04T23:54:11.381Z",
+   "words": [
+    {
+     "text": "Anyway,",
+     "start": 0.7,
+     "end": 1.155
+    },
+    {
+     "text": "this",
+     "start": 1.3,
+     "end": 1.396
+    },
+    {
+     "text": "is",
+     "start": 1.396,
+     "end": 1.521
+    },
+    {
+     "text": "the",
+     "start": 1.521,
+     "end": 1.675
+    },
+    {
+     "text": "last",
+     "start": 1.675,
+     "end": 1.848
+    },
+    {
+     "text": "video",
+     "start": 1.848,
+     "end": 2.175
+    },
+    {
+     "text": "I'll",
+     "start": 2.175,
+     "end": 2.396
+    },
+    {
+     "text": "post",
+     "start": 2.396,
+     "end": 2.675
+    },
+    {
+     "text": "here.",
+     "start": 2.675,
+     "end": 2.925
+    },
+    {
+     "text": "I",
+     "start": 3.07,
+     "end": 3.169
+    },
+    {
+     "text": "hope",
+     "start": 3.169,
+     "end": 3.357
+    },
+    {
+     "text": "you're",
+     "start": 3.357,
+     "end": 3.626
+    },
+    {
+     "text": "all",
+     "start": 3.626,
+     "end": 3.752
+    },
+    {
+     "text": "thriving",
+     "start": 3.752,
+     "end": 4.147
+    },
+    {
+     "text": "in",
+     "start": 4.147,
+     "end": 4.29
+    },
+    {
+     "text": "the",
+     "start": 4.29,
+     "end": 4.452
+    },
+    {
+     "text": "world,",
+     "start": 4.452,
+     "end": 4.703
+    },
+    {
+     "text": "wherever",
+     "start": 4.703,
+     "end": 5.017
+    },
+    {
+     "text": "you",
+     "start": 5.017,
+     "end": 5.179
+    },
+    {
+     "text": "are,",
+     "start": 5.179,
+     "end": 5.385
+    },
+    {
+     "text": "and",
+     "start": 5.83,
+     "end": 6.136
+    },
+    {
+     "text": "I",
+     "start": 6.136,
+     "end": 6.231
+    },
+    {
+     "text": "just",
+     "start": 6.231,
+     "end": 6.416
+    },
+    {
+     "text": "want",
+     "start": 6.416,
+     "end": 6.502
+    },
+    {
+     "text": "to",
+     "start": 6.502,
+     "end": 6.58
+    },
+    {
+     "text": "thank",
+     "start": 6.58,
+     "end": 6.795
+    },
+    {
+     "text": "you",
+     "start": 6.795,
+     "end": 6.924
+    },
+    {
+     "text": "so",
+     "start": 6.924,
+     "end": 7.071
+    },
+    {
+     "text": "much",
+     "start": 7.071,
+     "end": 7.243
+    },
+    {
+     "text": "for",
+     "start": 7.243,
+     "end": 7.364
+    },
+    {
+     "text": "the",
+     "start": 7.364,
+     "end": 7.493
+    },
+    {
+     "text": "support",
+     "start": 7.493,
+     "end": 7.786
+    },
+    {
+     "text": "you've",
+     "start": 7.786,
+     "end": 7.993
+    },
+    {
+     "text": "given",
+     "start": 7.993,
+     "end": 8.208
+    },
+    {
+     "text": "me",
+     "start": 8.208,
+     "end": 8.346
+    },
+    {
+     "text": "over",
+     "start": 8.346,
+     "end": 8.536
+    },
+    {
+     "text": "all",
+     "start": 8.536,
+     "end": 8.674
+    },
+    {
+     "text": "these",
+     "start": 8.674,
+     "end": 8.889
+    },
+    {
+     "text": "years.",
+     "start": 8.889,
+     "end": 9.165
+    },
+    {
+     "text": "Have",
+     "start": 9.75,
+     "end": 9.982
+    },
+    {
+     "text": "a",
+     "start": 9.982,
+     "end": 10.069
+    },
+    {
+     "text": "good",
+     "start": 10.069,
+     "end": 10.181
+    },
+    {
+     "text": "one.",
+     "start": 10.181,
+     "end": 10.365
+    }
+   ],
+   "transcribed": true
+  }
+ ],
+ "bin": [
+  "mx9lqixg3r2j",
+  "mx9lqiri7l3g",
+  "mx9lqilns5c2",
+  "mx9lqiddtj72",
+  "mx9lqi6x8ihp",
+  "mx9lqhe882n2",
+  "mx9lqhljet4n",
+  "mx9lqhhzg190",
+  "mx9lqhy8bo9j",
+  "mx9lqhr8gb9v",
+  "mx9lqhc5hgc5",
+  "mx9lqh82o9b1",
+  "mx9lqh4aungk",
+  "mx9lqgv1tu3i",
+  "mx9lqgpw4bj4",
+  "mx9lqgjgqakm",
+  "mx9lqg16op5t",
+  "mx9lqgawo6r2"
+ ],
+ "voice": {
+  "captionNudgeMs": -50,
+  "tidy": true,
+  "denoise": 1
+ },
+ "music": {
+  "song": "generated/score-untitled-doc-long-r1-s89781-17bn60e.wav",
+  "from": 0,
+  "level": 0.25
+ },
+ "markers": [
+  {
+   "id": "d2640lj1",
+   "at": 0
+  },
+  {
+   "id": "kr278rbp",
+   "at": 16.005
+  },
+  {
+   "id": "330t81v3",
+   "at": 24.86
+  },
+  {
+   "id": "wirb4dlq",
+   "at": 38.688
+  },
+  {
+   "id": "zk4kw0sh",
+   "at": 58.363
+  },
+  {
+   "id": "wq92dm1t",
+   "at": 69.938
+  },
+  {
+   "id": "2salejvd",
+   "at": 81.473
+  },
+  {
+   "id": "uk66bc1s",
+   "at": 98.918
+  },
+  {
+   "id": "bho3bxy0",
+   "at": 117.963
+  },
+  {
+   "id": "ibve5d00",
+   "at": 133.958
+  },
+  {
+   "id": "ctdr9wyz",
+   "at": 145.783
+  },
+  {
+   "id": "34rjd78a",
+   "at": 157.408
+  },
+  {
+   "id": "f0yx25r8",
+   "at": 173.783
+  },
+  {
+   "id": "4fny49gp",
+   "at": 191.658
+  },
+  {
+   "id": "yw5rf3km",
+   "at": 201.193
+  }
+ ],
+ "slide": 0.4,
+ "createdAt": "2026-12-04T23:54:40.074Z",
+ "updatedAt": "2026-12-05T00:09:25.824Z"
+}

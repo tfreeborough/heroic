@@ -3,10 +3,11 @@ import type { ReactNode } from "react";
 /**
  * Just enough markdown for a note: paragraphs, `- ` / `* ` bullets, `1. `
  * numbered lists, **bold**, *italics* / _italics_, `code`, [links](url)
- * and bare URLs (open in a new tab). Built as React elements, never HTML,
+ * and bare URLs (open in a new tab), and a picture on its own line where
+ * the page gives `image` to say where its file is. Built as React elements, never HTML,
  * so nothing typed can run; only http(s) links become links.
  */
-export const Markdown: React.FC<{ text: string; className?: string }> = ({ text, className }) => {
+export const Markdown: React.FC<{ text: string; className?: string; image?: (src: string) => string | undefined }> = ({ text, className, image }) => {
   const blocks: ReactNode[] = [];
   const lines = text.split("\n");
   let i = 0;
@@ -21,6 +22,14 @@ export const Markdown: React.FC<{ text: string; className?: string }> = ({ text,
     const heading = /^\s{0,3}#{1,6}\s+/;
     if (heading.test(line)) {
       blocks.push(<h4 key={key++} className="md-heading">{inline(line.replace(heading, ""))}</h4>);
+      i++;
+      continue;
+    }
+    // A picture on a line of its own, when the page knows where its file is (`image`: the write-up's stills).
+    const pic = image ? line.match(/^\s*!\[([^\]]*)\]\(([^)\s]+)\)\s*$/) : null;
+    const picSrc = pic ? image!(pic[2]!) : undefined;
+    if (pic && picSrc) {
+      blocks.push(<img key={key++} className="md-image" src={picSrc} alt={pic[1]} title={pic[1]} />);
       i++;
       continue;
     }

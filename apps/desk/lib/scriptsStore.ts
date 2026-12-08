@@ -298,10 +298,14 @@ export const updateScript = (g: GameConfig, id: string, patch: ScriptPatch): Scr
   }
   if (patch.thumbnails !== undefined) {
     // Ideas and their pictures only ever come from the server (planned, made, or Tom's own uploaded): the page
-    // changes the words, the accent, the side, the prompt and which try is chosen, and can drop an idea.
+    // changes the words, the accent, the mirror, the title it's for, the prompt and which try is chosen, and can drop an idea.
     // The chosen try can be another idea's picture: it's borrowed, and joins this idea's tries.
     const had = new Map((s.thumbnails ?? []).map((t) => [t.id, t]));
     const pictures = new Set([...had.values()].flatMap((t) => t.candidates));
+    // An idea the page dropped is remembered, so the next ideas don't bring it straight back.
+    const kept = new Set((Array.isArray(patch.thumbnails) ? patch.thumbnails : []).map((t) => String(t?.id)));
+    const dropped = [...had.values()].filter((t) => !kept.has(t.id) && t.prompt.trim()).map((t) => ({ prompt: t.prompt, words: t.words }));
+    if (dropped.length) s.thumbnailsDropped = [...(s.thumbnailsDropped ?? []), ...dropped].slice(-40);
     s.thumbnails = (Array.isArray(patch.thumbnails) ? patch.thumbnails : []).flatMap((t) => {
       const h = had.get(String(t?.id));
       if (!h) return [];
@@ -310,8 +314,11 @@ export const updateScript = (g: GameConfig, id: string, patch: ScriptPatch): Scr
       const missed = h.candidates.some((c) => !seen.includes(c));
       const chosen = !missed && t.chosen && pictures.has(t.chosen) ? t.chosen : h.chosen;
       const candidates = chosen && !h.candidates.includes(chosen) ? [...h.candidates, chosen] : h.candidates;
-      const side = t.side === "left" || t.side === "right" ? t.side : undefined;
-      return [{ ...h, candidates, prompt: typeof t.prompt === "string" ? t.prompt : h.prompt, words: typeof t.words === "string" ? t.words.slice(0, 60) : h.words, accent: t.accent === "white" ? "white" : "red", side, chosen }];
+      const mirror = typeof t.mirror === "boolean" ? t.mirror : undefined;
+      const forTitle = typeof t.forTitle === "string" ? t.forTitle.slice(0, 40) : undefined;
+      // `side` (which side the words went) is gone since 11-30: the words are always on the left.
+      const { side: _side, ...kept } = h as typeof h & { side?: unknown };
+      return [{ ...kept, candidates, prompt: typeof t.prompt === "string" ? t.prompt : h.prompt, words: typeof t.words === "string" ? t.words.slice(0, 60) : h.words, accent: t.accent === "white" ? "white" : "red", mirror, forTitle, chosen }];
     });
   }
   if (patch.done === true && !s.done) s.done = new Date().toISOString();

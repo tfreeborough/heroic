@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { type Ink, LOCKED_LOOK, type Look, darkSide, freeWidth, inkFromRGBA, landedCount, planBuild, progress, sampleGrid } from "./index";
+import { type Ink, LOCKED_LOOK, type Look, THUMB, darkSide, freeWidth, inkFromRGBA, landedCount, mirrorInk, planBuild, planCover, planThumbnail, progress, sampleGrid } from "./index";
 
 /** A white canvas with a dark square in the middle (opaque, like the tonal art). */
 const squareImage = (w = 64, h = 64) => {
@@ -128,6 +128,46 @@ describe("terminal captions", () => {
   });
 });
 
+describe("punch on flat art", () => {
+  test("a flat white shape on black stays white", async () => {
+    const { punchInk } = await import("./ink");
+    const w = 20, h = 10, data = new Float32Array(w * h);
+    for (let y = 2; y < 8; y++) for (let x = 8; x < 18; x++) data[y * w + x] = 1;
+    const out = punchInk({ data, w, h }, "on");
+    expect(out.data[5 * w + 12]).toBe(1);
+    expect(out.data[0]).toBe(0);
+  });
+});
+
+describe("paper", () => {
+  /** An opaque picture: `bg` everywhere, with a white block running off the right edge. */
+  const picture = (bg: number) => {
+    const w = 40, h = 20, rgba = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const v = x >= 24 && y >= 4 && y < 16 ? 255 : bg;
+      rgba.set([v, v, v, 255], (y * w + x) * 4);
+    }
+    return { rgba, w, h };
+  };
+  const at = (ink: Ink, x: number, y: number) => ink.data[y * ink.w + x]!;
+  test("a bright subject running off the edge of a dark picture is eaten as paper, unless paper is auto", () => {
+    const { rgba, w, h } = picture(0);
+    expect(at(inkFromRGBA(rgba, w, h, "light", "auto"), 32, 10)).toBe(0);
+    expect(at(inkFromRGBA(rgba, w, h, "light", "auto", "auto"), 32, 10)).toBe(1);
+  });
+  test("auto still cuts real paper away", () => {
+    // White paper all round, a grey drawing in the middle.
+    const w = 40, h = 20, rgba = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const v = x >= 15 && x < 25 && y >= 6 && y < 14 ? 120 : 255;
+      rgba.set([v, v, v, 255], (y * w + x) * 4);
+    }
+    const ink = inkFromRGBA(rgba, w, h, "light", "auto", "auto");
+    expect(at(ink, 2, 2)).toBe(0);
+    expect(at(ink, 20, 10)).toBeGreaterThan(0);
+  });
+});
+
 describe("darkSide", () => {
   const half = (lit: "left" | "right"): Ink => {
     const w = 20, h = 10, data = new Float32Array(w * h);
@@ -141,6 +181,29 @@ describe("darkSide", () => {
   test("the words get only the empty width", () => {
     expect(freeWidth(half("right"), "left")).toBe(0.5);
     expect(freeWidth(half("right"), "right")).toBe(0);
+  });
+  test("a thumbnail's picture always sits on the right (words left)", () => {
+    for (const lit of ["left", "right"] as const) {
+      const plan = planThumbnail({ picture: half(lit), words: "", seed: 3, family: "sans-serif" });
+      // Pushed to the right edge, with a gap on the left for the words.
+      expect(plan.picture.pic.x).toBeGreaterThan(0);
+      expect(plan.picture.pic.x + plan.picture.pic.w).toBeCloseTo(THUMB.w);
+      // A subject on the left is flipped across; one on the right stays as made.
+      expect(plan.mirrored).toBe(lit === "left");
+      expect(darkSide(plan.picture.ink)).toBe("left");
+    }
+  });
+  test("mirror can be forced either way", () => {
+    expect(planThumbnail({ picture: half("left"), words: "", seed: 3, mirror: false, family: "sans-serif" }).mirrored).toBe(false);
+    expect(planThumbnail({ picture: half("right"), words: "", seed: 3, mirror: true, family: "sans-serif" }).mirrored).toBe(true);
+    expect(darkSide(mirrorInk(half("left")))).toBe("left");
+  });
+  test("a cover is full bleed and as made", () => {
+    const plan = planCover({ picture: half("left"), seed: 3 });
+    expect(plan.mirrored).toBe(false);
+    expect(plan.words).toBeNull();
+    expect(plan.picture.pic.x).toBeLessThanOrEqual(0);
+    expect(plan.picture.pic.x + plan.picture.pic.w).toBeGreaterThanOrEqual(THUMB.w);
   });
 });
 

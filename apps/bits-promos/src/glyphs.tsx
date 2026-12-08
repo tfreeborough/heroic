@@ -30,3 +30,32 @@ export const buildShows = (seq: Playable | null, words: PlacedWord[], startFrom:
     const depth = c.src.startsWith("cards/") ? c.src.replace(/\.(png|jpe?g|webp)$/i, ".depth.png") : undefined;
     return [{ id: c.id, src: c.src, ...(depth ? { depth } : {}), seed: c.seed ?? 1, at: c.at, seconds: c.seconds, ...(pulls.length ? { pulls } : {}) }];
   });
+
+/**
+ * Where the terminal line sits on a wide or square frame, as shares of its
+ * height. A video player draws its track bar, volume and buttons over the
+ * bottom tenth or so whenever the mouse moves, so the line stands clear above
+ * that (`foot`) and the pictures stop above the line (`band`).
+ */
+const TERMINAL = { foot: 0.12, band: 0.22 } as const;
+
+/**
+ * The terminal line's place in a frame, for every template that draws one.
+ * Vertical (TikTok, Shorts): above the platforms' bottom quarter (their
+ * caption, description and buttons) and clear of the rail down the right.
+ * `band` is the height at the foot the pictures keep out of (0 when tall:
+ * a tall frame lays its picture out itself); `floor` is the soft dark
+ * gradient that goes behind the line, fading to `colour`.
+ */
+export const terminalLine = (tall: boolean, width: number, height: number) => {
+  if (tall) return { size: Math.round(width * 0.042), left: Math.round(width * 0.07), width: Math.round(width * 0.74), bottom: Math.round(height * 0.27), band: 0, floor: (_colour: string) => "none" };
+  return {
+    size: Math.round(Math.min(width, height) * 0.036),
+    left: Math.round(width * 0.09),
+    width: Math.round(width * 0.82),
+    bottom: Math.round(height * TERMINAL.foot),
+    band: Math.round(height * TERMINAL.band),
+    // Full strength by the line's lower half, and held to the frame's edge.
+    floor: (colour: string) => `linear-gradient(180deg, transparent ${Math.round(100 - TERMINAL.band * 125)}%, ${colour} ${Math.round(100 - TERMINAL.foot * 50)}%, ${colour} 100%)`,
+  };
+};

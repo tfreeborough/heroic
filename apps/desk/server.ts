@@ -22,10 +22,10 @@ import { deleteBatch, deleteRender, listBatches, listRenders, uploadRenders } fr
 import { hasClaude } from "./lib/draft";
 import { PICTURE_STYLES, type PictureStyle, type ScriptPatch, longEdits } from "./lib/scripts";
 import { addScript, addTakeToScript, listScripts, readScript, removeScript, removeTakeFromScript, updateScript } from "./lib/scriptsStore";
-import { adjustScript, anotherShort, binEdit, castRefsMaking, chooseCastRef, hasClaude as hasRewriter, makeCastRefs, makePictures, makeThumbnails, chooseScore, organise, ownPicture, ownThumbnail, pendingPictures, planState, planStory, planThumbnails, redoBeat, redoCut, redoPicturePrompt, remakeScore, scriptScores, rewriteScript, planTitles, ownSiteStill, saveArticle, videoPublishDate, writeArticle, writePrompts, writeYouTube, writeShortPost, draftHooks, findShorts, reshapeShort, previewShort, renderShorts, shortRenderState, shortsState } from "./lib/scriptSteps";
+import { adjustScript, anotherShort, binEdit, castRefsMaking, chooseCastRef, hasClaude as hasRewriter, makeCastRefs, makePictures, makeThumbnails, chooseScore, organise, ownPicture, ownThumbnail, pendingPictures, planState, planStory, planThumbnails, redoBeat, redoCut, redoPicturePrompt, remakeScore, scriptScores, rewriteScript, planTitles, ownSiteStill, saveArticle, findStills, videoPublishDate, writeArticle, writePrompts, writeYouTube, writeShortPost, draftHooks, findShorts, reshapeShort, previewShort, renderShorts, shortRenderState, shortsState } from "./lib/scriptSteps";
 import { scoreState } from "./lib/score";
 import { decide, researchState, startResearch } from "./lib/researcher";
-import { docModified, listDocs, listTabs, pullDoc, unlinkDoc } from "./lib/scriptDocs";
+import { docModified, docPage, listDocs, pullDoc, unlinkDoc, warmDocs } from "./lib/scriptDocs";
 import { hasImages } from "./lib/cards";
 import { type PostPatch, movePost, presentSchedule, pruneSchedule, queueBatches, redraftPost, reflow, removePost, setIgnored, updatePost, updateSettings } from "./lib/scheduleStore";
 import { type FootageSidecar, MEDIA_EXT, freshSidecar } from "./lib/sidecar";
@@ -33,7 +33,7 @@ import { type VoiceOver, voiceId } from "@heroic/voiceover";
 import { backupTakes, deleteVoice, listVoices, openVoice, readVoice, resound, resoundTakes, saveTake, soundStrength, transcribeTake, trashTakes, voicePath, writeVoice } from "./lib/voice";
 import { installWhisper, whisperStatus } from "./lib/whisper";
 import { backupImports, importJobs, startImport } from "./lib/imports";
-import { createSequence, footageSrc, listSequences, readSequence, sequenceFrom, sequencePath, trashSequence, writeSequence } from "./lib/sequences";
+import { createSequence, footageSrc, listSequences, readSequence, saveGraphicPicture, sequenceFrom, sequencePath, trashSequence, writeSequence } from "./lib/sequences";
 import type { Sequence, Take } from "@heroic/voiceover";
 import { backfillCuts, bankJobs, resumeJobs, startLink, startRetag, startUpload } from "./lib/bank/ingest";
 import * as r2 from "./lib/bank/r2";
@@ -41,6 +41,7 @@ import { forget, search, warm } from "./lib/bank/search";
 import { deleteAsset, listAssets, mediaPath, newId, readAsset, readSubjects, refresh, refreshSubjects, saveAsset, saveSubjects, thumbFile } from "./lib/bank/store";
 import { KINDS, type Asset, type Subject, lite } from "./lib/bank/types";
 import { frameFile, stripFile } from "./lib/bank/stills";
+import { cleanStill, quickStill, sourceInfo, stillSource } from "./lib/videoStills";
 import { adopt, editsUsing, notInBank, useInGame } from "./lib/bank/use";
 import { hasYtDlp, safeUrl } from "./lib/bank/youtube";
 
@@ -88,6 +89,9 @@ for (const g of GAMES) {
     if (p.exitCode !== 0) console.warn(`⚠ ${g.id}: ${cmd.join(" ")} exited ${p.exitCode}`);
   }
 }
+
+// The list of script Docs, asked for now: Drive can take a minute, and the picker shouldn't be the one waiting.
+for (const g of GAMES) warmDocs(g);
 
 // Each game's own server routes, from desk.server.ts beside its config.
 const gameRoutes = new Map<string, GameRoutes>();
@@ -474,6 +478,20 @@ const server = Bun.serve({
       }),
     },
     /** A recording (the request body: a WAV off the mic, or any audio with `?ext=`) → a take for this edit, made to sound as `?tidy=`/`?denoise=` ask. The page adds it to the edit. */
+    /** A picture for the edit's timeline (the body: an image file) → kept under the game's public dir: `?ext=`. Answers `{ src }`, what the picture's clip is given. */
+    "/api/:game/sequences/:id/pictures": {
+      POST: withGame(async (g, req) => {
+        const q = new URL(req.url).searchParams;
+        try {
+          const bytes = new Uint8Array(await req.arrayBuffer());
+          if (bytes.byteLength < 100) return json({ error: "that image is empty" }, 400);
+          if (bytes.byteLength > 25e6) return json({ error: "that image is over 25 MB" }, 400);
+          return json(saveGraphicPicture(g, req.params.id!, bytes, q.get("ext") ?? "png"));
+        } catch (e) {
+          return fail(e);
+        }
+      }),
+    },
     "/api/:game/sequences/:id/takes": {
       POST: withGame(async (g, req) => {
         const q = new URL(req.url).searchParams;
@@ -732,13 +750,13 @@ const server = Bun.serve({
         return body.beat ? redoBeat(g, req.params.id!, body.cut, body.beat, body.instruction ?? "").then(json, fail) : redoCut(g, req.params.id!, body.cut, body.instruction ?? "").then(json, fail);
       }),
     },
-    /** The Google Docs in the game's scripts folder (docs/design/desk-docs.md), newest first; `?fresh=1` skips the half-minute cache. */
+    /** The Google Docs in the game's scripts folders (docs/design/desk-docs.md), newest first. Drive can take a minute to list them, so the last list comes back marked `stale` when it hasn't answered in a few seconds; `?fresh=1` waits for Drive. */
     "/api/:game/docs": {
-      GET: withGame(async (g, req) => listDocs(g, new URL(req.url).searchParams.get("fresh") === "1").then((docs) => json({ docs }), fail)),
+      GET: withGame(async (g, req) => listDocs(g, new URL(req.url).searchParams.get("fresh") === "1").then(json, fail)),
     },
-    /** A Doc's tabs, in the order Docs shows them: none when it only has the one. */
+    /** A Doc by its id (any Doc the login can open, in the scripts folders or not): its name, and its tabs in the order Docs shows them, none when it only has the one. */
     "/api/:game/docs/:doc/tabs": {
-      GET: withGame(async (g, req) => listTabs(g, req.params.doc!).then((tabs) => json({ tabs }), fail)),
+      GET: withGame(async (g, req) => docPage(g, req.params.doc!).then(json, fail)),
     },
     /** A script's Doc: GET = Drive's modified time now; POST `{ id?, tab? }` = pull it in (link to `id`, only its `tab` if one's named, or the latest of the linked one); DELETE = unlink (the words stay). */
     "/api/:game/scripts/:id/doc": {
@@ -859,7 +877,7 @@ const server = Bun.serve({
         }
       }),
     },
-    /** Three more thumbnail ideas (docs/design/desk-thumbnails.md): `{ instruction? }`. Answers with the script. */
+    /** A thumbnail idea for each title, their pictures started in the background (docs/design/desk-thumbnails.md): `{ instruction? }`. Answers with the script. */
     "/api/:game/scripts/:id/thumbnails/plan": {
       POST: withGame(async (g, req) => {
         const body = (await req.json().catch(() => ({}))) as { instruction?: string };
@@ -900,6 +918,34 @@ const server = Bun.serve({
         } catch (e) {
           return fail(e);
         }
+      }),
+    },
+    /** The finished long video the article's stills are frames of (docs/design/desk-writeup.md § 6): `{ source }`, null when it isn't in the library. */
+    "/api/:game/scripts/:id/writeup/source": {
+      GET: withGame((g, req) => {
+        const s = readScript(g, req.params.id!);
+        if (!s) return json({ error: "no such script" }, 404);
+        const src = stillSource(g, s);
+        return json({ source: src ? sourceInfo(src) : null });
+      }),
+    },
+    /** One frame of that video, `?t=` seconds in: drawn without the subtitles (a few seconds the first time), or with `quick=1` straight off the file as it is. */
+    "/api/:game/scripts/:id/writeup/frame": {
+      GET: withGame((g, req) => {
+        const s = readScript(g, req.params.id!);
+        if (!s) return json({ error: "no such script" }, 404);
+        const src = stillSource(g, s);
+        if (!src) return json({ error: "the finished long video isn't in the library" }, 404);
+        const q = new URL(req.url).searchParams;
+        const t = Number(q.get("t") ?? 0) || 0;
+        return (q.get("quick") ? quickStill(g, src, t) : cleanStill(g, s.id, src, t)).then((p) => new Response(Bun.file(p), { headers: { "Cache-Control": "max-age=86400" } }), fail);
+      }),
+    },
+    /** Stills found for the article as it stands, to an instruction or none. Answers with the script. */
+    "/api/:game/scripts/:id/writeup/stills": {
+      POST: withGame(async (g, req) => {
+        const body = (await req.json().catch(() => ({}))) as { instruction?: string };
+        return findStills(g, req.params.id!, String(body.instruction ?? "")).then(json, fail);
       }),
     },
     /** When a YouTube video went live (`?v=` id or link), for the post's date: `{ date: "YYYY-MM-DD" | "" }`. */

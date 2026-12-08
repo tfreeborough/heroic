@@ -924,7 +924,15 @@ const ScriptPage: React.FC<{ api: GameApi; id: string; stage?: string; claude: b
               pending={pending}
               onIdea={(ideaId, f) => setS((cur) => (cur ? { ...cur, thumbnails: (cur.thumbnails ?? []).map((t) => (t.id === ideaId ? f(t) : t)) } : cur))}
               onRemove={(ideaId) => setS((cur) => (cur ? { ...cur, thumbnails: (cur.thumbnails ?? []).filter((t) => t.id !== ideaId) } : cur))}
-              onPlan={(instruction) => void step("thumbs", () => api.planThumbnails(id, instruction))}
+              onPlan={(instruction) => {
+                const had = new Set((s.thumbnails ?? []).map((t) => t.id));
+                void step("thumbs", async () => {
+                  const x = await api.planThumbnails(id, instruction);
+                  // The server starts each new idea's picture straight away: show them as making, and the poll takes over.
+                  if (images) setPending((p) => [...new Set([...p, ...(x.thumbnails ?? []).filter((t) => !had.has(t.id) && !t.candidates.length).map((t) => `thumb:${t.id}`)])]);
+                  return x;
+                });
+              }}
               onMake={(only) =>
                 void api
                   .makeThumbnails(id, only)
@@ -952,7 +960,8 @@ const ScriptPage: React.FC<{ api: GameApi; id: string; stage?: string; claude: b
             busy={busy}
             onChange={(writeup) => patch({ writeup })}
             onWrite={(instruction) => void step("writeup", () => api.writeArticle(id, instruction))}
-            onSave={(prepare) => void step("writeup-save", () => prepare().then(() => api.saveArticle(id)))}
+            onFind={(instruction) => void step("writeup-stills", () => flush().then(() => api.findStills(id, instruction)))}
+            onSave={(prepare) => void step("writeup-save", () => flush().then(prepare).then(() => api.saveArticle(id)))}
           />
         </div>
       ) : null}

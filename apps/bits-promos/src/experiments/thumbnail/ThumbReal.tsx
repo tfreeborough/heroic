@@ -24,10 +24,13 @@ export const thumbRealSchema = z.object({
   body: z.boolean(),
   pictureScale: z.number().optional(),
   pictureCols: z.number().optional(),
+  punch: z.enum(["on", "strong", "off"]).optional(),
+  glyphOutline: z.enum(["on", "strong"]).optional(),
+  gain: z.number().optional(),
 });
 export type ThumbRealProps = z.infer<typeof thumbRealSchema>;
 
-export const ThumbReal: React.FC<ThumbRealProps> = ({ src, words, accent, shade, outline, body, pictureScale, pictureCols }) => {
+export const ThumbReal: React.FC<ThumbRealProps> = ({ src, words, accent, shade, outline, body, pictureScale, pictureCols, punch, glyphOutline, gain }) => {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const handle = delayRender("thumbnail");
@@ -35,12 +38,12 @@ export const ThumbReal: React.FC<ThumbRealProps> = ({ src, words, accent, shade,
     img.onload = async () => {
       await Promise.all([document.fonts.load(`700 12px ${GLYPH_FAMILY}`), document.fonts.load(`400 40px ${WORDS_FAMILY}`)]);
       const ctx = canvas.current!.getContext("2d")!;
-      const plan = planThumbnail({ picture: inkFromImage(img, "light", 512, "auto"), words, seed: 3, family: WORDS_FAMILY, pictureScale, pictureCols });
+      const plan = planThumbnail({ picture: inkFromImage(img, "light", 512, "auto", "auto"), words, seed: 3, family: WORDS_FAMILY, pictureScale, pictureCols, pictureLook: { ...(punch ? { punch: punch === "off" ? undefined : punch } : {}), ...(glyphOutline ? { outline: glyphOutline } : {}), ...(gain ? { gain } : {}) } });
       drawThumbnail(ctx, plan, { accent, family: GLYPH_FAMILY, style: { ...THUMB_WORDS_STYLE, shade, outline, body } });
       continueRender(handle);
     };
     img.src = staticFile(src);
-  }, [src, words, accent, shade, outline, body, pictureScale, pictureCols]);
+  }, [src, words, accent, shade, outline, body, pictureScale, pictureCols, punch, glyphOutline, gain]);
   return (
     <AbsoluteFill>
       <canvas ref={canvas} width={THUMB.w} height={THUMB.h} />

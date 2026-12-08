@@ -10,6 +10,7 @@
  *
  * Server only.
  */
+import { readFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
@@ -107,7 +108,7 @@ export const system = (v: ScriptVoice, samples: string[], shorts = false): strin
   ].join("\n");
 
 const client = () => new Anthropic();
-export const ask = async <T extends z.ZodTypeAny>(sys: string, user: string, out: T, effort: "low" | "medium" | "high" = "high", onUsage?: (u: Anthropic.Usage) => void): Promise<z.infer<T>> => {
+export const ask = async <T extends z.ZodTypeAny>(sys: string, user: string | Anthropic.ContentBlockParam[], out: T, effort: "low" | "medium" | "high" = "high", onUsage?: (u: Anthropic.Usage) => void): Promise<z.infer<T>> => {
   const res = await client()
     .messages.parse({
       model: MODEL,
@@ -902,41 +903,84 @@ export const checkPrompts = async (world: World, items: { key: string; beat: str
 // ── the thumbnail (docs/design/desk-thumbnails.md) ──
 
 const ThumbIdeaOut = z.object({
-  prompt: z.string().describe("The picture: one scene as a film still, one or two sentences, no style words, no words in the picture."),
-  words: z.string().describe("Up to four words on the thumbnail, as the author would say them (they're set in capitals). Empty for none."),
+  title: z.number().describe("Which title this thumbnail is for: its number in the list."),
+  question: z.string().describe("Decide this first. The one question this thumbnail and its title put in a stranger's head that only watching the video answers. One sentence."),
+  from: z.string().describe("Decide this second. What in the script the picture comes from: the beat's number and the specific thing said there that the picture shows or sits one step away from. One sentence."),
+  prompt: z.string().describe("The picture of that: one thing, in one or two short sentences, the subject on the right of the frame and the left third solid black. No style words, no words in the picture."),
+  words: z.string().describe("One to four words on the thumbnail, as the author would say them (they're set in capitals). Never empty, and none of the title's main words."),
   accent: z.enum(["red", "white"]).describe("The words' colour: red for danger, alarm, fear or a problem; white for calm, wonder or a plain statement."),
   why: z.string().describe("One plain sentence: why someone scrolling past would stop for this one."),
 });
 const ThumbsOut = z.object({ ideas: z.array(ThumbIdeaOut) });
 
 const THUMB_RULES = [
-  "You come up with YouTube thumbnails for a long video one person made about making their game. Each thumbnail is one picture turned into ASCII art (built out of typed characters in matrix green: light becomes glyphs, shadow becomes empty black), plus at most a few words. Most people see it about 360 pixels wide on a phone, and as small as 168 pixels in the up next list.",
-  "The thumbnail and the title are a pair. The picture makes someone stop scrolling and the title tells them what it is. Never illustrate the title literally: make the viewer ask a question that the video answers.",
-  "The picture is ONE subject, close or extremely close, filling most of the frame, in big simple shapes that read at a tiny size. A human with a clear, strong feeling (shock, dread, glee, a sly look) reads fastest. Something hidden, watching or wrong makes people need to know. The strongest of all is an eye or a face looking straight down the lens, half hidden. Describe it as a film still: the subject, what it's doing, where the light falls from, how close the camera is. No words, letters, numbers or screens full of UI in the picture (they turn to mush as glyphs). No style words (woodcut, ink, chiaroscuro): the style is added for you.",
-  "The words are all that's on the thumbnail besides the picture: zero to four of them. They add to the title and never repeat it: a twist, a stake, a reaction. Shorter hits harder: two or three words read at feed size, a whole sentence doesn't. Plain spoken words the author would actually say. No hashtags, no exclamation marks, no emoji, and nothing the video doesn't deliver. When an idea has words, its prompt must keep one side of the frame (about a third of it) in solid black shadow, with the subject on the other side, so the words have somewhere to go.",
-  "Give three ideas that are really different from each other: a different subject, framing and feeling. At least one is a face or an eye with a clear feeling looking at the viewer. At least one has no words at all.",
+  "You come up with YouTube thumbnails for a long video one person made about making their game. A thumbnail has one job: to get the click from someone scrolling past who would enjoy this video. They give it well under a second, at about 360 pixels wide on a phone and as small as 168 pixels in the up next list, on a screen full of other thumbnails. Each thumbnail is one picture, made as a chunky low-polygon 3D model lit against black and then turned into ASCII art (built out of typed characters in matrix green: light becomes glyphs, shadow becomes empty black), plus a few words. Every thumbnail is laid out the same way: the words on the left, the picture on the right.",
+  "Each thumbnail is made for one title, and the two are tested together as a pair in YouTube's Test & compare, which keeps the pair people end up watching longest. The eye goes to the picture, then the words, then the title: three steps of one thought. The picture stops the scroll, the words say what's at stake, the title finishes the thought. Nothing is said twice: the words never repeat the title or borrow its main words, and the picture never simply illustrates it. Each title sells the video from its own angle, so its thumbnail takes that angle too. An idea that would sit just as well beside another title on the list isn't specific enough.",
+  "A click comes from a gap. The thumbnail and the title together make a stranger need to know something, and only watching closes it. Work that question out before anything else. If the pair already answers it, or raises no question, nobody clicks. The video must really answer it: someone who feels cheated stops watching, and the test punishes that. Think of the viewer as someone who has never heard of the game or the author: whatever stops them has to matter to them, not to the author.",
+  "The picture comes out of this video. Start from the script, not from what thumbnails usually look like. Each title's angle points at a part of the script, and in that part the author talks about something specific: a thing, a person, a place, a moment, a comparison they draw, a consequence they describe. The picture shows that, or something one step away from it. Close enough that someone who has watched the video sees at once why this was its thumbnail; not so literal that it's a diagram of the title. Say which beat it comes from and what's said there before you write the picture. A picture that could sit on a video about anything else is a failure however striking it is, because it tells the viewer nothing about this video. That rules out stock menace and mystery: somebody peering, hiding, lurking or watching, a lone eye, a face in the dark with nothing from the video in the frame. The ideas for different titles come from different parts of the script.",
+  "The picture is ONE thing, close or extremely close, big in its part of the frame, in big simple shapes that read at a tiny size: the subject, and at most the one thing it is holding or doing it to. No setting, no second object, no pile or row of things, no detail that has to be noticed. Simple is what reads: in tests the same idea went from a muddle to instantly clear when it was cut down to one thing. The eye must know where to land at once, so one focal point and nothing competing with it. A person from the script caught in the middle of what the script says happened, with a strong, unmistakable feeling on their face and the thing it happened over in their hands, is read before a single word. It has to be somebody the script is about, reacting to something the script says: never an anonymous face there for menace. A lone object earns its place only when something is visibly happening to it and a stranger would know at a glance what it is and why it matters; a neat object on its own (a dial, a pen, a key) is a symbol, and a symbol asks the viewer to work it out, which they won't. No clever constructions either (a place folded into an impossible shape, one thing built out of another): if it needs explaining, it has failed. Show a moment with tension in it: something about to happen, going wrong or just gone wrong. There is no colour to lean on: brightness and shape do all the work, so the subject is lit hard against black and its outline alone says what it is. Nothing is behind or beside the subject but black: no room, no furniture, no window or lamp in the frame, the light comes from out of shot. A face is lit from the front, so all of it is bright: side light cuts a face in half. An object is turned to face the camera, solid and bright, never seen edge-on. Describe it in one or two short sentences: the subject, what it's doing, how close the camera is. A long prompt makes a busy picture. The image model is given only the style, the world's look and this one prompt, never the script or the title, so the prompt stands alone: everything in the picture is described plainly in it, nothing is referred to as if already known, and it's written to be read literally. No words, letters, numbers or screens full of UI in the picture (they turn to mush as glyphs). No style words (low-poly, 3D, render, photograph, film, drawing, woodcut, ink, chiaroscuro, or any artist's name): the style is added for you.",
+  "The words always go on the left, so every prompt puts the subject on the right of the frame and keeps the left third in solid black shadow, with nothing there.",
+  "Every thumbnail has words, never none: one to four of them, and they are all that's on it besides the picture. They're read second, and they turn the picture into something at stake for the viewer: what it cost, what went wrong, what's being claimed, how it felt. Never a label for what the picture already shows, and never the video's topic (the title has that). Shorter hits harder and is set bigger: aim for two or three words, four is the ceiling. Plain spoken words the author would actually say. No hashtags, no exclamation marks, no emoji, and nothing the video doesn't deliver.",
+  "Check each idea before you give it. Count what is in the picture: the subject, and at most one other thing. If there are more (a hand, a tool, a part and the thing it's fixed to), cut it down until there aren't. Shrunk to the size of a postage stamp, is it still one clear shape and words that can be read? Would a stranger stop for it? Could the picture only belong to this video? Does it need its title, and does its title need it? Does the video deliver it? Rework any idea that fails one.",
+  "Give one idea for each title listed, numbered to match. Make them really different from each other: a different part of the script, a different subject and feeling, so the test learns something. No two in a set are framed alike: if one is a face close up, the next is hands doing something, a whole figure, or an object with something happening to it. Three close-ups of a face holding a thing are one idea three times. At least half of a set has a person in it.",
 ].join("\n\n");
 
 export type ThumbIdeaPlan = { prompt: string; words: string; accent: "red" | "white"; why: string };
 
-/** Three thumbnail ideas for the long video, different from the ones it already has (to Tom's instruction, if any). */
-export const planThumbnails = async (v: ScriptVoice, title: string, beats: { text: string; prompts: string[] }[], had: { prompt: string; words: string }[], instruction: string): Promise<ThumbIdeaPlan[]> => {
+/**
+ * A thumbnail idea for each of `titles` (the pair is what gets tested),
+ * different from the ideas it already has (to Tom's instruction, if any).
+ * Answers in the titles' order; null where Claude gave nothing usable.
+ */
+export const planThumbnails = async (
+  v: ScriptVoice,
+  titles: string[],
+  beats: { text: string; prompts: string[] }[],
+  had: { prompt: string; words: string; title?: string }[],
+  instruction: string,
+  /** The video's world: a thumbnail can be a moment in it (its look goes to the image model with each prompt; the cast is for reference only, a thumbnail is drawn in its own simpler style). */
+  world: Pick<World, "look" | "cast"> = { look: "", cast: [] },
+  /** Ideas the author threw away: without these the same ideas come straight back (same script, same titles, same brief). */
+  dropped: { prompt: string; words: string }[] = [],
+): Promise<(ThumbIdeaPlan | null)[]> => {
   const sys = [`About the game and the person: ${v.about}`, "", THUMB_RULES].join("\n");
   const user = [
-    `The video's title: "${title}".`,
+    titles.length === 1 ? "The title that needs a thumbnail:" : "The titles being tested, each needing its own thumbnail:",
+    ...titles.map((t, i) => `${i + 1}. "${t}"`),
     "",
-    "The script, beat by beat, with the picture each beat shows in the video (the thumbnail can come from the same world, but needn't):",
+    ...(world.look.trim()
+      ? [
+          `The video's pictures live in a world of their own, often a metaphor for what the script argues. A thumbnail can be a moment in that world when a stranger would get it without having watched. When they wouldn't, show the real thing the script is talking about instead, in the same world's look. The look (the image model is given this with each prompt): ${world.look.trim()}`,
+          "",
+        ]
+      : []),
+    ...(world.cast.length
+      ? ["Its cast, for reference. When one of them is in the picture, describe them in a few plain words, only what makes them recognisable (the thumbnail is drawn far simpler than the video, so most of a look's detail would be lost or get in the way):", ...world.cast.map((c) => `- ${c.name}: ${c.look}`), ""]
+      : []),
+    "The script, beat by beat, with the picture each beat shows in the video. Every thumbnail's picture comes out of something said here (it's a new picture, not one of the beats' again):",
     ...beats.map((b, i) => [`${i + 1}. ${b.text}`, ...b.prompts.filter(Boolean).map((p) => `   picture: ${p}`)].join("\n")),
     "",
-    ...(had.length ? ["Ideas it already has (give different ones):", ...had.map((h) => `- ${h.prompt}${h.words ? ` [words: ${h.words}]` : " [no words]"}`), ""] : []),
+    ...(had.length ? ["Ideas it already has (give different ones):", ...had.map((h) => `- ${h.title ? `for "${h.title}": ` : ""}${h.prompt}${h.words ? ` [words: ${h.words}]` : " [no words]"}`), ""] : []),
+    ...(dropped.length
+      ? [
+          "Ideas the author has already seen and thrown away. None of these comes back in any form: not the same picture, not the same subject from another angle or with another expression, not the same object, not the same words. Each title needs a new way in, from a part of the script these didn't use:",
+          ...dropped.map((h) => `- ${h.prompt}${h.words ? ` [words: ${h.words}]` : ""}`),
+          "",
+        ]
+      : []),
     ...(instruction.trim() ? [`The author says: ${instruction.trim()}`] : []),
-    "Give three ideas.",
+    titles.length === 1 ? "Give one idea, for that title." : `Give ${titles.length} ideas, one for each title.`,
   ].join("\n");
-  const out = await ask(sys, user, ThumbsOut, "medium");
-  return out.ideas
-    .slice(0, 3)
-    .map((t) => ({ prompt: clean(t.prompt), words: clean(t.words).split(/\s+/).filter(Boolean).slice(0, 4).join(" ").replace(/[!#]/g, ""), accent: t.accent, why: clean(t.why) }))
-    .filter((t) => t.prompt);
+  // The click is worth the slower call: full effort.
+  const out = await ask(sys, user, ThumbsOut, "high");
+  // By the number Claude gave when every title got exactly one; otherwise in the order they came.
+  const numbered = titles.every((_, i) => out.ideas.filter((t) => Math.round(t.title) === i + 1).length === 1);
+  return titles.map((_, i) => {
+    const t = numbered ? out.ideas.find((x) => Math.round(x.title) === i + 1) : out.ideas[i];
+    // A phrase a word or two over the four asked for is kept whole (the thumbnail sets up to six): chopped at four, "it got out of hand" became "it got out of".
+    const idea = t && { prompt: clean(t.prompt), words: clean(t.words).split(/\s+/).filter(Boolean).slice(0, 6).join(" ").replace(/[!#]/g, ""), accent: t.accent, why: clean(t.why) };
+    return idea && idea.prompt ? idea : null;
+  });
 };
 
 // ── the YouTube page: the top of the description and the tags ──
@@ -1092,8 +1136,12 @@ const ARTICLE_RULES = [
   "The author's sources are listed under the article by the tool afterwards, so write no Sources, References or Links section and no footnotes.",
 ].join("\n\n");
 
-/** The long cut as an article (to Tom's instruction, if any; `had` = what's there now, which he wants done again). */
-export const writeArticle = async (v: ScriptVoice, game: string, samples: string[], title: string, beats: string[], chapters: string[], had: Pick<Article, "title" | "body"> | undefined, instruction: string): Promise<Article> => {
+/** Added to the rules when the finished video is in the library, so stills from it can go on the page (placed afterwards by `placeStills`). */
+const ARTICLE_STILLS =
+  "The page can carry stills from the video, and they are put in after you by someone who places one wherever the words depend on something the video showed. So where the script puts a thing in front of the viewer and what it says only makes sense with that thing in view, don't describe it from imagination and don't cut the passage: write it so it reads with the picture sitting on the page at that point, speaking of what is shown as being there on the page (never 'the video' or 'the screen'). Write no picture lines yourself. If what was written last time has lines that start `![`, those are stills already placed: leave them out, they are put back afterwards.";
+
+/** The long cut as an article (to Tom's instruction, if any; `had` = what's there now, which he wants done again; `stills` = the page can carry stills from the video). */
+export const writeArticle = async (v: ScriptVoice, game: string, samples: string[], title: string, beats: string[], chapters: string[], had: Pick<Article, "title" | "body"> | undefined, instruction: string, stills = false): Promise<Article> => {
   const sys = [
     `About the game and the person (for you, not for the article): ${v.about}`,
     "",
@@ -1108,6 +1156,7 @@ export const writeArticle = async (v: ScriptVoice, game: string, samples: string
     v.rules,
     "",
     ARTICLE_RULES,
+    ...(stills ? ["", ARTICLE_STILLS] : []),
   ].join("\n");
   const user = [
     `The game: ${game}. The video's title: "${title}".`,
@@ -1126,6 +1175,108 @@ export const writeArticle = async (v: ScriptVoice, game: string, samples: string
     description: clean(out.description).replace(/!/g, ".").slice(0, 300),
     summary: clean(out.summary).replace(/!/g, ".").slice(0, 600),
     slug: out.slug,
-    body: out.body.replace(/—/g, ",").replace(/^#\s+.*\n+/, "").trim(),
+    // Picture lines are the tool's to place (placeStills), never the writer's.
+    body: out.body
+      .replace(/—/g, ",")
+      .replace(/^#\s+.*\n+/, "")
+      .replace(/^[ \t]*!\[[^\n]*\n?/gm, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim(),
   };
+};
+
+// ── the write-up's stills from the video (docs/design/desk-writeup.md § 6) ──
+
+const StillsOut = z.object({
+  stills: z.array(
+    z.object({
+      after: z.number().describe("The number of the article block the picture goes straight after: the point where the words turn to the thing shown."),
+      keep: z.number().nullable().describe("For a picture from the list of ones already chosen: its number there. Otherwise null."),
+      beat: z.number().nullable().describe("For a new picture: the number of the script beat during which the thing is on screen. null for a kept one."),
+      shows: z.string().describe("For a new picture: one plain sentence saying what it shows, for a reader who can't see it. Only what the script says is there. Empty for a kept one."),
+    }),
+  ),
+});
+
+export type StillPlace = { after: number; keep?: number; beat?: number; shows: string };
+
+const STILLS_RULES = [
+  "You decide where an article needs a picture. The article was written from the script of a video, and its author can put stills from that video on the page. You are given the script beat by beat (a beat is what is said over one stretch of the video; they are numbered) and the article block by block (numbered).",
+  "A still earns its place only where the words depend on something the video put in front of the viewer, so that the reader is left without it: the text asks them to look at, compare or judge something it does not and cannot put into words, or it turns on how a particular thing looks. A passage that already says everything it needs gets no picture. Nothing goes in as decoration, to break up the page, or because a moment would look good. Many articles need none, and an empty list is a fine answer.",
+  "For each still, say which block it goes straight after, so the reader meets the picture at the point the words turn to it, and which beat it is on screen during. Describe what it shows in one plain sentence for someone who can't see it (it becomes the picture's alt text). You have not seen the frame: say only what the script says is there, and invent no detail.",
+  "Blocks marked as stills are already on the page: never place a second picture of the same thing. If you are given pictures already chosen, each of those still wanted goes back in where it now belongs (by its number there, with the block it follows); drop one only if the passage it was for is gone.",
+].join("\n\n");
+
+/**
+ * Where the article wants a still from the video: for each, the block it
+ * follows and the beat it's on screen during (or one of `had`, Tom's own
+ * stills from the article as it was, put back where it now belongs).
+ */
+export const placeStills = async (title: string, beats: string[], blocks: string[], had: string[], instruction: string): Promise<StillPlace[]> => {
+  const user = [
+    `The video's title: "${title}".`,
+    "",
+    "The script, beat by beat:",
+    ...beats.map((b, i) => `${i + 1}. ${b}`),
+    "",
+    "The article, block by block:",
+    ...blocks.map((b, i) => `[${i + 1}] ${/^\s*!\[/.test(b) ? `(a still already on the page: ${b.replace(/^\s*!\[([^\]]*)\].*$/, "$1")})` : b}`),
+    "",
+    ...(had.length ? ["Pictures already chosen for this article before it was written again:", ...had.map((h, i) => `${i + 1}. ${h}`), ""] : []),
+    ...(instruction.trim() ? [`The author says: ${instruction.trim()}`, ""] : []),
+    "Say where the stills go.",
+  ].join("\n");
+  const out = await ask(STILLS_RULES, user, StillsOut, "medium");
+  const int = (n: number | null) => (n === null || !Number.isFinite(n) ? undefined : Math.round(n));
+  return out.stills.flatMap((x): StillPlace[] => {
+    const after = int(x.after);
+    const keep = int(x.keep);
+    const beat = int(x.beat);
+    if (after === undefined || after < 0 || after > blocks.length) return [];
+    if (keep !== undefined && keep >= 1 && keep <= had.length) return [{ after, keep, shows: "" }];
+    if (beat !== undefined && beat >= 1 && beat <= beats.length && clean(x.shows)) return [{ after, beat, shows: clean(x.shows).slice(0, 200) }];
+    return [];
+  });
+};
+
+const PicksOut = z.object({
+  picks: z.array(
+    z.object({
+      picture: z.number().describe("The picture's number."),
+      frame: z.number().describe("The number of the frame that shows it best, or 0 if none of its frames shows it."),
+      shows: z.string().describe("What the chosen frame shows, in one plain sentence for someone who can't see it: what is actually in the picture, named specifically. Nothing about subtitles, the video or the article. Empty if no frame was chosen."),
+    }),
+  ),
+});
+
+const PICK_RULES = [
+  "You pick stills from a video for an article. For each picture you are told what it should show and what is being said while it's on screen, then given frames from that stretch of the video in the order they play, each numbered.",
+  "Pick the frame that shows the thing most completely and clearly: everything it names in view at once, nothing caught halfway through a fade or a wipe, nothing covering it. Where what's shown is turning or moving, take the frame in which it faces the viewer most squarely and is easiest to read. Only among frames that are equally good, take the earlier one.",
+  "Then say what the frame you picked shows, in one plain sentence, for a reader who can't see it: it becomes the picture's alt text. Describe what is in the picture itself, specifically; not what it is for, and nothing about the video. British spelling.",
+  "The frames have the video's subtitles along the foot. Ignore them when judging (the picture that goes on the page is drawn again without them), though they tell you what is being said at that moment. If none of a picture's frames shows what it should, answer 0 for it.",
+].join("\n\n");
+
+/**
+ * Which frame shows each picture best: `frames` are JPEG files from across
+ * the stretch of the video it's on screen during. Answers, for each, with
+ * an index into its frames (-1 where none shows it) and what that frame
+ * shows, as seen (the alt text; "" where it didn't say).
+ */
+export const pickStills = async (pictures: { shows: string; said: string; frames: string[] }[]): Promise<{ frame: number; shows: string }[]> => {
+  if (!pictures.length) return [];
+  const content: Anthropic.ContentBlockParam[] = [];
+  pictures.forEach((p, i) => {
+    content.push({ type: "text", text: `PICTURE ${i + 1}. It should show: ${p.shows}\nSaid while it's on screen: ${p.said}` });
+    p.frames.forEach((file, k) => {
+      content.push({ type: "text", text: `Picture ${i + 1}, frame ${k + 1}:` });
+      content.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: readFileSync(file).toString("base64") } });
+    });
+  });
+  content.push({ type: "text", text: "Pick a frame for each picture." });
+  const out = await ask(PICK_RULES, content, PicksOut, "low");
+  return pictures.map((p, i) => {
+    const pick = out.picks.find((x) => Math.round(x.picture) === i + 1);
+    const k = Math.round(pick?.frame ?? 0) - 1;
+    return k >= 0 && k < p.frames.length ? { frame: k, shows: clean(pick?.shows ?? "").slice(0, 240) } : { frame: -1, shows: "" };
+  });
 };

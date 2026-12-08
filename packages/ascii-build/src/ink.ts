@@ -21,13 +21,22 @@ export type Shadow = "dim" | "empty" | "auto";
  * touching the frame flood too). */
 const FULL_BLEED = 0.1;
 
+/** Whether an opaque picture's white background is cut away: "cut" = always
+ * (anything light joined to the frame's edge is paper), "auto" = only when
+ * most of the frame's edge is light (a drawing on paper), so a bright
+ * subject that runs off the edge of a dark picture is kept. A thumbnail's
+ * close, bright, off-the-edge face was being eaten as paper (11-30). */
+export type Paper = "cut" | "auto";
+/** Under this share of light pixels round the frame's edge, "auto" says there's no paper to cut. */
+const PAPER_EDGE = 0.5;
+
 /**
  * Transparent line art reads its alpha. Opaque art has its white
  * background cut away (flood fill in from the edges through anything
- * lighter than 0.8) and then reads either its light parts ("light": the
- * highlights glow, like a photo on a screen) or its dark parts.
+ * lighter than 0.8, see Paper) and then reads either its light parts
+ * ("light": the highlights glow, like a photo on a screen) or its dark parts.
  */
-export const inkFromRGBA = (rgba: Uint8ClampedArray | Uint8Array, w: number, h: number, tone: Tone, shadow: Shadow = "dim"): Ink => {
+export const inkFromRGBA = (rgba: Uint8ClampedArray | Uint8Array, w: number, h: number, tone: Tone, shadow: Shadow = "dim", paperMode: Paper = "cut"): Ink => {
   const n = w * h;
   let clear = 0;
   for (let i = 3; i < rgba.length; i += 4) if (rgba[i]! < 128) clear++;
@@ -41,6 +50,8 @@ export const inkFromRGBA = (rgba: Uint8ClampedArray | Uint8Array, w: number, h: 
     const stack: number[] = [];
     for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x);
     for (let y = 0; y < h; y++) stack.push(y * w, y * w + w - 1);
+    // No paper round a dark picture: nothing is cut, however bright what touches its edge.
+    if (paperMode === "auto" && stack.filter((p) => lum[p]! >= 0.8).length / stack.length < PAPER_EDGE) stack.length = 0;
     while (stack.length) {
       const p = stack.pop()!;
       if (bg[p] || lum[p]! < 0.8) continue;
@@ -68,13 +79,17 @@ export const inkFromRGBA = (rgba: Uint8ClampedArray | Uint8Array, w: number, h: 
  * range (a fixed curve wiped out dark photos, 11-05). What's drawn below the
  * 30th percentile (45th when strong) goes to nothing, the 97th and up is full
  * ink, a gentle lift between. A woodcut barely changes; a soft photo's grey
- * wash drops away and its lit subject stands out.
+ * wash drops away and its lit subject stands out. Flat art is left alone.
  */
 export const punchInk = (ink: Ink, strength: Strength): Ink => {
   const drawn = Array.from(ink.data).filter((v) => v > 0.02).sort((a, b) => a - b);
   if (!drawn.length) return ink;
   const q = (f: number) => drawn[Math.min(drawn.length - 1, Math.floor(drawn.length * f))]!;
-  const lo = q(strength === "strong" ? 0.45 : 0.3), hi = Math.max(lo + 0.05, q(0.97));
+  const lo = q(strength === "strong" ? 0.45 : 0.3);
+  // Flat art (a white shape on black: everything drawn is the same brightness) has no range to punch, and
+  // stretching it anyway put its white below the top and turned it dim or black (thumbnail style rounds, 11-30).
+  if (q(0.97) - lo < 0.05) return ink;
+  const hi = q(0.97);
   const data = new Float32Array(ink.data.length);
   for (let p = 0; p < data.length; p++) data[p] = Math.pow(clamp((ink.data[p]! - lo) / (hi - lo), 0, 1), 0.8);
   return { data, w: ink.w, h: ink.h };
@@ -170,12 +185,12 @@ const blurMap = (src: Float32Array, w: number, h: number, r: number): Float32Arr
 };
 
 /** Draw an image at `width` (height follows its aspect) and read its ink. */
-export const inkFromImage = (img: CanvasImageSource & { width: number; height: number }, tone: Tone, width = 512, shadow: Shadow = "dim"): Ink => {
+export const inkFromImage = (img: CanvasImageSource & { width: number; height: number }, tone: Tone, width = 512, shadow: Shadow = "dim", paper: Paper = "cut"): Ink => {
   const w = width, h = Math.round((width * img.height) / img.width);
   const c = new OffscreenCanvas(w, h);
   const g = c.getContext("2d", { willReadFrequently: true })!;
   g.drawImage(img, 0, 0, w, h);
-  return inkFromRGBA(g.getImageData(0, 0, w, h).data, w, h, tone, shadow);
+  return inkFromRGBA(g.getImageData(0, 0, w, h).data, w, h, tone, shadow, paper);
 };
 
 /** Greyscale → `look.levels` steps: one 0..1 value per cell (0 = empty),

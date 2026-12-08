@@ -7,7 +7,7 @@
  * recordings offered to the bank.
  */
 import { join } from "node:path";
-import { bankSrc } from "@heroic/voiceover";
+import { bankSrc, clipSources } from "@heroic/voiceover";
 import type { GameConfig } from "../../game";
 import { footageDir, listClips } from "../footage";
 import { type ImportJob, convert, newImportJob } from "../imports";
@@ -48,7 +48,7 @@ export const useInGame = (g: GameConfig, id: string, range: { start?: number; en
 export const editsUsing = (games: GameConfig[], id: string): { game: string; name: string }[] =>
   games.flatMap((g) =>
     listSequences(g)
-      .filter((s) => s.video.some((t) => t.clips.some((c) => c.src === bankSrc(id))))
+      .filter((s) => s.video.some((t) => t.clips.some((c) => clipSources(c).includes(bankSrc(id)))))
       .map((s) => ({ game: g.name, name: s.name })),
   );
 

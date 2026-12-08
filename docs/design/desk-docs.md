@@ -128,9 +128,50 @@ How it's read, since neither rclone nor Drive's export names the tabs:
   (`documents.get?includeTabsContent=true`), which answers 403 today
   because it isn't switched on for rclone's shared Google login. Once
   the remotes are on your own client id (owed anyway, see below), turn
-  the Docs API on for it and `listTabs` can ask that instead.
+  the Docs API on for it and `docPage` can ask that instead.
 - Google answers 429 if it's asked about a dozen times in a few
   seconds. A pick is two or three asks, so normal use is nowhere near.
+
+## Slow Drive, and pulling by link (Tom, 2026-12-04)
+
+> "it just keeps saying document not found, also its very slow"
+
+The slowness was measured: Drive's API rations rclone's shared Google
+login across every rclone user in the world ("Quota exceeded … Requests
+per minute"), and rclone waits and retries, so a listing that takes one
+second took 35 to 85. Every pull listed the folders first, so a pull
+took as long (37 seconds for one tab, on the day). Google's own Doc
+pages (`…/edit`, `…/export`) are not rationed and answered in under a
+second throughout. The "not found" itself was never reproduced; a pull
+no longer goes anywhere it could have come from.
+
+- **A pull never touches the list or rclone's Drive calls.** The Doc's
+  name and tabs come from its page, its words from the export link
+  (with `tab=` for one tab, without for the whole Doc, which sends
+  every tab one after another exactly as rclone's export did). About a
+  second. So a pull works for any Doc the login can open, in the
+  scripts folders or not.
+- **The list is remembered** for as long as the Desk runs, and asked
+  for when the Desk starts. Under half a minute old it's the answer.
+  Older, Drive is asked and waited on for four seconds; if it hasn't
+  answered, the older list is shown (`stale`), the picker says so and
+  swaps the new one in when it lands. **Look again** waits for Drive.
+- **Paste a Doc's link** into the picker's search box and that Doc is
+  offered straight away, on the link's tab if it names one
+  (`?tab=t.…`). This is the way round a list that's behind.
+- **Edited in Drive since** now compares Drive's modified time with the
+  moment the words were read (`Script.doc.modified` is that moment, for
+  pulls from now on), because a pull no longer knows Drive's modified
+  time. It still comes from the list, so it can be a look behind when
+  Drive is slow, and a Doc outside the scripts folders never shows it.
+- Renewing the login still runs `rclone about`, now without retries:
+  rclone renews and saves the login before it asks Drive anything, so
+  it doesn't matter if Drive then refuses the question.
+
+**The real cure is your own Google client id** for the rclone remotes
+(owed anyway: rclone's shared one is being wound down). With it the
+list takes a second every time, and the Docs API can replace the page
+reading for tabs.
 
 ## What the first real pull taught us
 
@@ -149,16 +190,18 @@ How it's read, since neither rclone nor Drive's export names the tabs:
 
 - `apps/desk/lib/doc.ts`: the pure half. `ScriptDoc`, `DocEntry` and
   `DocTab`, `cleanDocMarkdown`, `stripMarks`, `spokenText`,
-  `docHeadings`, `docTitle`, `docTabs`, `docUrl`. Tests are in
+  `docHeadings`, `docTitle`, `docTabs`, `docLink`, `docPageName`,
+  `docUrl`. Tests are in
   `doc.test.ts`.
-- `apps/desk/lib/scriptDocs.ts`: the rclone side, always async through
-  `exec`, never `spawnSync`. `listDocs` caches for 30 seconds, plus
-  `pullDoc`, `unlinkDoc` and `docModified`. A missing remote is reported
-  with the setup command. `listTabs` and a tab's pull go to Google
+- `apps/desk/lib/scriptDocs.ts`: the Drive side, always async through
+  `exec`, never `spawnSync`. `listDocs` (rclone, remembered, see "Slow
+  Drive" above) and `warmDocs`, plus `pullDoc`, `unlinkDoc` and
+  `docModified`. A missing remote is reported with the setup command.
+  `docPage` (a Doc's name and tabs) and every pull go to Google
   directly (`google`, with `accessToken` from rclone's config).
 - `Script.doc`, set in `lib/scripts.ts`.
-- Routes: `GET /api/:game/docs` lists the folder, and
-  `GET /api/:game/docs/:doc/tabs` a Doc's tabs. `GET`, `POST` and
+- Routes: `GET /api/:game/docs` lists the folders (`{ docs, stale }`),
+  and `GET /api/:game/docs/:doc/tabs` gives a Doc's name and tabs. `GET`, `POST` and
   `DELETE` on `/api/:game/scripts/:id/doc` give the modified time, pull
   (or link and pull, `{ id, tab? }`), and unlink.
 - `apps/desk/ui/DocPicker.tsx` is the picker. The Doc view uses

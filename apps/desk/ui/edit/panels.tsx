@@ -1,12 +1,13 @@
 /**
  * The inspector's panels, down the editor's right side: what's selected (a
- * video clip's framing, shave and sound; an audio clip's level), the voice
+ * video clip's framing, shave and sound; a container, in brief, and the
+ * way in to its own window; an audio clip's level), the voice
  * (mic, tidy, noise, level) and captions, the music bed, the script, the
  * edit's name and note. The mic itself lives in Editor.tsx; the Voice panel
  * is handed its meter.
  */
 import type * as React from "react";
-import { type AudioClip, type Box, type CaptionStyle, type Card, type Clip, type Music, NOISE_LEVELS, type Sequence, type Timed, boxAspect, cropBox, fitBox, frameBox, stackBox, stackRegions, stackedKey } from "@heroic/voiceover";
+import { type AudioClip, type Box, type CaptionStyle, type Card, type Cell, type Clip, type Graphic, type GraphicFont, type GraphicLook, type Join, type Music, GRAPHIC_COLOR, GRAPHIC_FADE, GRAPHIC_PLATE, GRAPHIC_SIZES, NOISE_LEVELS, STACK, type Sequence, type Timed, boxAspect, cellRects, cellStart, cropBox, fitBox, frameBox, joinOf, stackBox, stackRegions, stackedKey } from "@heroic/voiceover";
 import type { GameApi, GameInfo, Script, ScriptSummary, WhisperStatus } from "../api";
 import type { MicDevice } from "../mic";
 import { fmtSeconds } from "../api";
@@ -19,6 +20,44 @@ import { ARRIVALS, ORDERS, lookFromSeed } from "@heroic/ascii-build";
 const lookLabel = (seed: number) => {
   const { arrival, order } = lookFromSeed(seed);
   return `${ARRIVALS[arrival].label.toLowerCase()} · ${ORDERS[order].toLowerCase()}`;
+};
+
+/** Slide or fade: what two clips overlapping on a track do, for the whole edit. */
+export const JoinChoice: React.FC<{ join: Join; locked: boolean; onJoin: (j: Join) => void }> = ({ join, locked, onJoin }) => (
+  <div className="seg join-choice">
+    <span className="small muted">Overlaps in this edit</span>
+    <button className={`small ${join === "slide" ? "" : "ghost"}`} disabled={locked} onClick={() => onJoin("slide")} title="Where two clips on one track overlap, the next one comes in from the right as the first leaves to the left. It takes as long as the overlap.">
+      Slide
+    </button>
+    <button className={`small ${join === "fade" ? "" : "ghost"}`} disabled={locked} onClick={() => onJoin("fade")} title="Where two clips on one track overlap, the next one fades up over the first. It takes as long as the overlap, so a long overlap is a slow fade.">
+      Fade
+    </button>
+  </div>
+);
+
+/** How the picked clip meets the clips either side of it on its track, and the edit's slide-or-fade choice. */
+const JoinLine: React.FC<{ seq: Sequence; timed: Timed | undefined; reframes?: boolean; locked: boolean; onJoin: (j: Join) => void }> = ({ seq, timed, reframes, locked, onJoin }) => {
+  if (!timed) return null;
+  const fade = joinOf(seq) === "fade";
+  const arrives =
+    timed.arrive === "first"
+      ? "The first clip on its track."
+      : timed.arrive === "slide"
+        ? `${fade ? "Fades" : "Slides"} in over the clip before for ${timed.overlap.toFixed(2)}s: as long as they overlap, so more overlap is a slower ${fade ? "fade" : "slide"}.`
+        : timed.arrive === "cut"
+          ? `A hard cut from the clip before (they touch). Drag it over the clip before and it ${fade ? "fades" : "slides"} in for as long as they overlap.`
+          : timed.arrive === "continue"
+            ? `Carries straight on from the clip before (same recording, nothing taken out between)${reframes ? "; framed differently, so the camera glides" : ""}.`
+            : "After a gap: the track below shows through until it starts.";
+  return (
+    <>
+      <div className="small muted">
+        {arrives}
+        {timed.leave > 0 ? ` The clip after ${fade ? "fades" : "slides"} in over its last ${timed.leave.toFixed(2)}s.` : ""}
+      </div>
+      <JoinChoice join={joinOf(seq)} locked={locked} onJoin={onJoin} />
+    </>
+  );
 };
 
 export const VideoClipPanel: React.FC<{
@@ -40,7 +79,9 @@ export const VideoClipPanel: React.FC<{
   onCheckpoint: () => void;
   onPatch: (patch: Partial<Clip>, undoable?: boolean) => void;
   onPatchAll: (patch: (c: Clip) => Partial<Clip>) => void;
-}> = ({ game, api, names, seq, track, clip, timed, prev, shape, stackable, frameMode, locked, onFrameMode, onCheckpoint, onPatch, onPatchAll }) => {
+  /** Slide or fade, for every overlap in the edit. */
+  onJoin: (j: Join) => void;
+}> = ({ game, api, names, seq, track, clip, timed, prev, shape, stackable, frameMode, locked, onFrameMode, onCheckpoint, onPatch, onPatchAll, onJoin }) => {
   const size = game.formats[shape] ?? { width: 1080, height: 1920, label: "" };
   const frameAspect = size.width / size.height;
   const regions = stackRegions(frameAspect);
@@ -61,11 +102,7 @@ export const VideoClipPanel: React.FC<{
       <div className="small muted">
         <b>{footageName(game, clip.src, names)}</b> · {fmtSeconds(clip.start)} → {fmtSeconds(clip.end)} of the recording · at {fmtSeconds(clip.at)} on V{track + 1}
       </div>
-      {timed ? (
-        <div className="small muted">
-          {timed.arrive === "first" ? "The first clip on its track." : timed.arrive === "slide" ? `${seq.layers === "cover" ? "Fades" : "Slides"} in over the clip before (${timed.overlap.toFixed(2)}s: as long as they overlap).` : timed.arrive === "cut" ? `A hard cut from the clip before (they touch). Drag it over the clip before for a ${seq.layers === "cover" ? "crossfade" : "slide"}.` : timed.arrive === "continue" ? `Carries straight on from the clip before (same recording, nothing taken out between)${reframes ? "; framed differently, so the camera glides" : ""}.` : "After a gap: the track below shows through until it starts."}
-        </div>
-      ) : null}
+      <JoinLine seq={seq} timed={timed} reframes={reframes} locked={locked} onJoin={onJoin} />
       <div className="row">
         <div className="field inline">
           <input id="clip-muted" type="checkbox" checked={Boolean(clip.muted)} disabled={locked} onChange={(e) => onPatch({ muted: e.target.checked })} />
@@ -151,6 +188,217 @@ export const VideoClipPanel: React.FC<{
   );
 };
 const sameBoxish = (a: Box, b: Box) => Math.abs(a.x - b.x) < 1e-4 && Math.abs(a.y - b.y) < 1e-4 && Math.abs(a.w - b.w) < 1e-4 && Math.abs(a.h - b.h) < 1e-4;
+
+const FONT_NAMES: [GraphicFont, string, string][] = [
+  ["sans", "Plain", "The template's plain, heavy type"],
+  ["display", "Display", "The template's display face, the one its titles are set in"],
+  ["mono", "Typewriter", "Every letter the same width"],
+];
+const LOOK_NAMES: [GraphicLook, string, string][] = [
+  ["shadow", "Shadow", "A soft dark shadow under the letters"],
+  ["outline", "Outline", "A dark edge round every letter: reads over anything"],
+  ["plate", "Plate", "A solid block behind the words"],
+  ["plain", "Nothing", "Just the letters"],
+];
+const SWATCHES = ["#ffffff", "#000000", "#f2e9d4", "#dcb96f", "#ffe14d", "#ff5a4d", "#7fe0ff", "#9fe0ad"];
+
+/** A colour: a few to click, or any other from the picker. */
+const ColorRow: React.FC<{ value: string; locked: boolean; onPick: (c: string) => void; onCheckpoint: () => void; onSlide: (c: string) => void }> = ({ value, locked, onPick, onCheckpoint, onSlide }) => (
+  <div className="swatches">
+    {SWATCHES.map((c) => (
+      <button key={c} className={`swatch${value.toLowerCase() === c ? " on" : ""}`} style={{ background: c }} disabled={locked} onClick={() => onPick(c)} title={c} />
+    ))}
+    <input type="color" value={value} disabled={locked} onMouseDown={onCheckpoint} onChange={(e) => onSlide(e.target.value)} title="Any other colour" />
+  </div>
+);
+
+/**
+ * A text box or a picture, in the inspector (docs/design/desk-sequence-editor.md
+ * § Text boxes and pictures): its words and how they're set, or the picture;
+ * how big, how see-through, how it comes and goes. Where it sits is set by
+ * dragging it in the preview. `onPatch` with `undoable` false is part of a
+ * run (typing, a slider) that `onCheckpoint` already covers.
+ */
+export const GraphicPanel: React.FC<{
+  api: GameApi;
+  track: number;
+  clip: Clip;
+  locked: boolean;
+  onCheckpoint: () => void;
+  onPatch: (patch: Partial<Graphic>, undoable?: boolean) => void;
+  /** Another picture in this one's place. */
+  onReplace: () => void;
+}> = ({ api, track, clip, locked, onCheckpoint, onPatch, onReplace }) => {
+  const g = clip.graphic!;
+  const text = g.kind === "text";
+  const [lo, hi] = text ? [GRAPHIC_SIZES.text[0], 0.2] : [GRAPHIC_SIZES.image[0], 1.2];
+  const seconds = clip.end - clip.start;
+  const fade = g.fade ?? GRAPHIC_FADE;
+  const slider = (value: number, min: number, max: number, step: number, set: (n: number) => void, title: string) => (
+    <input type="range" min={min} max={max} step={step} value={Math.max(min, Math.min(max, value))} disabled={locked} onMouseDown={onCheckpoint} onChange={(e) => set(Number(e.target.value))} title={title} />
+  );
+  return (
+    <div className="stack gfx-panel">
+      {text ? (
+        <textarea className="gfx-text" rows={3} value={g.text ?? ""} disabled={locked} onFocus={onCheckpoint} onChange={(e) => onPatch({ text: e.target.value }, false)} placeholder="Whatever you want it to say. A new line here is a new line on screen." />
+      ) : (
+        <>
+          <img className="sketch" src={api.publicUrl(clip.src)} alt="" />
+          <div className="row">
+            <button className="small ghost" disabled={locked} onClick={onReplace} title="Another picture off this Mac in this one's place: same spot, same size, same length">
+              Change the picture…
+            </button>
+          </div>
+        </>
+      )}
+      <div className="small muted">Drag it in the preview to move it (it catches on the middle of the frame; ⌥ stops that), and a corner to resize it.</div>
+      <div className="field">
+        <label>
+          Size <span className="muted">{text ? `type ${(g.size * 100).toFixed(1)}% of the frame's width tall` : `${Math.round(g.size * 100)}% of the frame's width`}</span>
+        </label>
+        {slider(g.size, lo, hi, 0.001, (n) => onPatch({ size: n }, false), "How big it is. Dragging a corner in the preview does the same.")}
+      </div>
+      {text ? (
+        <>
+          <div className="field">
+            <label>Type</label>
+            <div className="seg join-choice">
+              {FONT_NAMES.map(([k, name, title]) => (
+                <button key={k} className={`small ${(g.font ?? "sans") === k ? "" : "ghost"}`} disabled={locked} onClick={() => onPatch({ font: k })} title={title}>
+                  {name}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="field">
+            <label>Colour</label>
+            <ColorRow value={g.color ?? GRAPHIC_COLOR} locked={locked} onPick={(c) => onPatch({ color: c })} onCheckpoint={onCheckpoint} onSlide={(c) => onPatch({ color: c }, false)} />
+          </div>
+          <div className="field">
+            <label>Behind the letters</label>
+            <div className="seg join-choice">
+              {LOOK_NAMES.map(([k, name, title]) => (
+                <button key={k} className={`small ${(g.look ?? "shadow") === k ? "" : "ghost"}`} disabled={locked} onClick={() => onPatch({ look: k })} title={title}>
+                  {name}
+                </button>
+              ))}
+            </div>
+            {g.look === "plate" ? <ColorRow value={g.plate ?? GRAPHIC_PLATE} locked={locked} onPick={(c) => onPatch({ plate: c })} onCheckpoint={onCheckpoint} onSlide={(c) => onPatch({ plate: c }, false)} /> : null}
+          </div>
+          {(g.text ?? "").includes("\n") ? (
+            <div className="field">
+              <label>Lines</label>
+              <div className="seg join-choice">
+                {(["left", "center", "right"] as const).map((k) => (
+                  <button key={k} className={`small ${(g.align ?? "center") === k ? "" : "ghost"}`} disabled={locked} onClick={() => onPatch({ align: k })} title={`Its lines ${k === "center" ? "centred on each other" : `lined up on the ${k}`}`}>
+                    {k === "center" ? "Centred" : k === "left" ? "Left" : "Right"}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <div className="field">
+          <label>
+            Corners <span className="muted">{g.round ? `${Math.round((g.round / 0.5) * 100)}% round` : "square"}</span>
+          </label>
+          {slider(g.round ?? 0, 0, 0.5, 0.01, (n) => onPatch({ round: n }, false), "How round its corners are: all the way is a circle, if the picture is square")}
+        </div>
+      )}
+      <div className="field">
+        <label>
+          See-through <span className="muted">{Math.round((g.opacity ?? 1) * 100)}% solid</span>
+        </label>
+        {slider(g.opacity ?? 1, 0.05, 1, 0.01, (n) => onPatch({ opacity: n }, false), "How solid it is over the footage")}
+      </div>
+      <div className="field">
+        <label>
+          Fades in and out <span className="muted">{fade > 0 ? `over ${fade.toFixed(2)}s` : "no: it cuts"}</span>
+        </label>
+        {slider(fade, 0, 2, 0.05, (n) => onPatch({ fade: n }, false), "How long it takes to appear at its start and to go at its end. All the way left: it cuts in and out.")}
+      </div>
+      <div className="row">
+        <button className="link small" disabled={locked || (Math.abs(g.x - 0.5) < 1e-3 && Math.abs(g.y - 0.5) < 1e-3)} onClick={() => onPatch({ x: 0.5, y: 0.5 })}>
+          Back to the middle of the frame
+        </button>
+      </div>
+      <div className="small muted">
+        {fmtSeconds(clip.at)} for {seconds.toFixed(1)}s on V{track + 1}. It moves, trims and splits on the timeline like any clip: drag its edges for how long it shows. It's drawn over the footage on every track, in every shape.
+      </div>
+    </div>
+  );
+};
+
+/**
+ * A container, in the inspector (docs/design/desk-sequence-editor.md §
+ * Containers): what it is, the frame in miniature with each video in its
+ * place, and the way in to its own window (ContainerEditor.tsx), where the
+ * videos are picked and everything about it is set. This column is too
+ * narrow to do that in.
+ */
+export const ContainerPanel: React.FC<{
+  game: GameInfo;
+  api: GameApi;
+  /** Banked videos' names, by asset id. */
+  names: Map<string, string>;
+  track: number;
+  clip: Clip;
+  shape: string;
+  /** The place that's picked on the timeline, if one is. */
+  cell: number | undefined;
+  locked: boolean;
+  /** Open its window, on a place (a video, or the next free place) if one is given. */
+  onOpen: (cell?: number) => void;
+  seq: Sequence;
+  /** How it meets the clips either side of it on its track. */
+  timed: Timed | undefined;
+  /** Slide or fade, for every overlap in the edit. */
+  onJoin: (j: Join) => void;
+}> = ({ game, api, names, track, clip, shape, cell, locked, onOpen, seq, timed, onJoin }) => {
+  const box = clip.container!;
+  const n = box.cells.length;
+  const size = game.formats[shape] ?? { width: 1080, height: 1920, label: "" };
+  const frameAspect = size.width / size.height;
+  const rects = cellRects(n, box.layout, frameAspect, frameAspect, box.gap ?? STACK.gap);
+  const seconds = clip.end - clip.start;
+  const shortest = [...box.cells].sort((a, b) => a.sourceSeconds - a.from - (b.sourceSeconds - b.from))[0];
+  const still = (x: Cell) => frameUrl(api, game, x.src, Math.min(x.sourceSeconds - 0.05, Math.round((cellStart(clip, x) + Math.min(1, seconds / 2)) * 2) / 2));
+  return (
+    <>
+      <div className="small muted">
+        {n ? `${n} video${n === 1 ? "" : "s"} at once` : "Nothing in it yet"} · {fmtSeconds(seconds)} long · at {fmtSeconds(clip.at)} on V{track + 1}
+        {n && shortest ? `. It can run to ${fmtSeconds(clip.sourceSeconds - clip.start)}: that's where ${footageName(game, shortest.src, names)} ends.` : ". Up to four videos go in it; they share the frame equally and all play for as long as the container is."}
+      </div>
+      <JoinLine seq={seq} timed={timed} locked={locked} onJoin={onJoin} />
+      <div className="cmap" style={{ aspectRatio: String(frameAspect), width: `min(100%, ${Math.round(190 * Math.max(1, frameAspect))}px)` }}>
+        {box.cells.map((x, i) => {
+          const r = rects[i]!;
+          return (
+            <button
+              key={i}
+              className={`ccell${cell === i ? " on" : ""}`}
+              disabled={locked}
+              style={{ left: `${r.x * 100}%`, top: `${r.y * 100}%`, width: `${r.w * 100}%`, height: `${r.h * 100}%`, backgroundImage: `url("${still(x)}")`, backgroundSize: box.fit === "whole" ? "contain" : "cover", backgroundPosition: `${(x.focus?.x ?? 0.5) * 100}% ${(x.focus?.y ?? 0.5) * 100}%` }}
+              title={`${i + 1}: ${footageName(game, x.src, names)}${x.muted ? " · silent" : " · heard"}. Click to open the container on it.`}
+              onClick={() => onOpen(i)}
+            >
+              <span className="cnum">{i + 1}</span>
+              {x.muted ? null : <span className="chear">🔊</span>}
+            </button>
+          );
+        })}
+        {n ? null : <div className="cnone">empty</div>}
+      </div>
+      <div>
+        <button disabled={locked} onClick={() => onOpen()} title="Its own window: pick the videos inside it, where each starts and what it shows, the layout and the sound. A double-click on the container in the timeline opens it too.">
+          {n ? "Open the container…" : "Put footage in it…"}
+        </button>
+      </div>
+      <div className="small muted">Double-click it on the timeline for the same. It moves, trims and splits there like any clip; split it and each half keeps its own videos, so one can be changed without the other.</div>
+    </>
+  );
+};
 
 export const AudioClipPanel: React.FC<{
   seq: Sequence;
@@ -461,8 +709,8 @@ export const CaptionsPanel: React.FC<{
   </div>
 );
 
-/** The edit itself: its name, a note, the slide length, the bin. */
-export const EditPanel: React.FC<{ name: string; note: string; slide: number; locked: boolean; onName: (s: string) => void; onNote: (s: string) => void; onSlide: (s: number) => void; onBin: () => void }> = ({ name, note, slide, locked, onName, onNote, onSlide, onBin }) => (
+/** The edit itself: its name, a note, what an overlap does and its usual length, the bin. */
+export const EditPanel: React.FC<{ name: string; note: string; slide: number; join: Join; locked: boolean; onName: (s: string) => void; onNote: (s: string) => void; onSlide: (s: number) => void; onJoin: (j: Join) => void; onBin: () => void }> = ({ name, note, slide, join, locked, onName, onNote, onSlide, onJoin, onBin }) => (
   <div className="stack">
     <div className="field">
       <label>Name</label>
@@ -472,8 +720,10 @@ export const EditPanel: React.FC<{ name: string; note: string; slide: number; lo
       <label>Note (what happens in it, for you)</label>
       <textarea value={note} disabled={locked} style={{ minHeight: 60 }} onChange={(e) => onNote(e.target.value)} />
     </div>
-    <div className="field" style={{ width: 120 }}>
-      <label title="How far a recording added from the library overlaps the clip before it when the playhead is past the end of the track (a slide lasts as long as the overlap), and a snap point when you drag a clip up to another">Slide (s)</label>
+    <JoinChoice join={join} locked={locked} onJoin={onJoin} />
+    <div className="small muted">Two clips on one track can overlap: drag one over the end of the other. The {join === "fade" ? "fade" : "slide"} between them takes as long as the overlap.</div>
+    <div className="field" style={{ width: 150 }}>
+      <label title="The overlap the editor reaches for by itself: how far a recording added from the library overlaps the clip before it when the playhead is past the end of the track, and a snap point when you drag a clip up to another. Any overlap you drag out yourself is as long as you make it.">Usual overlap (s)</label>
       <input type="number" step={0.1} min={0.1} max={2} value={slide} disabled={locked} onChange={(e) => onSlide(Math.max(0.1, Math.min(2, Number(e.target.value) || 0.4)))} />
     </div>
     <div className="row">

@@ -112,19 +112,22 @@ export type BeatPicture = {
 
 /**
  * A thumbnail idea for the long video (docs/design/desk-thumbnails.md): a
- * fresh picture made for the thumbnail, built out of green glyphs, and up
- * to four words built out of glyphs in an accent colour on its dark side.
+ * fresh picture made for the thumbnail, built out of green glyphs, and one
+ * to four words built out of glyphs in an accent colour. Always words, the
+ * words on the left and the picture on the right (Tom, 11-30).
  * Several ideas, so YouTube's Test & compare can pick between three.
  */
 export type ThumbnailIdea = {
   id: string;
   /** What the picture is of (the game's picture style and the thumbnail rules are added when it's made). */
   prompt: string;
-  /** The words on it, "" for none; set in capitals, a new line breaks a line. */
+  /** The words on it, set in capitals; a new line breaks a line. "" = not a thumbnail yet (an own picture waiting for words, or an idea from before 11-30): the page won't offer it for download. */
   words: string;
   accent: "red" | "white";
-  /** Which side the words go; unset = the picture's darker side. */
-  side?: "left" | "right";
+  /** The picture flipped left to right so its subject lands on the right, clear of the words. Unset = flipped when the subject is on the picture's left. */
+  mirror?: boolean;
+  /** The title it's made for, tested with it as a pair: a TitleIdea's id, or "" for the working title. Unset = no title (Tom's own picture, or an idea from before 11-30). */
+  forTitle?: string;
   /** Claude's one line on why someone scrolling would stop for it. */
   why?: string;
   /** Every try, oldest first, under the game's public dir (generated or Tom's own). */
@@ -300,6 +303,8 @@ export type Script = {
   research?: ScriptResearch;
   /** The long video's thumbnail ideas (docs/design/desk-thumbnails.md). */
   thumbnails?: ThumbnailIdea[];
+  /** Thumbnail ideas Tom threw away (the newest last): the next ideas are told to keep clear of them, or the same ones come straight back (11-30). */
+  thumbnailsDropped?: { prompt: string; words: string }[];
   /** YouTube titles to test, beside the long cut's title (docs/design/desk-thumbnails.md). */
   titles?: TitleIdea[];
   /** The top of the long video's YouTube description and its tags, written by Claude, Tom's to change. The chapters go under it. */
@@ -1004,6 +1009,132 @@ export const articlePictures = (s: Pick<Script, "long">, body: string): ArticleP
     out[hi] = { heading: h.text, line: h.line, beat: b.id, src: pic(b)!, alt: alt(b) };
   });
   return out.flatMap((p) => (p ? [p] : []));
+};
+
+// ── the write-up's stills from the video (docs/design/desk-writeup.md § 6) ──
+
+/**
+ * A still from the finished long video, in the article's markdown: a line of
+ * its own, `![what it shows](video:1:23.5)`, the time being where it is in
+ * the video (as YouTube counts it). The Site stage shows each one as a card;
+ * Save to the site draws that frame without the subtitles and puts it
+ * beside the markdown.
+ */
+export type ArticleStill = {
+  /** The line's index in the body. */
+  line: number;
+  alt: string;
+  /** Seconds into the finished video, to a tenth. */
+  at: number;
+};
+
+const STILL_LINE = /^\s*!\[([^\]]*)\]\(video:([0-9][0-9:.]*)\)\s*$/;
+
+/** "1:23.5", "83.5" or "1:02:03" as seconds to a tenth; undefined if it isn't a time. */
+export const stillTime = (text: string): number | undefined => {
+  const parts = text.trim().split(":");
+  if (!parts.length || parts.length > 3 || parts.some((p) => !/^\d+(\.\d+)?$/.test(p))) return undefined;
+  const s = parts.reduce((sum, p) => sum * 60 + Number(p), 0);
+  return Number.isFinite(s) ? Math.round(s * 10) / 10 : undefined;
+};
+
+/** Seconds as the still's line writes them: 83.5 → "1:23.5", 7 → "0:07". */
+export const stillClock = (seconds: number): string => {
+  const tenths = Math.max(0, Math.round(seconds * 10));
+  const m = Math.floor(tenths / 600);
+  const s = Math.floor((tenths % 600) / 10);
+  const d = tenths % 10;
+  return `${m}:${String(s).padStart(2, "0")}${d ? `.${d}` : ""}`;
+};
+
+export const stillLine = (alt: string, at: number): string => `![${alt.replace(/[[\]\n]/g, " ").replace(/\s+/g, " ").trim()}](video:${stillClock(at)})`;
+
+/** Every still in the article, top to bottom. */
+export const articleStills = (body: string): ArticleStill[] =>
+  body.split("\n").flatMap((l, line) => {
+    const m = l.match(STILL_LINE);
+    const at = m ? stillTime(m[2]!) : undefined;
+    return m && at !== undefined ? [{ line, alt: m[1]!.trim(), at }] : [];
+  });
+
+/** The body with the still on `line` changed (its words, its moment), or taken out with `null`. */
+export const setStill = (body: string, line: number, to: { alt?: string; at?: number } | null): string => {
+  const lines = body.split("\n");
+  const had = articleStills(body).find((x) => x.line === line);
+  if (!had) return body;
+  if (to) lines[line] = stillLine(to.alt ?? had.alt, to.at ?? had.at);
+  else lines.splice(line, 1);
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n");
+};
+
+/**
+ * The article in blocks (a paragraph, a heading, a list, a still: whatever
+ * sits between blank lines), each with its last line's index, stopping at
+ * the Sources section. What a still is placed after.
+ */
+export const articleBlocks = (body: string): { text: string; end: number }[] => {
+  const lines = body.split("\n");
+  const stop = lines.findIndex((l) => /^##\s+/.test(l) && NOTES_HEADING.test(l.replace(/^##\s+/, "").trim()));
+  const out: { text: string; end: number }[] = [];
+  let run: string[] = [];
+  const upTo = stop < 0 ? lines.length : stop;
+  for (let i = 0; i <= upTo; i++) {
+    const l = i < upTo ? lines[i]! : "";
+    if (l.trim()) run.push(l);
+    else if (run.length) {
+      out.push({ text: run.join("\n"), end: i - 1 });
+      run = [];
+    }
+  }
+  return out;
+};
+
+/** The body with stills put in, each on its own line after block `after` (counted from 1, as `articleBlocks` lists them; 0 = before everything). */
+export const addStills = (body: string, stills: { after: number; alt: string; at: number }[]): string => {
+  const blocks = articleBlocks(body);
+  const lines = body.split("\n");
+  // Bottom first, so the line numbers above stay true.
+  for (const s of [...stills].sort((a, b) => b.after - a.after || b.at - a.at)) {
+    const after = Math.max(0, Math.min(blocks.length, Math.round(s.after)));
+    const at = after === 0 ? 0 : blocks[after - 1]!.end + 1;
+    lines.splice(at, 0, ...(after === 0 ? [stillLine(s.alt, s.at), ""] : ["", stillLine(s.alt, s.at)]));
+  }
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n");
+};
+
+/** The body with a still put in after the paragraph the caret is in (`caret` = a character offset; past the end = on the end, above any Sources). */
+export const addStillAt = (body: string, caret: number, alt: string, at: number): string => {
+  const line = body.slice(0, Math.max(0, caret)).split("\n").length - 1;
+  const blocks = articleBlocks(body);
+  const k = blocks.findIndex((b) => b.end >= line);
+  return addStills(body, [{ after: k < 0 ? blocks.length : k + 1, alt, at }]);
+};
+
+/**
+ * Where each beat of the long cut is said in the finished video, from the
+ * edit's voice clips (organise marks each with its beat): `lead` = the
+ * seconds the template plays before the edit starts (a title cold open).
+ * A beat cut into several clips runs from its first to its last.
+ */
+export const beatSpans = (audio: { clips: { at: number; start: number; end: number; beat?: string }[] }[], lead = 0): Map<string, { start: number; end: number }> => {
+  const out = new Map<string, { start: number; end: number }>();
+  for (const c of audio.flatMap((t) => t.clips)) {
+    if (!c.beat) continue;
+    const start = c.at + lead;
+    const end = c.at + (c.end - c.start) + lead;
+    const had = out.get(c.beat);
+    out.set(c.beat, had ? { start: Math.min(had.start, start), end: Math.max(had.end, end) } : { start, end });
+  }
+  return out;
+};
+
+/** The moments to look at across a stretch of the video when picking a still: evenly spread, clear of the cut at either end, eight at most. */
+export const stillTries = (span: { start: number; end: number }, most = 8): number[] => {
+  const a = span.start + Math.min(0.8, (span.end - span.start) / 4);
+  const b = span.end - Math.min(0.4, (span.end - span.start) / 4);
+  if (b <= a) return [Math.round(((span.start + span.end) / 2) * 10) / 10];
+  const n = Math.max(2, Math.min(most, Math.round((b - a) / 1.5) + 1));
+  return [...new Set(Array.from({ length: n }, (_, i) => Math.round((a + ((b - a) * i) / (n - 1)) * 10) / 10))];
 };
 
 /** The long video's edits only: a short's edit sits on its own card on the Shorts stage. */

@@ -1,9 +1,11 @@
 /**
- * A video's thumbnail (docs/design/desk-thumbnails.md): a picture as glyphs,
- * full bleed at 1280×720, with a few words built out of glyphs in an accent
- * colour on the picture's dark side. A still, so it's drawn once with every
- * glyph landed. The Desk draws it on a canvas and the download is that
- * canvas, so what Tom previews is the file he uploads.
+ * A video's thumbnail (docs/design/desk-thumbnails.md): a picture as glyphs
+ * at 1280×720 with a few words built out of glyphs in an accent colour.
+ * The rule (Tom, 11-30): a thumbnail always has words, the words go on the
+ * left and the picture on the right. A picture whose subject is on its left
+ * is mirrored so the rule holds for any picture. A still, so it's drawn
+ * once with every glyph landed. The Desk draws it on a canvas and the
+ * download is that canvas, so what Tom previews is the file he uploads.
  *
  * Brighter than the videos (gain and glow): at the Beats settings a
  * thumbnail was too dim to read in a feed. The words get three more passes
@@ -24,6 +26,13 @@ export const THUMB_LOOK: Look = { ...LOCKED_LOOK, cols: 125, gain: 1.6 };
 const PICTURE_GLOW = 0.45;
 const WORDS_GLOW = 0.18;
 
+/**
+ * On a thumbnail's picture only (never its words, never a cover): punch, so
+ * a soft source (a conté drawing, a film still) drops its grey wash and the
+ * lit subject stands out at feed size. A woodcut barely changes (11-30 test).
+ */
+const THUMB_PICTURE_LOOK: Partial<Look> = { punch: "on" };
+
 /** The words' colours. The picture stays the matrix green. The red is lighter than the videos' so it holds up small next to the green. */
 export const THUMB_ACCENTS = {
   red: { bg: PALETTES.matrix.bg, ink: [255, 104, 84], trail: [230, 50, 40], head: "#ffd6d0" },
@@ -36,7 +45,7 @@ export const thumbWordsFont = (family: string) => `400 300px ${family}`;
 
 export type ThumbSide = "left" | "right";
 
-/** Which side of the picture is darker (the words go there). Compares the outer 40% either side. */
+/** Which side of the picture is darker (the empty side: the subject is on the other). Compares the outer 40% either side. */
 export const darkSide = (ink: Ink): ThumbSide => {
   const band = Math.floor(ink.w * 0.4);
   let left = 0;
@@ -52,18 +61,24 @@ export const darkSide = (ink: Ink): ThumbSide => {
 /** How big the picture is against a full-bleed cover (1). A little under, so the words have room beside it. */
 export const THUMB_PICTURE_SCALE = 0.88;
 
+/** The picture flipped left to right. */
+export const mirrorInk = (ink: Ink): Ink => {
+  const data = new Float32Array(ink.data.length);
+  for (let y = 0; y < ink.h; y++) for (let x = 0; x < ink.w; x++) data[y * ink.w + x] = ink.data[y * ink.w + (ink.w - 1 - x)]!;
+  return { data, w: ink.w, h: ink.h };
+};
+
 /**
  * Cover, then `scale`: at 1 the picture fills the frame and its overflow is
  * cropped (a 3:2 picture loses some top and bottom). Smaller, it's pushed
- * away from the words' side; the pictures fade to black at their edges, so
- * the gap left behind is just more dark for the words.
+ * to the right, away from the words; the pictures fade to black at their
+ * edges, so the gap left behind is just more dark for the words.
  */
-const pictureBox = (ink: Ink, frame: { w: number; h: number }, scale: number, side: ThumbSide): Rect => {
+const pictureBox = (ink: Ink, frame: { w: number; h: number }, scale: number): Rect => {
   const aspect = ink.w / ink.h;
   const w = Math.max(frame.w, frame.h * aspect) * scale;
   const h = w / aspect;
-  const x = scale >= 1 ? (frame.w - w) / 2 : side === "left" ? frame.w - w : 0;
-  return { x, y: (frame.h - h) / 2, w, h };
+  return { x: scale >= 1 ? (frame.w - w) / 2 : frame.w - w, y: (frame.h - h) / 2, w, h };
 };
 
 /** How much of the frame's width, from `side`'s edge, is empty before the picture starts (0..1). */
@@ -78,15 +93,12 @@ export const freeWidth = (ink: Ink, side: ThumbSide): number => {
 };
 
 /**
- * Where the words may go: the dark side, as wide as it's empty plus a
- * touch over the picture's edge (36% to 52% of the frame: the outline and
- * shade keep them apart, and bigger words read in a feed; any further
- * and they cover the face), kept clear of the bottom right (YouTube puts the length there).
+ * Where the words go: the left, as wide as it's empty plus a touch over
+ * the picture's edge (36% to 52% of the frame: the outline and shade keep
+ * them apart, and bigger words read in a feed; any further and they cover
+ * the face). YouTube puts the length bottom right, which the words never reach.
  */
-const wordsBox = (side: ThumbSide, free: number, frame: { w: number; h: number }): Rect => {
-  const w = frame.w * clamp(free + 0.04, 0.36, 0.52);
-  return side === "left" ? { x: frame.w * 0.03, y: frame.h * 0.08, w, h: frame.h * 0.78 } : { x: frame.w * 0.97 - w, y: frame.h * 0.06, w, h: frame.h * 0.7 };
-};
+const wordsBox = (free: number, frame: { w: number; h: number }): Rect => ({ x: frame.w * 0.03, y: frame.h * 0.08, w: frame.w * clamp(free + 0.04, 0.36, 0.52), h: frame.h * 0.78 });
 
 /** Every way to break up to four words into one to three lines, in order. */
 const lineSplits = (words: string[]): string[] => {
@@ -101,25 +113,32 @@ const lineSplits = (words: string[]): string[] => {
   return out;
 };
 
-export type ThumbPlan = { picture: Build; words: Build | null; side: ThumbSide };
+/** `words` is null only while an idea has none yet (not a finished thumbnail) and on a cover. `mirrored`: the picture was flipped to put its subject on the right. */
+export type ThumbPlan = { picture: Build; words: Build | null; mirrored: boolean };
+
+const planPicture = (ink: Ink, box: Rect, frame: { w: number; h: number }, seed: number, look: Partial<Look> = {}): Build => {
+  const { arrival, order } = lookFromSeed(seed);
+  return planBuild({ ink, look: { ...THUMB_LOOK, ...look }, box, frame, start: 0, end: 1, seed, arrival, order });
+};
 
 /**
- * The thumbnail's builds. `words` are set upper case (blank = no words); a
- * new line Tom typed is kept, otherwise the words take whichever line
- * breaks set them biggest in the space. `side` defaults to the dark side.
+ * The thumbnail's builds: the picture on the right, the words on the left.
+ * `words` are set upper case; a new line Tom typed is kept, otherwise the
+ * words take whichever line breaks set them biggest in the space. With no
+ * words yet the picture still sits on the right, so the gap shows where
+ * they'll go. `mirror` flips the picture; unset, it's flipped when its
+ * subject is on the left (its empty side is the right).
  */
-export const planThumbnail = (o: { picture: Ink; words: string; seed: number; side?: ThumbSide; family: string; frame?: { w: number; h: number }; pictureScale?: number; pictureCols?: number }): ThumbPlan => {
+export const planThumbnail = (o: { picture: Ink; words: string; seed: number; mirror?: boolean; family: string; frame?: { w: number; h: number }; pictureScale?: number; pictureCols?: number; pictureLook?: Partial<Look> }): ThumbPlan => {
   const frame = o.frame ?? THUMB;
-  const side = o.side ?? darkSide(o.picture);
+  const mirrored = o.mirror ?? darkSide(o.picture) === "right";
+  const ink = mirrored ? mirrorInk(o.picture) : o.picture;
   const text = o.words.trim().toUpperCase();
-  // No words, nothing to make room for: full bleed.
-  const pic = pictureBox(o.picture, frame, text ? (o.pictureScale ?? THUMB_PICTURE_SCALE) : 1, side);
-  const { arrival, order } = lookFromSeed(o.seed);
-  const picture = planBuild({ ink: o.picture, look: o.pictureCols ? { ...THUMB_LOOK, cols: o.pictureCols } : THUMB_LOOK, box: pic, frame, start: 0, end: 1, seed: o.seed, arrival, order });
-  if (!text) return { picture, words: null, side };
-  // The empty width as a share of the frame: the gap beside a smaller picture plus the picture's own empty edge.
-  const gap = side === "left" ? pic.x : frame.w - (pic.x + pic.w);
-  const box = wordsBox(side, (Math.max(0, gap) + freeWidth(o.picture, side) * pic.w) / frame.w, frame);
+  const pic = pictureBox(ink, frame, o.pictureScale ?? THUMB_PICTURE_SCALE);
+  const picture = planPicture(ink, pic, frame, o.seed, { ...THUMB_PICTURE_LOOK, ...(o.pictureCols ? { cols: o.pictureCols } : {}), ...o.pictureLook });
+  if (!text) return { picture, words: null, mirrored };
+  // The empty width as a share of the frame: the gap beside the picture plus the picture's own empty edge.
+  const box = wordsBox((Math.max(0, pic.x) + freeWidth(ink, "left") * pic.w) / frame.w, frame);
   const font = thumbWordsFont(o.family);
   const tries = text.includes("\n") ? [text] : lineSplits(text.split(/\s+/).slice(0, 6));
   // The biggest fit: how far each set of lines scales to fill the box.
@@ -131,7 +150,13 @@ export const planThumbnail = (o: { picture: Ink; words: string; seed: number; si
   const cols = Math.round(clamp(longest * 10 + 20, 45, 75));
   const look: Look = { ...THUMB_LOOK, cols, edge: "hard", levels: Math.max(THUMB_LOOK.levels, 4) };
   const words = planBuild({ ink: best.ink, look, box, frame, start: 0, end: 1, seed: o.seed + 7, arrival: "pop", order: "random" });
-  return { picture, words, side };
+  return { picture, words, mirrored };
+};
+
+/** A thumbnail's picture on its own, full bleed and as made: the article's cover on the site. Not a thumbnail, so the words rule doesn't apply. */
+export const planCover = (o: { picture: Ink; seed: number; frame?: { w: number; h: number } }): ThumbPlan => {
+  const frame = o.frame ?? THUMB;
+  return { picture: planPicture(o.picture, pictureBox(o.picture, frame, 1), frame, o.seed), words: null, mirrored: false };
 };
 
 /** Every glyph landed and the glow full up (the builds run 0..1s, the glow takes 1.4s from 1.3s). */
@@ -162,13 +187,10 @@ const wordsShape = (b: Build, colour: string) => {
   return out;
 };
 
-/** Darkens the picture from the words' edge of the frame to a little past them. */
-const drawShade = (ctx: Ctx, b: Build, side: ThumbSide) => {
+/** Darkens the picture from the left edge of the frame to a little past the words. */
+const drawShade = (ctx: Ctx, b: Build) => {
   const { w, h } = b.frame;
-  const reach = side === "left" ? b.pic.x + b.pic.w + w * 0.12 : w - b.pic.x + w * 0.12;
-  const from = side === "left" ? 0 : w;
-  const to = side === "left" ? reach : w - reach;
-  const grad = ctx.createLinearGradient(from, 0, to, 0);
+  const grad = ctx.createLinearGradient(0, 0, b.pic.x + b.pic.w + w * 0.12, 0);
   grad.addColorStop(0, "rgba(0,0,0,0.78)");
   grad.addColorStop(0.6, "rgba(0,0,0,0.55)");
   grad.addColorStop(1, "rgba(0,0,0,0)");
@@ -201,7 +223,7 @@ export const drawThumbnail = (ctx: Ctx, plan: ThumbPlan, o: { accent: ThumbAccen
   ctx.fillRect(0, 0, plan.picture.frame.w, plan.picture.frame.h);
   drawBuild(ctx, plan.picture, STILL, { palette: PALETTES.matrix, family: o.family, ambient: true, glow: PICTURE_GLOW, glowFrom: 1.3, cache: caches.picture });
   if (!plan.words) return;
-  if (style.shade) drawShade(ctx, plan.words, plan.side);
+  if (style.shade) drawShade(ctx, plan.words);
   if (style.outline) drawOutline(ctx, plan.words);
   // The body: the letters filled solid in a dimmer accent, so the gaps between glyph rows don't thin them out small.
   if (style.body) {

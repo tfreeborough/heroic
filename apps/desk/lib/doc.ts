@@ -14,7 +14,7 @@ export type ScriptDoc = {
   name: string;
   /** When the Desk last pulled it. */
   pulledAt: string;
-  /** Drive's modified time for the version pulled. */
+  /** How new the pulled words are: the moment they were read from Google (older scripts: Drive's modified time for the version pulled). An edit in Drive later than this is "edited since". */
   modified: string;
   /** The one tab of the Doc the script is (a Doc often holds a version per tab). None = the whole Doc, every tab one after another. */
   tab?: { id: string; name: string };
@@ -25,6 +25,35 @@ export type DocTab = { id: string; name: string; depth: number };
 
 /** Where a script's Doc opens in Docs: on its tab, when it has one. */
 export const docUrl = (doc: { id: string; tab?: { id: string } }): string => `https://docs.google.com/document/d/${doc.id}/edit${doc.tab ? `?tab=${encodeURIComponent(doc.tab.id)}` : ""}`;
+
+/**
+ * A Doc named by its link, as copied from the browser's address bar (or by
+ * its bare id): the id, and the tab when the link is on one. Nothing when
+ * the text isn't a Doc's link, so the picker's search box can take either.
+ */
+export const docLink = (text: string): { id: string; tab?: string } | undefined => {
+  const t = text.trim();
+  const m = /docs\.google\.com\/document\/(?:u\/\d+\/)?d\/([\w-]{20,})/.exec(t);
+  const id = m?.[1] ?? (/^[\w-]{25,}$/.test(t) ? t : undefined);
+  if (!id) return undefined;
+  const tab = m ? /[?&#]tab=(t\.[\w-]+)/.exec(t)?.[1] : undefined;
+  return { id, ...(tab ? { tab } : {}) };
+};
+
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
+const unescapeHtml = (s: string): string =>
+  s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, e: string) => {
+    if (e[0] !== "#") return ENTITIES[e.toLowerCase()] ?? whole;
+    const code = e[1]!.toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+    return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+  });
+
+/** A Doc's name, read from its own page (…/edit): the listing has it too, but the page answers when Drive's listing is slow, and for a Doc that isn't in the scripts folders. */
+export const docPageName = (page: string): string | undefined => {
+  const og = /<meta property="og:title" content="([^"]*)"/.exec(page)?.[1];
+  const title = og ?? /<title>([^<]*)<\/title>/.exec(page)?.[1]?.replace(/\s+-\s+Google Docs\s*$/, "");
+  return (title ? unescapeHtml(title).trim() : "") || undefined;
+};
 
 /** A JSON string's inside, read (the page writes an apostrophe as a unicode escape). */
 const unquote = (s: string): string => {

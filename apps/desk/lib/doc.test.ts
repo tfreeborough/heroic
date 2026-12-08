@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { cleanDocMarkdown, docHeadings, docTabs, docTitle, docUrl, forRewrite, spokenText, stripMarks } from "./doc";
+import { cleanDocMarkdown, docHeadings, docLink, docPageName, docTabs, docTitle, docUrl, forRewrite, spokenText, stripMarks } from "./doc";
 import { sentences, weave } from "./research";
 
 // Roughly what Google's markdown export looks like: escaped stops and dashes, bold headings, an inline image with its base64 at the bottom.
@@ -154,5 +154,35 @@ describe("docUrl", () => {
   test("opens on the tab when there is one", () => {
     expect(docUrl({ id: "abc" })).toBe("https://docs.google.com/document/d/abc/edit");
     expect(docUrl({ id: "abc", tab: { id: "t.ckhxfvl336v2" } })).toBe("https://docs.google.com/document/d/abc/edit?tab=t.ckhxfvl336v2");
+  });
+});
+
+describe("docLink", () => {
+  const ID = "1ANn1Nz9TbrcN2mIje9dgozX7iJMssYJXYDECInv8v54";
+  test("a link from the address bar gives the Doc's id and the tab it's on", () => {
+    expect(docLink(`https://docs.google.com/document/d/${ID}/edit?tab=t.5bn94zj4xm8n`)).toEqual({ id: ID, tab: "t.5bn94zj4xm8n" });
+    expect(docLink(`  https://docs.google.com/document/u/1/d/${ID}/edit?usp=sharing&tab=t.0#heading=h.abc  `)).toEqual({ id: ID, tab: "t.0" });
+  });
+  test("a link with no tab, or the bare id, is the whole Doc", () => {
+    expect(docLink(`https://docs.google.com/document/d/${ID}/edit`)).toEqual({ id: ID });
+    expect(docLink(`docs.google.com/document/d/${ID}`)).toEqual({ id: ID });
+    expect(docLink(ID)).toEqual({ id: ID });
+  });
+  test("a search isn't a link", () => {
+    expect(docLink("purists")).toBeUndefined();
+    expect(docLink("how AI purists will kill indie games")).toBeUndefined();
+    expect(docLink("https://docs.google.com/spreadsheets/d/1ANn1Nz9TbrcN2mIje9dgozX7iJMssYJXYDECInv8v54/edit")).toBeUndefined();
+    expect(docLink("")).toBeUndefined();
+  });
+});
+
+describe("docPageName", () => {
+  test("the Doc's name from its page, entities undone", () => {
+    expect(docPageName(`<head><meta property="og:title" content="Tom&#39;s &quot;new&quot; angle &amp; more"><title>x - Google Docs</title></head>`)).toBe(`Tom's "new" angle & more`);
+    expect(docPageName(`<title>How AI Purists will kill indie games - Google Docs</title>`)).toBe("How AI Purists will kill indie games");
+  });
+  test("nothing when the page has no name", () => {
+    expect(docPageName("<html><body>sorry</body></html>")).toBeUndefined();
+    expect(docPageName(`<meta property="og:title" content="">`)).toBeUndefined();
   });
 });

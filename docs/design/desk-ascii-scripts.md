@@ -780,7 +780,9 @@ scrambled glyphs 0.14s early and settle over 0.16s; the line scrolls up;
 a blinking cursor in pauses; a line fades 2.6s after its last word;
 tested). The BITS **Beats** template (`apps/bits-promos/src/Beats.tsx`):
 landscape, sand or matrix, 160 columns, the pictures in the frame above
-a 14% caption band, CRT scanlines and vignette as on Autosave, footage
+a 22% caption band (the line itself stands 12% off the foot, clear of a
+player's track bar and buttons: `terminalLine` in `glyphs.tsx`, 12-05),
+CRT scanlines and vignette as on Autosave, footage
 from the edit over the pictures where a track has any, music bed at 0.2
 ducked to 60% (until the score). Editor: build cards show their
 thumbnail, the inspector has the look and reroll look, the Cards shelf

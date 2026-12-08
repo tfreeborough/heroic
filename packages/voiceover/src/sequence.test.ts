@@ -4,10 +4,27 @@ import {
   type AudioClip,
   type Clip,
   type Sequence,
+  MAX_CELLS,
   addMarker,
   appendAt,
   audioPieces,
+  cellBox,
+  cellOf,
+  cellRects,
+  cellStart,
+  clipEnd,
   clipOf,
+  clipSources,
+  containClips,
+  containerOf,
+  focusOf,
+  layoutFor,
+  putCell,
+  removeCell,
+  slipCell,
+  swapCells,
+  updateCell,
+  updateContainer,
   clipOfTake,
   emptySequence,
   findAudio,
@@ -31,6 +48,13 @@ import {
   splitAudioAt,
   splitVideoAt,
   stackIntervals,
+  joinOf,
+  graphicClips,
+  graphicLabel,
+  imageClipOf,
+  placeGraphic,
+  textClipOf,
+  updateGraphic,
   timeTrack,
   trimAudioEnd,
   trimAudioStart,
@@ -51,6 +75,12 @@ describe("timing on one track", () => {
     expect(t[1]!.overlap).toBe(0.4);
     expect(t[0]!.leave).toBe(0.4);
     expect(sequenceSeconds(s)).toBe(27);
+  });
+  test("what an overlap plays as: the edit's own choice, else a fade in a covering cut and a slide in anything else", () => {
+    expect(joinOf({})).toBe("slide");
+    expect(joinOf({ layers: "cover" })).toBe("fade");
+    expect(joinOf({ join: "fade" })).toBe("fade");
+    expect(joinOf({ layers: "cover", join: "slide" })).toBe("slide");
   });
   test("a slide never lasts longer than either clip", () => {
     const s = seq([clip("a", "footage/a.mp4", 0, 10, 0), clip("b", "footage/b.mp4", 0, 0.5, 9.0)]);
@@ -302,5 +332,200 @@ describe("old edits become sequences", () => {
     const s = upgradeSequence(old);
     expect(s.audio).toEqual([{ id: "a1", clips: [] }]);
     expect(s.takes).toEqual([]);
+  });
+});
+
+describe("containers", () => {
+  const WIDE = { seconds: 20, width: 1920, height: 1080 };
+  const SHORT = { seconds: 8, width: 1920, height: 1080 };
+  const boxed = (seconds = 5, at = 2) => {
+    const box = containerOf(seconds, at);
+    return { id: box.id, s: seq([box]) };
+  };
+  const inside = (s: Sequence, id: string) => findClip(s, id)!.clip;
+
+  test("an empty one is a clip like any other: it trims both ways, splits and moves", () => {
+    const { id, s } = boxed();
+    expect(sequenceSeconds(s)).toBe(7);
+    const longer = trimVideoStart(trimVideoEnd(s, id, 12), id, 1);
+    expect(inside(longer, id).at).toBe(1);
+    expect(clipEnd(inside(longer, id))).toBe(12);
+    const halves = splitVideoAt(longer, 0, 6);
+    expect(halves.video[0]!.clips.map((c) => [c.at, clipEnd(c)])).toEqual([[1, 6], [6, 12]]);
+    expect(timeTrack(halves.video[0]!)[1]!.arrive).toBe("continue");
+    expect(inside(moveVideo(s, id, 1, 9), id).at).toBe(9);
+    // Nothing in it: it isn't picture.
+    expect(layersAt(s, 3)).toEqual([]);
+  });
+
+  test("videos go in from their beginning, and the container can run as long as the shortest", () => {
+    const { id, s } = boxed();
+    const one = putCell(s, id, 0, cellOf("bank:a", WIDE));
+    expect(layersAt(one, 3)).toEqual([0]);
+    expect(inside(one, id)).toMatchObject({ start: 0, end: 5, at: 2, sourceSeconds: 20 });
+    const two = putCell(one, id, 1, cellOf("bank:b", SHORT));
+    expect(clipSources(inside(two, id))).toEqual(["bank:a", "bank:b"]);
+    expect(inside(two, id).sourceSeconds).toBe(8);
+    // The right edge drags out to where the short one ends, no further.
+    expect(clipEnd(inside(trimVideoEnd(two, id, 30), id))).toBe(10);
+    // The left edge can't go before the videos' beginnings.
+    expect(inside(trimVideoStart(two, id, 0), id).at).toBe(2);
+  });
+
+  test("a video shorter than the container cuts the container down to it", () => {
+    const { id, s } = boxed(12);
+    const two = putCell(putCell(s, id, 0, cellOf("bank:a", WIDE)), id, 1, cellOf("bank:b", SHORT));
+    const c = inside(two, id);
+    expect(c.end - c.start).toBe(8);
+    expect(c.at).toBe(2);
+  });
+
+  test("a video starts from another moment of its recording without moving the others", () => {
+    const { id, s } = boxed();
+    const two = putCell(putCell(s, id, 0, cellOf("bank:a", WIDE)), id, 1, cellOf("bank:b", WIDE));
+    const slipped = slipCell(two, id, 1, 6);
+    const c = inside(slipped, id);
+    expect(c.container!.cells.map((x) => cellStart(c, x))).toEqual([0, 6]);
+    expect(c.end - c.start).toBe(5);
+    // 14s of the second is left, so that's as far as the container runs now.
+    expect(clipEnd(inside(trimVideoEnd(slipped, id, 60), id)) - c.at).toBe(14);
+    // Past where it has footage for the container's length: held at the last moment that does.
+    const late = inside(slipCell(two, id, 1, 19), id);
+    expect(cellStart(late, late.container!.cells[1]!)).toBe(15);
+    // Both moved on: the left edge can now be dragged back out by the lesser of the two.
+    const both = slipCell(slipped, id, 0, 4);
+    const b = inside(both, id);
+    expect(b.container!.cells.map((x) => cellStart(b, x))).toEqual([4, 6]);
+    expect(inside(trimVideoStart(both, id, -10), id).at).toBe(0);
+    expect(inside(trimVideoStart({ ...both, video: [{ id: "v1", clips: [{ ...b, at: 10 }] }] }, id, 0), id).at).toBe(6);
+  });
+
+  test("a split carries every video straight on, and each half is its own", () => {
+    const { id, s } = boxed(6, 0);
+    const two = slipCell(putCell(putCell(s, id, 0, cellOf("bank:a", WIDE)), id, 1, cellOf("bank:b", WIDE)), id, 1, 3);
+    const halves = splitVideoAt(two, 0, 4);
+    const [left, right] = halves.video[0]!.clips as [Clip, Clip];
+    expect(left.container!.cells.map((x) => cellStart(left, x))).toEqual([0, 3]);
+    expect(right.container!.cells.map((x) => cellStart(right, x))).toEqual([4, 7]);
+    const changed = removeCell(halves, right.id, 0);
+    expect(inside(changed, left.id).container!.cells).toHaveLength(2);
+    expect(inside(changed, right.id).container!.cells).toHaveLength(1);
+    expect(cellStart(inside(changed, right.id), inside(changed, right.id).container!.cells[0]!)).toBe(7);
+  });
+
+  test("taking the last video out leaves an empty container the same length", () => {
+    const { id, s } = boxed(5, 2);
+    const emptied = removeCell(putCell(s, id, 0, cellOf("bank:a", WIDE)), id, 0);
+    const c = inside(emptied, id);
+    expect(c.container!.cells).toEqual([]);
+    expect([c.at, clipEnd(c)]).toEqual([2, 7]);
+    expect(inside(trimVideoStart(emptied, id, 0), id).at).toBe(0);
+  });
+
+  test("it holds four and no more; places swap; settings stick", () => {
+    const { id, s } = boxed();
+    let full = s;
+    for (const n of ["a", "b", "c", "d"]) full = putCell(full, id, MAX_CELLS, cellOf(`bank:${n}`, WIDE));
+    expect(putCell(full, id, MAX_CELLS, cellOf("bank:e", WIDE))).toBe(full);
+    expect(clipSources(inside(swapCells(full, id, 0, 3), id))).toEqual(["bank:d", "bank:b", "bank:c", "bank:a"]);
+    // In place of one that's there.
+    expect(clipSources(inside(putCell(full, id, 1, cellOf("bank:e", WIDE)), id))).toEqual(["bank:a", "bank:e", "bank:c", "bank:d"]);
+    const set = updateContainer(updateCell(full, id, 2, { muted: true }), id, { layout: "rows", fit: "whole" });
+    expect(inside(set, id).container).toMatchObject({ layout: "rows", fit: "whole" });
+    expect(inside(set, id).container!.cells[2]!.muted).toBe(true);
+  });
+
+  test("clips become a container: where the first was, as long as the shortest, each from where it was", () => {
+    const s: Sequence = { ...seq([clip("a", "footage/a.mp4", 4, 14, 1)]), video: [{ id: "v1", clips: [clip("a", "footage/a.mp4", 4, 14, 1)] }, { id: "v2", clips: [clip("b", "footage/b.mp4", 2, 8, 3, { muted: true })] }] };
+    const made = containClips(s, ["a", "b"])!;
+    const c = inside(made.seq, made.id);
+    expect(made.seq.video.map((t) => t.clips.length)).toEqual([1, 0]);
+    expect([c.at, clipEnd(c)]).toEqual([1, 7]);
+    expect(c.container!.cells.map((x) => [x.src, cellStart(c, x), Boolean(x.muted)])).toEqual([["footage/a.mp4", 4, false], ["footage/b.mp4", 2, true]]);
+    expect(containClips(s, ["a"])).toBeUndefined();
+  });
+
+  test("the space is split equally: side by side in a wide frame, stacked in a tall one, a grid for four", () => {
+    const wide = cellRects(2, undefined, 16 / 9, 16 / 9, 0);
+    expect(wide).toEqual([{ x: 0, y: 0, w: 0.5, h: 1 }, { x: 0.5, y: 0, w: 0.5, h: 1 }]);
+    const tall = cellRects(3, undefined, 9 / 16, 9 / 16, 0);
+    expect(tall.map((r) => [r.w, Math.round(r.h * 1000)])).toEqual([[1, 333], [1, 333], [1, 333]]);
+    expect(cellRects(4, "auto", 16 / 9, 16 / 9, 0)).toEqual([{ x: 0, y: 0, w: 0.5, h: 0.5 }, { x: 0.5, y: 0, w: 0.5, h: 0.5 }, { x: 0, y: 0.5, w: 0.5, h: 0.5 }, { x: 0.5, y: 0.5, w: 0.5, h: 0.5 }]);
+    // Three in a grid: two over one, the one as wide as the frame.
+    expect(cellRects(3, "grid", 16 / 9, 16 / 9, 0)[2]).toEqual({ x: 0, y: 0.5, w: 1, h: 0.5 });
+    // A gap is the same on screen both ways, and nothing spills out.
+    const gapped = cellRects(4, "grid", 16 / 9, 16 / 9, 0.02);
+    expect(gapped[1]!.x + gapped[1]!.w).toBeCloseTo(1, 6);
+    expect(gapped[3]!.y + gapped[3]!.h).toBeCloseTo(1, 6);
+    expect(gapped[2]!.y - gapped[0]!.h).toBeCloseTo(0.02 * (16 / 9), 6);
+    expect(layoutFor(2, "auto", 1)).toBe("rows");
+  });
+
+  test("a video fills its space from the middle unless it's told where to look", () => {
+    const cell = { aspect: 16 / 9 };
+    // A wide picture in a tall space: the middle slice.
+    const mid = cellBox(cell, 8 / 9);
+    expect(mid.h).toBe(1);
+    expect(mid.x + mid.w / 2).toBeCloseTo(0.5, 6);
+    const left = cellBox({ ...cell, focus: { x: 0, y: 0.5, zoom: 2 } }, 8 / 9);
+    expect(left.x).toBe(0);
+    expect(left.h).toBeCloseTo(0.5, 6);
+    expect(focusOf(cell, left, 8 / 9)).toEqual({ x: 0.125, y: 0.5, zoom: 2 });
+    expect(cellBox({ ...cell, focus: focusOf(cell, left, 8 / 9) }, 8 / 9)).toEqual(left);
+  });
+});
+
+describe("text boxes and pictures", () => {
+  const rec = (src: string, at: number, seconds: number): Clip => ({ ...clipOf(src, { seconds: 60, width: 1920, height: 1080 }), end: seconds, at });
+  const base = () => placeVideo(placeVideo(emptySequence("g", "g"), 0, rec("a.mp4", 0, 10), 0), 0, rec("b.mp4", 10, 10), 10);
+
+  test("a text box over footage goes up a track instead of along; it isn't picture", () => {
+    const text = textClipOf("Hello\nthere", 4);
+    const { seq: s, track } = placeGraphic(base(), 0, text, 3);
+    expect(track).toBe(1);
+    expect(findClip(s, text.id)!.clip.at).toBe(3);
+    // Nothing about the frame changes: one track has picture, nothing is stacked, the footage is what it was.
+    expect(layersAt(s, 4)).toEqual([0]);
+    expect(stackIntervals(s)).toEqual([]);
+    expect(footageAt(s, 4)).toEqual({ track: 0, clip: 0, time: 4 });
+    expect(clipSources(text)).toEqual([]);
+    expect(graphicLabel(text)).toBe("Hello");
+    expect(graphicClips(s.video[1]!.clips).length).toBe(1);
+  });
+
+  test("a second one at the same moment goes on the next track up; where there's room it stays", () => {
+    const one = placeGraphic(base(), 0, textClipOf("one"), 3);
+    const two = placeGraphic(one.seq, 0, textClipOf("two"), 4);
+    expect(two.track).toBe(2);
+    const three = placeGraphic(two.seq, 1, textClipOf("three"), 12);
+    expect(three.track).toBe(1);
+  });
+
+  test("it trims both ways, splits and moves like any clip", () => {
+    const text = textClipOf("x", 4);
+    let s = placeGraphic(base(), 1, text, 3).seq;
+    s = trimVideoStart(s, text.id, 1);
+    s = trimVideoEnd(s, text.id, 12);
+    expect(findClip(s, text.id)!.clip.at).toBe(1);
+    expect(clipEnd(findClip(s, text.id)!.clip)).toBe(12);
+    s = splitVideoAt(s, 1, 6);
+    expect(s.video[1]!.clips.map((c) => [c.at, clipEnd(c), c.graphic?.text])).toEqual([[1, 6, "x"], [6, 12, "x"]]);
+    s = moveVideo(s, text.id, 2, 20);
+    expect(findClip(s, text.id)!.track).toBe(2);
+  });
+
+  test("on a track with footage it joins to nothing, and the footage meets as if it weren't there", () => {
+    let s = base();
+    s = { ...s, video: [{ ...s.video[0]!, clips: [...s.video[0]!.clips, { ...textClipOf("t", 2), at: 9 }] }] };
+    expect(timeTrack(s.video[0]!).map((t) => t.arrive)).toEqual(["first", "alone", "cut"]);
+  });
+
+  test("its place stays on the frame and its size within bounds; a picture keeps its shape", () => {
+    const pic = imageClipOf("overlays/g/a.png", 2, 4);
+    let s = placeGraphic(base(), 1, pic, 0).seq;
+    s = updateGraphic(s, pic.id, { x: 1.4, y: -0.2, size: 9 });
+    const g = findClip(s, pic.id)!.clip;
+    expect([g.graphic!.x, g.graphic!.y, g.graphic!.size, g.aspect]).toEqual([1, 0, 2, 2]);
+    expect(updateGraphic(s, s.video[0]!.clips[0]!.id, { x: 0 })).toBe(s);
   });
 });

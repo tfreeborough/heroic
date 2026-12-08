@@ -8,13 +8,13 @@ import { existsSync, mkdirSync, renameSync, rmSync, writeFileSync } from "node:f
 import { join, relative, resolve } from "node:path";
 import type { GameConfig } from "../game";
 import { youtubeChapters } from "@heroic/ascii-build";
-import { type CastRefFile, THUMB_STYLE, WOODCUT_STYLE, cardsDir, hasImages, makeCastRef, makePicture, pictureStyleText, saveOwnPicture } from "./cards";
+import { type CastRefFile, THUMB_PICTURE_STYLE, THUMB_STYLE, cardsDir, hasImages, makeCastRef, makePicture, pictureStyleText, saveOwnPicture } from "./cards";
 import { publicDir } from "./footage";
 import { makeDepth } from "./depth";
 import * as ai from "./rewrite";
 import { matchScript } from "./match";
 import { measureLong, organiseCut, remapParts } from "./organise";
-import { type Beat, type BeatPicture, type Cut, castIn, castRefOf, pictureStyleOf, usesCastRefs, type Script, type ThumbnailIdea, isStale, newId, newLook, picturesWanted, plannedBeats, scriptText, slugify, articlePictures, sourcesList, sourcesMarkdown, withoutSources, youtubeId, type PlanState, type ShortsState, type ShortRender, beatText, beatsFromRefs, longEdits, pieceText, refsLabel, refsOf, renderableShort, shortRefsLabel, visualsOf } from "./scripts";
+import { type Beat, type BeatPicture, type Cut, castIn, castRefOf, pictureStyleOf, usesCastRefs, type Script, type ThumbnailIdea, isStale, newId, newLook, picturesWanted, plannedBeats, scriptText, slugify, articlePictures, type ArticleStill, addStills, articleBlocks, articleStills, beatSpans, stillTries, sourcesList, sourcesMarkdown, withoutSources, youtubeId, type PlanState, type ShortsState, type ShortRender, beatText, beatsFromRefs, longEdits, pieceText, refsLabel, refsOf, renderableShort, shortRefsLabel, visualsOf } from "./scripts";
 import { type Job, startRender } from "./render";
 import { sequenceSeconds } from "@heroic/voiceover";
 import { exec } from "./exec";
@@ -23,6 +23,7 @@ import { docHeadings } from "./doc";
 import { SCORE_LEVEL, SHORT_SCORE_LEVEL, type ScoreListing, listScores, makeScore, scoreState, useScore } from "./score";
 import { resoundTakes } from "./voice";
 import { readSequence, seqSlug, sequencePath, trashSequence, writeSequence } from "./sequences";
+import { quickStill, stillForSave, stillSource, tidyStills } from "./videoStills";
 
 export const hasClaude = ai.hasClaude;
 
@@ -612,17 +613,39 @@ const withIdea = (s: Script, ideaId: string, f: (t: ThumbnailIdea) => ThumbnailI
 const thumbFile = (ideaId: string) => ({ id: `thumb-${ideaId}` });
 const thumbKey = (ideaId: string) => `thumb:${ideaId}`;
 
-/** Three more thumbnail ideas (to Tom's instruction, if any), after the ones already there. Nothing is made yet. */
+/** The titles a thumbnail can be for: the working one ("" as its id) and each title to test. */
+const thumbTitles = (s: Script): { id: string; text: string }[] => [{ id: "", text: (s.long?.title || s.title).trim() }, ...(s.titles ?? []).filter((t) => t.text.trim()).map((t) => ({ id: t.id, text: t.text.trim() }))];
+
+/**
+ * A thumbnail idea for each title (Tom, 11-30: the title and thumbnail are
+ * tested as a pair, so an idea per title), to his instruction if any: one
+ * for every title that hasn't one yet, or once they all have, another for
+ * each. They're added after the ideas already there, and their pictures
+ * start straight away in the background (he made every one anyway).
+ */
 export const planThumbnails = async (g: GameConfig, id: string, instruction: string): Promise<Script> => {
   const { s, v } = need(g, id);
   if (!s.long) throw new Error("rewrite the script first");
   const beats = s.long.beats.map((b) => ({ text: b.text, prompts: (b.pictures ?? []).map((p) => p.prompt) }));
-  const had = (s.thumbnails ?? []).map((t) => ({ prompt: t.prompt, words: t.words }));
-  const ideas = await ai.planThumbnails(v, s.long.title, beats, had, instruction);
-  const fresh = ideas.map((t): ThumbnailIdea => ({ id: newId(), prompt: t.prompt, words: t.words, accent: t.accent, why: t.why, candidates: [] }));
+  const titles = thumbTitles(s);
+  const without = titles.filter((t) => !(s.thumbnails ?? []).some((x) => x.forTitle === t.id));
+  const wanted = without.length ? without : titles;
+  const had = (s.thumbnails ?? []).map((t) => ({ prompt: t.prompt, words: t.words, title: titles.find((x) => x.id === t.forTitle)?.text }));
+  const ideas = await ai.planThumbnails(v, wanted.map((t) => t.text), beats, had, instruction, { look: s.look ?? "", cast: s.cast ?? [] }, s.thumbnailsDropped ?? []);
+  const fresh = ideas.flatMap((t, i): ThumbnailIdea[] => (t ? [{ id: newId(), prompt: t.prompt, words: t.words, accent: t.accent, why: t.why, forTitle: wanted[i]!.id, candidates: [] }] : []));
+  if (!fresh.length) throw new Error("no ideas came back; try again");
   // Read again: a picture may have landed on an older idea while Claude was thinking.
   const now = readScript(g, id) ?? s;
-  return saveScript(g, { ...now, thumbnails: [...(now.thumbnails ?? []), ...fresh] });
+  const saved = saveScript(g, { ...now, thumbnails: [...(now.thumbnails ?? []), ...fresh] });
+  if (hasImages()) {
+    try {
+      makeThumbnails(g, id, fresh.map((t) => t.id));
+    } catch (e) {
+      // The ideas are saved either way: Make on the page tries the pictures again.
+      console.warn(`⚠ thumbnails for ${id} didn't start: ${(e as Error).message}`);
+    }
+  }
+  return saved;
 };
 
 /** Three more YouTube titles to test (to Tom's instruction, if any), after the ones already there. */
@@ -652,9 +675,7 @@ export const writeYouTube = async (g: GameConfig, id: string, instruction: strin
  */
 export const makeThumbnails = (g: GameConfig, id: string, only?: string[]): { started: number } => {
   if (!hasImages()) throw new Error("no OPENAI_API_KEY in apps/desk/.env");
-  const { s, v } = need(g, id);
-  // Thumbnails stay on the woodcut for now (11-05): tested on their own later, so one change doesn't muddy the other.
-  const style = v.picture ?? WOODCUT_STYLE;
+  const { s } = need(g, id);
   const inFlight = making.get(id) ?? new Set<string>();
   making.set(id, inFlight);
   const todo = (s.thumbnails ?? []).filter((t) => t.prompt.trim() && !inFlight.has(thumbKey(t.id)) && (only ? only.includes(t.id) : !t.candidates.length));
@@ -662,7 +683,9 @@ export const makeThumbnails = (g: GameConfig, id: string, only?: string[]): { st
   void Promise.all(
     todo.map(async (t) => {
       try {
-        const src = await makePicture(g, s, thumbFile(t.id), 0, `${t.prompt.trim()} ${THUMB_STYLE}`, style);
+        // A thumbnail has its own picture style (low-poly, Tom's pick 11-30), not the video's: its world's look still goes
+        // with it, but not the cast's reference pictures, which are drawn in the video's style and would pull it back.
+        const src = await makePicture(g, s, thumbFile(t.id), 0, `${t.prompt.trim()} ${THUMB_STYLE}`, THUMB_PICTURE_STYLE, s.look);
         const now = readScript(g, id);
         if (now) saveScript(g, withIdea(now, t.id, (x) => ({ ...x, candidates: [...x.candidates, src], chosen: src, error: undefined })));
       } catch (e) {
@@ -677,7 +700,7 @@ export const makeThumbnails = (g: GameConfig, id: string, only?: string[]): { st
   return { started: todo.length };
 };
 
-/** Tom's own image as a thumbnail picture: onto an idea (the chosen try), or a new idea of its own with no words. */
+/** Tom's own image as a thumbnail picture: onto an idea (the chosen try), or a new idea of its own, which waits for Tom's words before it's a thumbnail. */
 export const ownThumbnail = (g: GameConfig, id: string, ideaId: string, bytes: Uint8Array, ext: string): Script => {
   const s = readScript(g, id);
   if (!s) throw new Error(`no script ${id}`);
@@ -924,13 +947,73 @@ export const writeArticle = async (g: GameConfig, id: string, instruction: strin
   const { s, v, samples } = need(g, id);
   if (!s.long) throw new Error("rewrite the script first");
   const chapters = s.long.beats.flatMap((b) => (b.chapter?.trim() ? [b.chapter.trim()] : []));
-  const a = await ai.writeArticle(v, g.name, samples, s.long.title, s.long.beats.map((b) => b.text), chapters, s.writeup, instruction);
+  const a = await ai.writeArticle(v, g.name, samples, s.long.title, s.long.beats.map((b) => b.text), chapters, s.writeup, instruction, Boolean(stillSource(g, s)));
   const now = readScript(g, id) ?? s;
   const slug = slugify(a.slug) || slugify(a.title) || slugify(now.title) || `post-${now.id}`;
+  // Stills from the video where the words need one, and Tom's own from the article as it was put back. The article is worth keeping without them.
+  let main = withoutSources(a.body);
+  try {
+    main = await stillsInto(g, now, main, articleStills(s.writeup?.body ?? ""), instruction);
+  } catch (e) {
+    console.warn(`⚠ stills for the article of ${id}: ${(e as Error).message}`);
+  }
   // The author's sources go on the end, as links (his notes and the accepted research), never Claude's.
   const sources = sourcesMarkdown(sourcesList(now));
-  const body = [withoutSources(a.body), ...(sources ? ["", sources] : [])].join("\n");
+  const body = [main, ...(sources ? ["", sources] : [])].join("\n");
   return saveScript(g, { ...now, writeup: { ...a, body, slug, youtube: now.writeup?.youtube, writtenAt: new Date().toISOString(), saved: now.writeup?.saved } });
+};
+
+/**
+ * Stills from the finished video into an article (docs/design/desk-writeup.md § 6):
+ * Claude says where the words need one and which beat it's on screen during,
+ * a handful of frames from across that beat are taken off the rendered file,
+ * and Claude picks the one that shows it (the middle one if it can't tell)
+ * and says what's in it, which becomes the alt text.
+ * `had` = stills from the article as it was (Tom's own moments): put back
+ * where they now belong, never moved in time. Without a finished video in
+ * the library only those are placed.
+ */
+const stillsInto = async (g: GameConfig, s: Script, body: string, had: ArticleStill[], instruction: string): Promise<string> => {
+  const src = stillSource(g, s);
+  if (!s.long || (!src && !had.length)) return body;
+  const beats = s.long.beats;
+  const places = await ai.placeStills(s.long.title, beats.map((b) => b.text), articleBlocks(body).map((b) => b.text), had.map((h) => h.alt), instruction);
+  const kept = [...new Map(places.flatMap((p) => (p.keep ? [[p.keep, { after: p.after, alt: had[p.keep - 1]!.alt, at: had[p.keep - 1]!.at }] as const] : []))).values()];
+  if (!src) return addStills(body, kept);
+  const seq = readSequence(g, src.edit);
+  const spans = seq ? beatSpans(seq.audio, src.lead) : new Map<string, { start: number; end: number }>();
+  const fresh = await Promise.all(
+    places.flatMap((p) => {
+      const beat = p.beat ? beats[p.beat - 1] : undefined;
+      const span = beat ? spans.get(beat.id) : undefined;
+      if (!beat || !span || span.start >= src.render.seconds) return [];
+      const tries = stillTries({ start: Math.max(0, span.start), end: Math.min(src.render.seconds, span.end) });
+      return [Promise.all(tries.map((t) => quickStill(g, src, t, 768))).then((frames) => ({ after: p.after, alt: p.shows, said: beat.text, tries, frames }))];
+    }),
+  );
+  let picks: { frame: number; shows: string }[] = fresh.map(() => ({ frame: -1, shows: "" }));
+  try {
+    picks = await ai.pickStills(fresh.map((f) => ({ shows: f.alt, said: f.said, frames: f.frames })));
+  } catch (e) {
+    console.warn(`⚠ picking the stills' frames for ${s.id} (the middle of each beat is used): ${(e as Error).message}`);
+  }
+  // The words under it: what Claude saw in the frame it picked, else what the script said would be there.
+  const chosen = fresh.map((f, i) => ({ after: f.after, alt: picks[i]!.shows || f.alt, at: f.tries[picks[i]!.frame >= 0 ? picks[i]!.frame : Math.floor(f.tries.length / 2)]! }));
+  // One picture per moment: a second placing of a frame already going in is dropped.
+  const seen = new Set(kept.map((k) => Math.round(k.at * 10)));
+  return addStills(body, [...kept, ...chosen.filter((c) => !seen.has(Math.round(c.at * 10)) && seen.add(Math.round(c.at * 10)))]);
+};
+
+/** Stills found for the article as it stands (the words are left alone; stills already in it stay). Answers with the script. */
+export const findStills = async (g: GameConfig, id: string, instruction: string): Promise<Script> => {
+  const { s } = need(g, id);
+  if (!s.writeup) throw new Error("write the article first");
+  if (!stillSource(g, s)) throw new Error("the stills are frames of the finished long video: render it first (it isn't in the library)");
+  const before = articleStills(s.writeup.body).length;
+  const body = await stillsInto(g, s, s.writeup.body, [], instruction);
+  if (articleStills(body).length === before) throw new Error(before ? "nowhere else in the article needs a picture, as Claude reads it; add one yourself below" : "nowhere in the article needs a picture, as Claude reads it; add one yourself below");
+  const now = readScript(g, id) ?? s;
+  return saveScript(g, { ...now, writeup: { ...(now.writeup ?? s.writeup), body, writtenAt: new Date().toISOString() } });
 };
 
 /**
@@ -995,6 +1078,14 @@ export const saveArticle = async (g: GameConfig, id: string, signal?: AbortSigna
   const pics = articlePictures(s, w.body.trim());
   const missing = pics.filter((p) => !existsSync(siteStillFile(g, s.id, p.beat)));
   if (missing.length) throw new Error(`${missing.length} picture${missing.length === 1 ? " wasn't" : "s weren't"} drawn as glyphs (the page draws them just before saving); try again`);
+  // The stills from the video: each drawn without the subtitles (most are already, from the page showing them).
+  const stills = articleStills(w.body.trim());
+  const stillFiles: string[] = [];
+  for (const st of stills) {
+    const f = await stillForSave(g, s, st.at);
+    if (!f) throw new Error("the article has stills from the video, and the finished long video isn't in the library to take them from: render it again, or take the stills out");
+    stillFiles.push(f);
+  }
   const coverStill = siteStillFile(g, s.id, "cover");
   const wantCover = w.cover ?? (s.thumbnails ?? []).find((t) => t.chosen)?.chosen;
   const hasCover = Boolean(wantCover && existsSync(coverStill));
@@ -1015,6 +1106,11 @@ export const saveArticle = async (g: GameConfig, id: string, signal?: AbortSigna
   for (const [n, p] of pics.entries()) {
     await convert(siteStillFile(g, s.id, p.beat), join(dir, `${n + 1}.jpg`), "scale='min(1280,iw)':-2");
     inserts.set(p.line, `\n\n![${p.alt.replace(/[[\]]/g, "")}](./${n + 1}.jpg)`);
+  }
+  // A still's line becomes a picture beside the file too, in the order they come.
+  for (const [n, st] of stills.entries()) {
+    await convert(stillFiles[n]!, join(dir, `still-${n + 1}.jpg`), "scale='min(1280,iw)':-2");
+    lines[st.line] = `![${st.alt.replace(/[[\]]/g, "")}](./still-${n + 1}.jpg)`;
   }
   const body = lines.map((l, i) => (inserts.has(i) ? `${l}${inserts.get(i)}` : l)).join("\n");
 
@@ -1043,5 +1139,7 @@ export const saveArticle = async (g: GameConfig, id: string, signal?: AbortSigna
     const old = join(repo, w.saved.file);
     if (existsSync(old)) rmSync(old, { recursive: true });
   }
+  // Frames tried and passed over (and an earlier render's) don't linger beside the script's pictures.
+  tidyStills(g, s, stills.map((st) => st.at));
   return saveScript(g, { ...s, writeup: { ...w, slug, saved: { at: new Date().toISOString(), date, file, ...(hasCover ? { cover: "cover.jpg" } : {}) } } });
 };

@@ -186,6 +186,11 @@ input.ed-name:hover, input.ed-name:focus { border-color: var(--line); background
 .lib-search { margin: 8px 10px 0; width: calc(100% - 20px); padding: 6px 9px; font-size: 13px; }
 .lib-hint { padding: 8px 12px 6px; font-size: 11.5px; color: var(--steel); line-height: 1.4; }
 .lib-find { margin: 10px 10px 0; width: calc(100% - 20px); }
+.lib-top { display: flex; gap: 6px; margin: 10px 10px 0; }
+.lib-top button { flex: 1; padding-left: 6px; padding-right: 6px; white-space: nowrap; }
+.lib-top button[draggable="true"]:active { cursor: grabbing; }
+.lib-top.over { margin-top: 6px; }
+.lib-hint.into { color: var(--sand); }
 /* The editor's footage picker: one wide card per video, whatever its shape, so the descriptions line up. */
 .modal.find { width: min(1400px, 100%); height: 100%; }
 .modal.find .modal-body { flex: 1; }
@@ -281,6 +286,16 @@ button.fjoin.cut { border-color: var(--bone); color: var(--bone); }
 button.fjoin:hover { filter: brightness(1.4); }
 .finsert { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: var(--sand); border-radius: 2px; z-index: 5; pointer-events: none; box-shadow: 0 0 8px var(--sand); }
 .fpiece.on { box-shadow: inset 0 0 0 3px var(--sand); z-index: 1; }
+/* a container: a strip per video inside it; the picked one is lit, an empty one is hatched */
+.fpiece.box { background-color: #17100a; }
+.fpiece.box.empty { background: repeating-linear-gradient(135deg, rgba(220,185,111,0.16) 0 8px, rgba(0,0,0,0.5) 8px 16px); box-shadow: inset 0 0 0 1px var(--sand); }
+.fpiece.box.drop { box-shadow: inset 0 0 0 3px #9fe0ad; z-index: 1; }
+.fpiece.box.on, .fpiece.box.empty.on { box-shadow: inset 0 0 0 3px var(--sand); }
+.fpiece .fstrip { position: absolute; left: 0; right: 0; background-color: #000; background-repeat: no-repeat; box-shadow: inset 0 -1px 0 rgba(0,0,0,0.85); pointer-events: none; }
+.fpiece .fstrip.mute { filter: saturate(0.6); }
+.fpiece.box.on .fstrip { opacity: 0.6; }
+.fpiece.box.on .fstrip.on { opacity: 1; }
+.fpiece.box .fname { z-index: 1; }
 .fedge { position: absolute; top: 0; bottom: 0; width: 9px; margin-left: -4px; cursor: ew-resize; z-index: 3; }
 .fedge::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 3px; background: var(--bone); border-radius: 2px; }
 .fedge.before { margin-left: -13px; }
@@ -329,6 +344,38 @@ label.button.ghost { background: transparent; color: var(--sand); border: 1.5px 
 .framer { position: relative; background-size: 100% 100%; background-color: #000; border-radius: 6px; overflow: hidden; touch-action: none; margin: 0 auto; }
 .framer-box { position: absolute; box-shadow: 0 0 0 9999px rgba(10,6,3,0.62); outline: 2px solid var(--sand); cursor: move; }
 .framer-box.unset { outline-style: dashed; }
+
+/* Editor: a container's inspector: the frame in miniature with each video in its place. */
+.cmap { position: relative; flex-shrink: 0; background: #000; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.cmap .ccell { position: absolute; padding: 0; min-width: 0; border: 0; border-radius: 0; background-color: #1d120a; background-repeat: no-repeat; cursor: pointer; opacity: 0.75; }
+.cmap .ccell:hover { filter: none; opacity: 1; }
+.cmap .ccell.on { opacity: 1; box-shadow: inset 0 0 0 3px var(--sand); }
+.cmap .cnum { position: absolute; left: 5px; top: 5px; width: 20px; height: 20px; border-radius: 50%; background: rgba(0,0,0,0.7); color: var(--bone); font-size: 11.5px; font-weight: 700; line-height: 20px; text-align: center; }
+.cmap .ccell.on .cnum { background: var(--sand); color: #1d120a; }
+.cmap .chear { position: absolute; right: 5px; top: 4px; font-size: 11px; text-shadow: 0 0 4px #000; }
+.cmap .cnone { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--steel); font-size: 12px; border: 2px dashed var(--line); border-radius: 6px; }
+.csel { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 8px; background: rgba(220,185,111,0.07); border: 1px solid var(--line); }
+/* A container's own window: the frame and its settings on the left, the footage to put in it on the right. */
+.modal.box { width: min(1560px, 100%); height: 100%; }
+.box-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 22px; }
+.box-left { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 4px; }
+.box-frame { display: flex; justify-content: center; }
+.box-under { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+.box-under .framer { margin: 0; }
+.box-right { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+.box-right .modal-body { flex: 1; }
+.box-head { font-weight: 700; font-size: 15px; color: var(--bone); }
+.modal .grid.box-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; align-items: start; }
+.box-grid .card.have { opacity: 0.6; cursor: default; }
+.box-grid .find-tick { width: auto; min-width: 24px; padding: 0 7px; border-radius: 12px; }
+.cmap.big { border-radius: 8px; }
+.cmap.big .ccell { overflow: hidden; opacity: 0.82; }
+.cmap.big .ccell.on, .cmap.big .ccell:hover { opacity: 1; }
+.cmap.big .ccell.on::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 4px var(--sand); pointer-events: none; }
+.cmap.big .cnum { left: 8px; top: 8px; width: 26px; height: 26px; line-height: 26px; font-size: 13.5px; z-index: 1; }
+.cmap.big .chear { right: 8px; top: 8px; font-size: 14px; z-index: 1; }
+.cmap .cname { position: absolute; left: 8px; right: 8px; bottom: 6px; z-index: 1; font-size: 12px; font-weight: 600; color: var(--bone); text-align: left; text-shadow: 0 1px 2px #000, 0 0 5px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmap.big .cnone { font-size: 14px; padding: 0 12%; text-align: center; }
 
 /* Editor: the top row (stacked over the main one). */
 .vrow.over { overflow: visible; background: repeating-linear-gradient(135deg, rgba(220,185,111,0.05) 0 8px, rgba(0,0,0,0.35) 8px 16px); }
@@ -472,6 +519,15 @@ mark.pulled { background: rgba(220,185,111,0.3); color: var(--bone); border-radi
 /* scripts from Google Docs (desk-docs.md) */
 .script-doc { max-height: 60vh; overflow-y: auto; padding: 4px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--ink); font-size: 15px; line-height: 1.55; }
 .md-heading { font-family: Cinzel, Georgia, serif; color: var(--sand); font-size: 15px; margin: 16px 0 4px; }
+.md-image { display: block; max-width: min(100%, 560px); border-radius: 6px; margin: 10px 0; }
+/* The write-up's stills from the video (docs/design/desk-writeup.md § 6): a card each, the frame over its words and its moment. */
+.still-card { width: 300px; display: flex; flex-direction: column; gap: 6px; }
+.still-frame { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 6px; overflow: hidden; }
+.still-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.still-frame .still-note { position: absolute; left: 6px; bottom: 6px; padding: 2px 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.72); font-size: 11px; }
+.still-time { display: flex; gap: 4px; align-items: center; }
+.still-time button { padding: 2px 6px; min-width: 0; }
+.still-time input { width: 64px; text-align: center; }
 .doc-picker { width: min(720px, 100%); }
 .doc-row { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: transparent; color: var(--bone); border: 1px solid transparent; border-radius: 8px; padding: 8px 10px; font-weight: 400; }
 .doc-row:hover, .doc-row.on { background: var(--panel); border-color: var(--line); filter: none; }
@@ -557,6 +613,30 @@ mark.pulled { background: rgba(220,185,111,0.3); color: var(--bone); border-radi
 .vrow.voice.off .vpiece { opacity: 0.45; }
 .vpiece.mute { opacity: 0.45; }
 .fpiece .fslide { position: absolute; left: 0; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgba(220,185,111,0.35) 0 4px, rgba(220,185,111,0) 4px 8px); border-right: 1px dashed var(--sand); pointer-events: none; }
+/* A text box or a picture on a video track: slimmer than footage (it's over it, not it). */
+.fpiece.gfx { top: 9px; bottom: 9px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(242,233,212,0.35); }
+.fpiece.gfx.text { background: linear-gradient(180deg, #5b3f86, #432c66); }
+.fpiece.gfx.image { background-color: #1d2f3a; background-size: auto 100%; background-repeat: repeat-x; }
+.fpiece.gfx .fname { bottom: auto; top: 50%; transform: translateY(-50%); max-width: calc(100% - 14px); font-size: 11.5px; }
+.fpiece.gfx .fname b { display: inline-block; min-width: 14px; padding: 0 3px; margin-right: 2px; border-radius: 3px; background: rgba(0,0,0,0.45); text-align: center; }
+.fpiece.gfx.on { box-shadow: inset 0 0 0 3px var(--sand); }
+/* …and over the preview: the picked one's outline, its corner handles, the lines it catches on. */
+.gfx-outline { position: absolute; z-index: 6; pointer-events: none; outline: 1.5px dashed var(--sand); outline-offset: 3px; cursor: move; }
+.gfx-handle { position: absolute; width: 12px; height: 12px; border-radius: 3px; background: var(--sand); box-shadow: 0 0 0 1.5px #1d120a; pointer-events: auto; }
+.gfx-guide { position: absolute; z-index: 6; pointer-events: none; background: #7fe0ff; }
+.gfx-guide.v { left: 50%; top: 0; bottom: 0; width: 1px; }
+.gfx-guide.h { top: 50%; left: 0; right: 0; height: 1px; }
+.gfx-panel textarea { font-size: 15px; line-height: 1.4; }
+.gfx-panel .sketch { width: 100%; max-height: 160px; object-fit: contain; background: rgba(0,0,0,0.3); border-radius: 8px; }
+.gfx-panel input[type="range"] { width: 100%; }
+.swatches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.swatches .swatch { width: 22px; height: 22px; min-width: 0; padding: 0; border-radius: 50%; border: 1px solid rgba(242,233,212,0.35); }
+.swatches .swatch.on { box-shadow: 0 0 0 2px #1d120a, 0 0 0 4px var(--sand); }
+.swatches input[type="color"] { width: 30px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; }
+.fpiece .fslide.fade { background: linear-gradient(to bottom right, rgba(220,185,111,0) 0 calc(50% - 0.5px), rgba(220,185,111,0.5) calc(50% + 0.5px) 100%); }
+.fpiece .fslide i { position: absolute; right: 5px; top: 3px; font-style: normal; font-size: 10px; font-weight: 600; color: var(--bone); text-shadow: 0 1px 2px #000, 0 0 4px #000; white-space: nowrap; }
+.seg.join-choice { gap: 6px; flex-wrap: wrap; }
+.seg.join-choice button.small { padding: 3px 10px; font-size: 12px; }
 .fpiece .fcut { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--bone); pointer-events: none; }
 .vrow.music { background: rgba(0,0,0,0.25); }
 .mpiece { position: absolute; top: 2px; bottom: 2px; border-radius: 4px; background: rgba(159,224,173,0.18); box-shadow: inset 0 0 0 1px rgba(159,224,173,0.5); color: var(--bone); font-size: 11.5px; line-height: 22px; padding: 0 8px; white-space: nowrap; overflow: hidden; cursor: grab; user-select: none; }

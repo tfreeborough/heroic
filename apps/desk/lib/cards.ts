@@ -74,7 +74,9 @@ export const makeSketch = async (g: GameConfig, script: Pick<Script, "id">, beat
  * chiaroscuro film still as a print, landscape. Glyphs grow where the
  * picture is WHITE, so the subject is carved out by light and the dark
  * builds as nothing. Beat pictures made it until 11-05 (a script with
- * pictures from then stays on it, pictureStyleOf); thumbnails still do.
+ * pictures from then stays on it, pictureStyleOf), and thumbnails until
+ * 11-30 whatever the script; they have a style of their own now
+ * (THUMB_PICTURE_STYLE).
  * New scripts are conté (CONTE_STYLE).
  */
 export const WOODCUT_STYLE =
@@ -124,8 +126,33 @@ export const CONTE_REF_STYLE =
 /** A beat picture's style text. A game can set its own in `script.ai.picture` (it wins over all of them). */
 export const pictureStyleText = (style: PictureStyle) => (style === "conte" ? CONTE_STYLE : style === "film" ? FILM_STYLE : WOODCUT_STYLE);
 
-/** Added after a thumbnail's prompt (docs/design/desk-thumbnails.md): it has to read at 168px. */
-export const THUMB_STYLE = "This is a YouTube thumbnail: ONE subject, close and huge, that reads instantly at a tiny size, no small details.";
+/**
+ * A thumbnail's picture style (Tom's pick from the 11-30 style rounds:
+ * "I quite like Low-poly 3D"): low-poly 3D, whatever style the video's own
+ * pictures are in. Two rounds of sixteen and fourteen styles drawn as real
+ * thumbnails showed that a solid, hard-lit form survives as glyphs at feed
+ * size and anything the image model draws as lines doesn't; low-poly's
+ * flat facets come out as clean blocks. The candidates and the rig are in
+ * apps/bits-promos/src/experiments/thumbnail/style-round.ts.
+ */
+export const THUMB_PICTURE_STYLE =
+  "A low-polygon 3D render in the style of a late-1990s video game: the subject built from a few dozen big flat-shaded polygons with hard facets, pale untextured surfaces, lit by one hard light so each facet is a clean flat tone, floating in a pure black void. No textures, no wireframe, no user interface. " +
+  "Black and white only, no colour. The background is pure black and the edges of the picture fall into black: nothing bright touches the border. " +
+  "No text, no letters, no numbers, no signature, no border, no frame. One single picture filling the frame: never a collage, grid, panels or a sheet of sketches.";
+
+/**
+ * Added after a thumbnail's prompt (docs/design/desk-thumbnails.md): it has
+ * to read at 168px, and the words always go on the left, so the subject
+ * sits on the right. Each sentence is there because a test picture failed
+ * without it (11-30): a room and its greys behind the subject turned to
+ * mud as glyphs; a busy scene only read once it was cut to the fewest
+ * shapes; hard side light cut faces in half; a sheet of paper seen edge-on
+ * all but vanished.
+ */
+export const THUMB_STYLE =
+  "This is a YouTube thumbnail: ONE subject, close and huge, that reads instantly at a tiny size, no small details. Stark and simple: the subject is lit bright, almost white, and everything round it is pure black. No background at all: no room, walls, windows, furniture or objects behind or beside the subject, only black. Hard contrast, bold simple masses of light and dark, very little mid-grey, no fine texture. " +
+  "Simplify it as far as it will go: the fewest, biggest shapes that still say what it is. No small parts, no pattern, no second object. A face is lit from the front so the whole face is bright, never half in shadow. An object is solid and bright and turned to face the camera, never seen edge-on. " +
+  "The subject sits in the right half of the frame. The left third of the frame is solid black, empty shadow with nothing in it.";
 
 /** A cast member's reference picture on disk, named as the prompt names them. */
 export type CastRefFile = { name: string; file: string };

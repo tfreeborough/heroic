@@ -4,12 +4,27 @@ import {
   type AudioClip,
   type CaptionStyle,
   type Card,
+  type Cell,
   type Clip,
+  type Graphic,
+  type Join,
   type PlacedWord,
   type Sequence,
   type Take,
+  CONTAINER_SECONDS,
+  MAX_CELLS,
   bankIdOf,
   bankSrc,
+  cellOf,
+  clipSources,
+  containClips,
+  containerOf,
+  putCell,
+  removeCell,
+  slipCell,
+  swapCells,
+  updateCell,
+  updateContainer,
   addAudioTrack,
   addMarker,
   addVideoTrack,
@@ -24,6 +39,11 @@ import {
   findAudio,
   findCard,
   findClip,
+  imageClipOf,
+  joinOf,
+  placeGraphic,
+  textClipOf,
+  updateGraphic,
   placeAudio,
   placeCard,
   placeVideo,
@@ -56,9 +76,12 @@ import { type Mic, type MicDevice, listMics, micPermission, micSupported, openMi
 import { TikTokOverlay } from "../TikTokOverlay";
 import type { AssetLite } from "../../lib/bank/types";
 import { type BankState, bank } from "../bank";
+import { ContainerEditor } from "./ContainerEditor";
 import { FootagePicker } from "./FootagePicker";
 import { Library, type Sketch } from "./Library";
-import { AudioClipPanel, CaptionsPanel, CardPanel, EditPanel, MusicPanel, ScriptPanel, VideoClipPanel, VoicePanel } from "./panels";
+import { AudioClipPanel, CaptionsPanel, CardPanel, ContainerPanel, EditPanel, GraphicPanel, MusicPanel, ScriptPanel, VideoClipPanel, VoicePanel } from "./panels";
+import { footageName } from "./footage";
+import { GraphicHandles } from "./GraphicHandles";
 import { type Context, type Focus, type Kind, type Picked, type RecState, Timeline } from "./Timeline";
 import { remember } from "./widgets";
 
@@ -77,6 +100,13 @@ import { remember } from "./widgets";
  * audio track, N turns snapping off and on, ⌘Z undoes. Everything saves
  * itself. Templates play the edit's file directly, so there is nothing to
  * encode.
+ *
+ * A container (+ Container in the library, or right-click a video track)
+ * is a clip that plays up to four videos at once, the frame shared between
+ * them. It opens in a window of its own (ContainerEditor.tsx: when it's
+ * added, on a double-click, or from the inspector) where its videos are
+ * picked and set; with one picked, footage clicked in the library goes
+ * into it too.
  */
 
 /**
@@ -159,6 +189,8 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
   const [fitting, setFitting] = useState(false);
   /** The footage picker is open. */
   const [finding, setFinding] = useState(false);
+  /** The container whose window is open, by clip id. */
+  const [boxOpen, setBoxOpen] = useState<string | null>(null);
   /** Still on screen: something that finishes after the editor's been left (a score being fitted) doesn't touch it. */
   const here = useRef(true);
   useEffect(() => {
@@ -672,8 +704,146 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
   /** One off the list. What's on the timeline stays on it. */
   const dropFromFootage = (id: string) => {
     const cur = snapRef.current;
-    if (!cur || cur.video.some((tr) => tr.clips.some((c) => c.src === bankSrc(id)))) return;
+    if (!cur || cur.video.some((tr) => tr.clips.some((c) => clipSources(c).includes(bankSrc(id))))) return;
     commit({ ...cur, bin: (cur.bin ?? []).filter((x) => x !== id) });
+  };
+
+  // ── text boxes and pictures (docs/design/desk-sequence-editor.md § Text boxes and pictures) ──
+  /** A graphic onto the timeline at `where` (or the playhead): on `track` if nothing's in its way there, else the first track above with room. It's picked, with its panel showing. */
+  const addGraphic = (clip: Clip, track: number, where?: number) => {
+    const cur = snapRef.current;
+    if (!cur) return;
+    const at = where ?? Math.max(0, tRef.current);
+    const placed = placeGraphic(cur, track, clip, at);
+    commit(placed.seq);
+    setPicked({ clips: [clip.id] });
+    setFocus({ kind: "video", track: placed.track });
+    pickTab("clip");
+    // Just inside it, past its fade in: at its very first frame it isn't there to see yet.
+    if (tRef.current < at + 0.3 || tRef.current > at + (clip.end - clip.start) - 0.3) seek(at + Math.min(0.3, (clip.end - clip.start) / 2));
+  };
+  const addText = (track: number, where?: number) => {
+    const clip = textClipOf();
+    addGraphic(clip, track, where);
+    // Straight to its words, all of them picked: type and the placeholder is gone.
+    setTimeout(() => {
+      const box = document.querySelector<HTMLTextAreaElement>("textarea.gfx-text");
+      box?.focus();
+      box?.select();
+    }, 60);
+  };
+  /** What the picture about to be chosen is for: a new clip (on a track, at a time), or another picture in a clip's place. */
+  const pictureFor = useRef<{ track: number; at?: number } | { replace: string }>({ track: 0 });
+  const pictureInput = useRef<HTMLInputElement>(null);
+  const choosePicture = (what: { track: number; at?: number } | { replace: string }) => {
+    pictureFor.current = what;
+    pictureInput.current?.click();
+  };
+  /** A picture chosen off this Mac: kept with the game's files, then onto the timeline (or into the clip it's replacing). */
+  const onPicture = async (file: File | undefined) => {
+    const cur = snapRef.current;
+    if (!file || !cur) return;
+    try {
+      const bitmap = await createImageBitmap(file).catch(() => null);
+      if (!bitmap) throw new Error("that file isn't a picture this can read (PNG, JPG or WebP)");
+      const aspect = bitmap.width / Math.max(1, bitmap.height);
+      bitmap.close();
+      const { src } = await api.sequencePicture(cur.id, file);
+      const what = pictureFor.current;
+      if ("replace" in what) {
+        const now = snapRef.current;
+        if (now && findClip(now, what.replace)?.clip.graphic) commit(updateVideo(now, what.replace, { src, aspect }));
+      } else addGraphic(imageClipOf(src, aspect), what.track, what.at);
+      setMsg("");
+    } catch (e) {
+      setMsg(`✖ ${(e as Error).message}`);
+    }
+  };
+  const patchGraphic = (clipId: string, patch: Partial<Graphic>, undoable = true) => {
+    const cur = snapRef.current;
+    if (cur) (undoable ? commit : setSnap)(updateGraphic(cur, clipId, patch));
+  };
+
+  // ── containers (docs/design/desk-sequence-editor.md § Containers) ──
+  /** A new, empty container on `track`: at `where`, or the playhead. It's picked, ready to be filled. */
+  const addContainer = (track: number, where?: number) => {
+    const cur = snapRef.current;
+    if (!cur) return;
+    const at = where ?? Math.max(0, tRef.current);
+    const box = containerOf(CONTAINER_SECONDS, at);
+    const next = placeVideo(cur, track, box, at);
+    commit(next);
+    setPicked({ clips: [box.id], cell: 0 });
+    setFocus({ kind: "video", track });
+    pickTab("clip");
+    seek(findClip(next, box.id)?.clip.at ?? at);
+    // Straight into its window: an empty container is only any use once footage is in it.
+    setBoxOpen(box.id);
+  };
+  /** A container's window opened: on `cell` (one of its videos, or the next free place), else on what's picked in it, else ready for the next video. */
+  const openContainer = (clipId: string, cell?: number) => {
+    const cur = snapRef.current;
+    const here = cur ? findClip(cur, clipId) : undefined;
+    const box = here?.clip.container;
+    if (!here || !box || recRef.current.state !== "idle") return;
+    pause();
+    const wasPicked = picked.clips.length === 1 && picked.clips[0] === clipId ? picked.cell : undefined;
+    const at = cell ?? wasPicked ?? box.cells.length;
+    setPicked({ clips: [clipId], cell: Math.max(0, Math.min(at, box.cells.length, MAX_CELLS - 1)) });
+    setFocus({ kind: "video", track: here.track });
+    setBoxOpen(clipId);
+  };
+  /** Footage as a video for a container: `ref` is a banked video's `src`, or (an edit from before the bank) a recording's file name or `src`. */
+  const cellFor = (ref: string, muted: boolean): { cell: Omit<Cell, "from">; asset?: string } | undefined => {
+    const bid = bankIdOf(ref);
+    const asset = bid ? assetOf.get(bid) : undefined;
+    if (asset) return { cell: cellOf(bankSrc(asset.id), asset.facts, { muted }), asset: asset.id };
+    const c = bid ? undefined : clips.find((x) => x.file === ref || `${game.footagePublic}/${x.file}` === ref);
+    return c ? { cell: cellOf(`${game.footagePublic}/${c.file}`, c.facts, { crop: cropBox(c.cropTop, c.cropBottom), muted }) } : undefined;
+  };
+  /** Footage into a container: in place `index` (instead of what's there), or the next free place. */
+  const putInContainer = (clipId: string, ref: string, index?: number) => {
+    const cur = snapRef.current;
+    const here = cur ? findClip(cur, clipId) : undefined;
+    const box = here?.clip.container;
+    if (!cur || !here || !box) return;
+    const i = Math.min(index ?? box.cells.length, box.cells.length);
+    if (i >= MAX_CELLS) return setMsg("A container holds four videos. Pick one of them and choose other footage for its place.");
+    const old = box.cells[i];
+    // The first video in is the one that's heard; the rest go in silent (two recordings' sound at once is mud). One put in another's place keeps that place's sound.
+    const made = cellFor(ref, old ? Boolean(old.muted) : box.cells.length > 0);
+    if (!made) return;
+    const before = here.clip.end - here.clip.start;
+    const placed = putCell(cur, clipId, i, { ...made.cell, ...(old?.volume !== undefined ? { volume: old.volume } : {}) });
+    const next = made.asset ? { ...placed, bin: listed(placed, [made.asset]) } : placed;
+    commit(next);
+    const after = findClip(next, clipId)!.clip;
+    const count = after.container!.cells.length;
+    // A new one in: on to the next free place, so clicking footage one after another fills the container.
+    setPicked({ clips: [clipId], cell: old || count >= MAX_CELLS ? i : count });
+    const seconds = after.end - after.start;
+    setMsg(seconds < before - 0.01 ? `The container is ${fmtSeconds(seconds)} long now: that's all there is of ${footageName(game, made.cell.src, assetNames)}, and everything in it ends together.` : "");
+  };
+  /** A change to the picked container that isn't a move: `f` is one of the package's edits. `undoable` false: part of a run (a slider) that a checkpoint already covers. */
+  const editContainer = (f: (cur: Sequence) => Sequence, undoable = true) => {
+    const cur = snapRef.current;
+    if (!cur) return;
+    const next = f(cur);
+    if (next !== cur) (undoable ? commit : setSnap)(next);
+  };
+  /** The picked video clips (two to four of them) become one container, showing them all at once. */
+  const contain = () => {
+    const cur = snapRef.current;
+    const made = cur ? containClips(cur, picked.clips) : undefined;
+    if (!cur || !made) return;
+    commit(made.seq);
+    setPicked({ clips: [made.id] });
+    const at = findClip(made.seq, made.id);
+    if (at) {
+      setFocus({ kind: "video", track: at.track });
+      seek(at.clip.at);
+    }
+    pickTab("clip");
   };
   /** A take already in the edit, as a whole clip again, on `track` at `where` (or the playhead). */
   const addTake = (take: number, track: number, where?: number) => {
@@ -852,6 +1022,11 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
       setMsg(`✖ ${(e as Error).message}`);
     }
   };
+  /** What every overlap on a track plays as in this edit. */
+  const setJoin = (join: Join) => {
+    const cur = snapRef.current;
+    if (cur && joinOf(cur) !== join) commit({ ...cur, join });
+  };
   const patchClip = (clipId: string, patch: Partial<Clip>, undoable = true) => {
     const cur = snapRef.current;
     if (cur) (undoable ? commit : setSnap)(updateVideo(cur, clipId, patch));
@@ -893,8 +1068,8 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
       if (e.key === " " && !typing(e.target)) e.preventDefault();
     };
     const onKey = (e: KeyboardEvent) => {
-      // The footage picker has the keys while it's open (it closes itself on Escape).
-      if (typing(e.target) || busy || finding) return;
+      // The footage picker has the keys while it's open (it closes itself on Escape); so does a container's window.
+      if (typing(e.target) || busy || finding || boxOpen) return;
       const r = recRef.current.state;
       if (r === "on" || r === "count") {
         if (e.key === " " || e.key === "r" || e.key === "R" || e.key === "Escape") {
@@ -939,7 +1114,12 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
   });
 
   /** This edit's footage: the banked videos picked for it, then any on the timeline that somehow aren't listed. */
-  const footageIds = useMemo(() => (seq ? [...new Set([...(seq.bin ?? []), ...seq.video.flatMap((tr) => tr.clips.flatMap((c) => bankIdOf(c.src) ?? []))])] : []), [seq]);
+  const footageIds = useMemo(() => (seq ? [...new Set([...(seq.bin ?? []), ...seq.video.flatMap((tr) => tr.clips.flatMap((c) => clipSources(c).flatMap((src) => bankIdOf(src) ?? [])))])] : []), [seq]);
+  /** This Mac's recordings the edit already uses (an edit from before the bank): a container can be filled from them too. */
+  const olderClips = useMemo(() => {
+    const used = new Set(seq?.video.flatMap((tr) => tr.clips.flatMap(clipSources)) ?? []);
+    return clips.filter((c) => !c.path && !c.file.startsWith("seq:") && used.has(`${game.footagePublic}/${c.file}`));
+  }, [seq, clips, game.footagePublic]);
   const heard = useMemo(() => (seq ? audioPieces(seq) : []), [seq]);
   const words: PlacedWord[] = useMemo(() => (seq ? placedWords({ takes: seq.takes, captionNudgeMs: seq.voice.captionNudgeMs }, heard, { hidden: true }) : []), [seq, heard]);
 
@@ -950,7 +1130,7 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
   const locked = recording || busy;
   const spoken = heard.reduce((s, p) => s + (p.end - p.start), 0);
   const clipCount = seq.video.reduce((n, tr) => n + tr.clips.length, 0);
-  const sources = new Set(seq.video.flatMap((tr) => tr.clips.map((c) => c.src))).size;
+  const sources = new Set(seq.video.flatMap((tr) => tr.clips.flatMap(clipSources))).size;
   const size = game.formats[shape] ?? { width: 1080, height: 1920, label: "" };
   // The player, as big as fits the stage.
   const fit = Math.max(0.01, Math.min(Math.max(0, stageSize.w - 8) / size.width, Math.max(0, stageSize.h - 8) / size.height));
@@ -962,6 +1142,16 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
   const vsel = one ? findClip(seq, one) : undefined;
   const asel = one && !vsel ? findAudio(seq, one) : undefined;
   const csel = one && !vsel && !asel ? findCard(seq, one) : undefined;
+  // A container on its own: the place in it that's picked (an empty one is waiting for its first video).
+  const boxsel = vsel?.clip.container ? vsel : undefined;
+  // A text box or a picture on its own.
+  const gsel = vsel?.clip.graphic ? vsel : undefined;
+  // The container whose window is open (gone if an undo took the container away), and the place picked in it.
+  const opened = boxOpen ? findClip(seq, boxOpen) : undefined;
+  const openBox = opened?.clip.container ? opened : undefined;
+  const openCell = openBox ? Math.max(0, Math.min(picked.clips.length === 1 && picked.clips[0] === openBox.clip.id && picked.cell !== undefined ? picked.cell : openBox.clip.container!.cells.length, openBox.clip.container!.cells.length, MAX_CELLS - 1)) : 0;
+  // The picked video clips that could become one container.
+  const containable = picked.clips.flatMap((cid) => findClip(seq, cid) ?? []).filter((f) => !f.clip.container && !f.clip.graphic).length;
   const stacks = stackIntervals(seq);
   // A covering cut never splits the frame, so there's no stacked framing to set.
   const stackable = Boolean(seq.layers !== "cover" && vsel && stacks.some((s) => s.start < clipEnd(vsel.clip) && s.end > vsel.clip.at));
@@ -970,7 +1160,7 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
   const pickedTake = asel ? asel.clip.take : picked.word ? picked.word.take : undefined;
 
   const focusLabel = focus.kind === "video" ? `V${focus.track + 1}` : focus.kind === "audio" ? `A${focus.track + 1}` : "cards";
-  const inspectorTitle = vsel ? `Clip on V${vsel.track + 1}` : asel ? `Voice on A${asel.track + 1}` : csel ? (csel.card.kind === "text" ? "A text card" : csel.card.kind === "image" ? "A picture" : csel.card.kind === "build" ? "A glyph picture" : csel.card.kind === "chapter" ? "A chapter" : "A b-roll slot") : picked.clips.length > 1 ? `${picked.clips.length} clips selected` : picked.word ? "A word" : picked.marker ? "A marker" : "Nothing selected";
+  const inspectorTitle = gsel ? `${gsel.clip.graphic!.kind === "text" ? "Text box" : "Picture"} on V${gsel.track + 1}` : boxsel ? `Container on V${boxsel.track + 1}` : vsel ? `Clip on V${vsel.track + 1}` : asel ? `Voice on A${asel.track + 1}` : csel ? (csel.card.kind === "text" ? "A text card" : csel.card.kind === "image" ? "A picture" : csel.card.kind === "build" ? "A glyph picture" : csel.card.kind === "chapter" ? "A chapter" : "A b-roll slot") : picked.clips.length > 1 ? `${picked.clips.length} clips selected` : picked.word ? "A word" : picked.marker ? "A marker" : "Nothing selected";
 
   return (
     <div className="editor" onClick={() => setMenu(null)}>
@@ -1005,7 +1195,11 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
           game={game}
           footage={footageIds.flatMap((id) => assetOf.get(id) ?? [])}
           gone={bankState?.ready ? footageIds.filter((id) => !assetOf.has(id)) : []}
-          onAddFootage={(f) => addFootage(f, focus.kind === "video" ? focus.track : 0)}
+          onAddFootage={(f) => (boxsel ? putInContainer(boxsel.clip.id, f) : addFootage(f, focus.kind === "video" ? focus.track : 0))}
+          into={boxsel ? { place: Math.min(boxsel.clip.container!.cells.length + 1, MAX_CELLS), full: boxsel.clip.container!.cells.length >= MAX_CELLS } : undefined}
+          onAddContainer={() => addContainer(focus.kind === "video" ? focus.track : 0)}
+          onAddText={() => addText(focus.kind === "video" ? focus.track : 0)}
+          onAddPicture={() => choosePicture({ track: focus.kind === "video" ? focus.track : 0 })}
           onDrop={dropFromFootage}
           onFind={() => {
             pause();
@@ -1043,10 +1237,37 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
             </div>
             <span className="small muted">{size.width}×{size.height}</span>
           </div>
+          <input
+            ref={pictureInput}
+            type="file"
+            accept="image/png,image/jpeg,image/webp"
+            style={{ display: "none" }}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              void onPicture(file);
+            }}
+          />
           <div ref={stageBox} className="stage-box">
             <div ref={stage} className="stage-player" style={{ width: playerW, height: playerH }} onClick={(e) => !locked && (playing ? pause() : play(e))}>
               <Player ref={player} component={shows.component} inputProps={inputProps} durationInFrames={frames} fps={FPS} compositionWidth={size.width} compositionHeight={size.height} style={{ width: playerW, height: playerH }} />
               {overlay && shape === "vertical" ? <TikTokOverlay /> : null}
+              <GraphicHandles
+                host={stage}
+                seq={seq}
+                selected={gsel?.clip.id}
+                locked={locked}
+                onPick={(id) => {
+                  const here = findClip(seq, id);
+                  if (!here) return;
+                  pause();
+                  setPicked({ clips: [id] });
+                  setFocus({ kind: "video", track: here.track });
+                  pickTab("clip");
+                }}
+                onCheckpoint={checkpoint}
+                onPatch={(id, p) => patchGraphic(id, p, false)}
+              />
               {rec.state === "count" ? <div className="countin">{rec.n}</div> : null}
               {rec.state === "on" ? <div className="recdot">● REC {fmtSeconds(Math.max(0, t - rec.at))}</div> : null}
             </div>
@@ -1085,7 +1306,11 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
           <div className="insp-body">
             {tab === "clip" ? <h3>{inspectorTitle}</h3> : null}
             {tab === "clip" ? (
-              vsel ? (
+              gsel ? (
+                <GraphicPanel api={api} track={gsel.track} clip={gsel.clip} locked={locked} onCheckpoint={checkpoint} onPatch={(p, u) => patchGraphic(gsel.clip.id, p, u)} onReplace={() => choosePicture({ replace: gsel.clip.id })} />
+              ) : boxsel ? (
+                <ContainerPanel game={game} api={api} names={assetNames} track={boxsel.track} clip={boxsel.clip} shape={shape} cell={picked.cell} locked={locked} onOpen={(cell) => openContainer(boxsel.clip.id, cell)} seq={seq} timed={vtimed} onJoin={setJoin} />
+              ) : vsel ? (
                 <VideoClipPanel
                   game={game}
                   api={api}
@@ -1101,6 +1326,7 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
                   locked={locked}
                   onFrameMode={setFrameMode}
                   onCheckpoint={checkpoint}
+                  onJoin={setJoin}
                   onPatch={(p, u) => patchClip(vsel.clip.id, p, u)}
                   onPatchAll={(f) => {
                     const cur = snapRef.current;
@@ -1118,7 +1344,7 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
               ) : picked.marker ? (
                 <div className="small muted">Drag it along the ruler to move it; Delete removes it. A list clip lands one item on each marker.</div>
               ) : (
-                <div className="small muted">Click a clip on the timeline to frame it, shave it or set its sound. Shift-click to pick several and drag them together. {seq.layers === "cover" ? "Drag a clip onto a higher track and it covers whatever is under it while it plays; overlap two clips on one track for a crossfade." : "Drag a clip onto another track; where two tracks have picture they share the frame (code on top, gameplay underneath)."}</div>
+                <div className="small muted">Click a clip on the timeline to frame it, shave it or set its sound. Shift-click to pick several and drag them together. + Text and + Picture in the library put a text box or a picture over the footage. To show two to four videos at once, add a container (+ Container in the library): it opens a window to pick them in. {seq.layers === "cover" ? "Drag a clip onto a higher track and it covers whatever is under it while it plays; overlap two clips on one track for a crossfade." : "Drag a clip onto another track; where two tracks have picture they share the frame (code on top, gameplay underneath)."}</div>
               )
             ) : null}
             {tab === "voice" ? (
@@ -1188,6 +1414,8 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
                 name={name}
                 note={note}
                 slide={seq.slide}
+                join={joinOf(seq)}
+                onJoin={setJoin}
                 locked={locked}
                 onName={setName}
                 onNote={setNote}
@@ -1271,13 +1499,65 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
             onDropFootage={(file, track, at) => addFootage(file, track, at)}
             onDropTake={(take, track, at) => addTake(take, track, at)}
             onDropCard={(card, at) => addCard(card, at)}
+            onDropContainer={(track, at) => addContainer(track, at)}
+            onDropText={(track, at) => addText(track, at)}
+            onDropInto={(file, clip) => putInContainer(clip, file)}
+            onOpenClip={(clip) => {
+              if (!findClip(seq, clip)?.clip.graphic) return openContainer(clip);
+              // A text box: to its words.
+              pickTab("clip");
+              setTimeout(() => document.querySelector<HTMLTextAreaElement>("textarea.gfx-text")?.focus(), 60);
+            }}
             onMusic={() => pickTab("music")}
           />
         </div>
         <div className="tl-help small muted">
-          Click or drag the ruler to move the playhead · wheel zooms · click a clip, <b>shift-click</b> for several · drag to move (together), edges to trim · drag the music to bring it in later · 🔊 on a clip or a track name silences it · cards row: text and sketches over the footage · <b>S</b> split · <b>Delete</b> leaves the gap · <b>M</b> marker · <b>N</b> snap · <b>R</b> record onto A{recordTrack() + 1} · double-click a word to fix it · <b>⌘Z</b> undo
+          Click or drag the ruler to move the playhead · wheel zooms · click a clip, <b>shift-click</b> for several · drag to move (together), edges to trim · drag the music to bring it in later · 🔊 on a clip or a track name silences it · cards row: text and sketches over the footage · a container plays several videos at once: double-click it to choose them · <b>S</b> split · <b>Delete</b> leaves the gap · <b>M</b> marker · <b>N</b> snap · <b>R</b> record onto A{recordTrack() + 1} · double-click a word to fix it · <b>⌘Z</b> undo
         </div>
       </div>
+
+      {openBox ? (
+        <ContainerEditor
+          game={game}
+          api={api}
+          names={assetNames}
+          track={openBox.track}
+          clip={openBox.clip}
+          shape={shape}
+          cell={openCell}
+          footage={footageIds.flatMap((fid) => assetOf.get(fid) ?? [])}
+          older={olderClips}
+          locked={locked}
+          canUndo={history.current.length > 0}
+          covered={finding}
+          onCell={(cell) => setPicked({ clips: [openBox.clip.id], cell })}
+          onCheckpoint={checkpoint}
+          onPatch={(p, u) => patchClip(openBox.clip.id, p, u)}
+          onOptions={(p, u) => editContainer((cur) => updateContainer(cur, openBox.clip.id, p), u)}
+          onPut={(cell, ref) => putInContainer(openBox.clip.id, ref, cell)}
+          onSlip={(cell, from) => editContainer((cur) => slipCell(cur, openBox.clip.id, cell, from), false)}
+          onPatchCell={(cell, p, u) => editContainer((cur) => updateCell(cur, openBox.clip.id, cell, p), u)}
+          onSwap={(a, b) => {
+            editContainer((cur) => swapCells(cur, openBox.clip.id, a, b));
+            setPicked({ clips: [openBox.clip.id], cell: b });
+          }}
+          onRemove={(cell) => {
+            editContainer((cur) => removeCell(cur, openBox.clip.id, cell));
+            setPicked({ clips: [openBox.clip.id], cell: Math.max(0, openBox.clip.container!.cells.length - 1) });
+          }}
+          onFind={() => {
+            loadBank();
+            setFinding(true);
+          }}
+          onUndo={undo}
+          onClose={() => {
+            setBoxOpen(null);
+            // Still picked when its window shuts (an undo inside lets go of everything), so the inspector is on it.
+            setPicked((p) => (p.clips.length === 1 && p.clips[0] === openBox.clip.id ? p : { clips: [openBox.clip.id] }));
+            pickTab("clip");
+          }}
+        />
+      ) : null}
 
       {finding ? (
         <FootagePicker
@@ -1308,6 +1588,50 @@ export const Editor: React.FC<{ game: GameInfo; api: GameApi; id: string }> = ({
               }}
             >
               Split {menu.kind === "video" ? `V${menu.track + 1}` : menu.kind === "audio" ? `A${menu.track + 1}` : "the card"} here
+            </button>
+          ) : null}
+          {menu.kind === "video" ? (
+            <button
+              onClick={() => {
+                addContainer(menu.track, menu.at);
+                setMenu(null);
+              }}
+              title="A clip that plays up to four videos at once, the frame shared between them"
+            >
+              Add a container here
+            </button>
+          ) : null}
+          {menu.kind === "video" ? (
+            <button
+              onClick={() => {
+                addText(menu.track, menu.at);
+                setMenu(null);
+              }}
+              title="Any words, over the footage, from here: on this track if nothing's in the way, else the next one up"
+            >
+              Add a text box here
+            </button>
+          ) : null}
+          {menu.kind === "video" ? (
+            <button
+              onClick={() => {
+                choosePicture({ track: menu.track, at: menu.at });
+                setMenu(null);
+              }}
+              title="A picture off this Mac, over the footage, from here"
+            >
+              Add a picture here…
+            </button>
+          ) : null}
+          {containable >= 2 && containable <= MAX_CELLS && containable === picked.clips.length ? (
+            <button
+              onClick={() => {
+                contain();
+                setMenu(null);
+              }}
+              title="One clip that plays them all at once, the frame shared between them: where the first of them is, as long as the shortest"
+            >
+              Show these {containable} at once (a container)
             </button>
           ) : null}
           {menu.kind === "overlay" ? (

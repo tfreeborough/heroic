@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type GameApi, fmtDate } from "./api";
-import type { DocEntry, DocTab } from "../lib/doc";
+import { type DocEntry, type DocTab, docLink } from "../lib/doc";
 
 /**
  * The Google Docs in the game's Video Scripts folder and any extra folders it
@@ -9,6 +9,12 @@ import type { DocEntry, DocTab } from "../lib/doc";
  *
  * A Doc with tabs (a version of the script in each) asks which tab before it's
  * pulled; a Doc with one tab goes straight through.
+ *
+ * Drive can take a minute to list the folders (rclone's shared login is
+ * rationed), so the server hands back the list it last had when Drive is slow
+ * and this asks again behind it. A Doc's link pasted into the search box skips
+ * the list altogether: that Doc is pulled by its id, on the link's tab if it
+ * names one, whether or not it's in the scripts folders.
  */
 export const DocPicker: React.FC<{ api: GameApi; current?: string; currentTab?: string; onPick: (doc: DocEntry, tab?: DocTab) => void; onClose: () => void }> = ({ api, current, currentTab, onPick, onClose }) => {
   const [docs, setDocs] = useState<DocEntry[] | null>(null);
@@ -16,30 +22,55 @@ export const DocPicker: React.FC<{ api: GameApi; current?: string; currentTab?: 
   const [q, setQ] = useState("");
   /** The Doc that's been clicked, while its tabs are looked up (`tabs` null) and then chosen from. */
   const [chosen, setChosen] = useState<{ doc: DocEntry; tabs: DocTab[] | null; err?: string } | null>(null);
+  /** The list on show is an older one: Drive hadn't answered in time, and is being asked again behind it. */
+  const [checking, setChecking] = useState(false);
+  /** The newest ask: an older one that lands late is dropped. */
+  const asks = useRef(0);
   const load = useCallback(
     (fresh: boolean) => {
+      const mine = ++asks.current;
       setErr("");
+      setChecking(false);
       void api
         .docs(fresh)
-        .then((r) => setDocs(r.docs))
-        .catch((e: Error) => (setErr(e.message), setDocs([])));
+        .then((r) => {
+          if (asks.current !== mine) return;
+          setDocs(r.docs);
+          if (!r.stale) return;
+          // Wait for Drive behind the list that's showing; if it fails, the older list stays.
+          setChecking(true);
+          void api
+            .docs(true)
+            .then((now) => asks.current === mine && setDocs(now.docs))
+            .catch(() => {})
+            .finally(() => asks.current === mine && setChecking(false));
+        })
+        .catch((e: Error) => asks.current === mine && (setErr(e.message), setDocs([])));
     },
     [api],
   );
-  useEffect(() => load(false), [load]);
+  useEffect(() => {
+    load(false);
+    return () => void asks.current++;
+  }, [load]);
   /** The Doc whose tabs are being asked for: an answer for any other (he went back, or clicked another) is dropped. */
   const asked = useRef("");
-  const choose = (doc: DocEntry) => {
-    asked.current = doc.id;
-    setChosen({ doc, tabs: null });
+  /** `wantTab`: the tab a pasted link is on. If the Doc still has it, that's the pick and nothing is asked. */
+  const choose = (picked: DocEntry, wantTab?: string) => {
+    asked.current = picked.id;
+    setChosen({ doc: picked, tabs: null });
     void api
-      .docTabs(doc.id)
+      .docTabs(picked.id)
       .then((r) => {
-        if (asked.current !== doc.id) return;
-        if (r.tabs.length > 1) setChosen({ doc, tabs: r.tabs });
+        if (asked.current !== picked.id) return;
+        // Its name as Google has it now: a Doc from a pasted link comes with none.
+        const doc = { ...picked, name: r.name || picked.name || "Untitled Doc" };
+        const want = wantTab ? r.tabs.find((t) => t.id === wantTab) : undefined;
+        if (r.tabs.length > 1 && want) onPick(doc, want);
+        else if (r.tabs.length > 1) setChosen({ doc, tabs: r.tabs });
         else onPick(doc);
       })
-      .catch((e: Error) => asked.current === doc.id && setChosen({ doc, tabs: [], err: e.message }));
+      .catch((e: Error) => asked.current === picked.id && setChosen({ doc: picked, tabs: [], err: e.message }));
   };
   const back = () => {
     asked.current = "";
@@ -47,6 +78,9 @@ export const DocPicker: React.FC<{ api: GameApi; current?: string; currentTab?: 
   };
   // The setup line, when that's what's wrong: it's the part after the colon that starts "rclone config".
   const setup = /rclone config create .*/.exec(err)?.[0];
+  // A Doc's link in the search box: that Doc, straight from Google, listed here or not.
+  const link = docLink(q);
+  const linked: DocEntry | undefined = link ? ((docs ?? []).find((d) => d.id === link.id) ?? { id: link.id, name: "", path: "", modified: "" }) : undefined;
   const needle = q.trim().toLowerCase();
   // Where a Doc sits: the extra folder's name (if it's in one), then any subfolders.
   const where = (d: DocEntry) => [d.folder?.name, d.path.includes("/") ? d.path.slice(0, d.path.lastIndexOf("/")) : ""].filter(Boolean).join("/");
@@ -74,14 +108,14 @@ export const DocPicker: React.FC<{ api: GameApi; current?: string; currentTab?: 
         {chosen ? (
           <div className="modal-body stack" style={{ gap: 4 }}>
             <div className="small muted" style={{ marginBottom: 6 }}>
-              {chosen.doc.name}
+              {chosen.doc.name || "The Doc at that link"}
               {chosen.tabs?.length ? " has more than one tab. Only the one you pick is pulled, and Pull the latest keeps to it." : ""}
             </div>
             {chosen.tabs === null ? (
               <div className="muted small">Looking at its tabs…</div>
             ) : chosen.err ? (
               <div className="stack small" style={{ gap: 8 }}>
-                <div className="warn">Couldn't read this Doc's tabs: {chosen.err}</div>
+                <div className="warn">Couldn't open this Doc: {chosen.err}</div>
                 <div className="row" style={{ gap: 12 }}>
                   <button className="small" onClick={() => choose(chosen.doc)}>
                     Try again
@@ -101,9 +135,15 @@ export const DocPicker: React.FC<{ api: GameApi; current?: string; currentTab?: 
           </div>
         ) : (
           <>
-            <input type="text" value={q} onChange={(e) => setQ(e.target.value)} placeholder="search your scripts folders…" autoFocus />
+            <input type="text" value={q} onChange={(e) => setQ(e.target.value)} placeholder="search your scripts folders, or paste a Doc's link…" autoFocus />
             <div className="modal-body stack" style={{ gap: 4 }}>
-              {docs === null ? (
+              {checking && !linked ? <div className="small muted">Drive is slow to answer just now, so this is the list from earlier. Still checking for anything new: a Doc that's missing can be pulled by pasting its link above.</div> : null}
+              {linked && link ? (
+                <button className={`doc-row${linked.id === current ? " on" : ""}`} onClick={() => choose(linked, link.tab)}>
+                  <span className="first">{linked.name || "Pull the Doc at this link"}</span>
+                  <span className="small muted">{link.tab ? "the tab the link is on" : "from its link"}</span>
+                </button>
+              ) : docs === null ? (
                 <div className="muted small">Looking in Drive…</div>
               ) : err ? (
                 <div className="stack small" style={{ gap: 8 }}>

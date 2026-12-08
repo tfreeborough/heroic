@@ -13,6 +13,12 @@
  * move the playhead. Footage and takes dragged out of the library drop onto
  * a track at the time under the pointer.
  *
+ * A container (several videos at once: desk-sequence-editor.md §
+ * Containers) is one clip on its video track, drawn as a strip per video
+ * inside it. It moves, trims and splits like any clip; clicking one of its
+ * strips picks that video too, a double-click opens its window, and
+ * footage dropped on it goes inside.
+ *
  * The scale is pixels per second (`pps`) and only the zoom changes it: a
  * clip moved past the end makes the lane longer, not everything smaller.
  * The edits themselves are @heroic/voiceover's pure functions; this file
@@ -20,7 +26,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type * as React from "react";
-import { type AudioClip, type Card, type Clip, type PlacedWord, type Sequence, cardEnd, cardLabel, clipEnd, findAudio, findCard, findClip, moveAudio, moveCard, moveMarker, moveMusic, moveVideo, pieceEnd, pieceSeconds, shiftClips, snapPoints, snapTo, timeTrack, trimAudioEnd, trimAudioStart, trimCardEnd, trimCardStart, trimVideoEnd, trimVideoStart } from "@heroic/voiceover";
+import { type AudioClip, type Card, type Clip, type PlacedWord, type Sequence, type Timed, MAX_CELLS, cardEnd, cardLabel, cellStart, clipEnd, findAudio, findCard, findClip, graphicLabel, joinOf, moveAudio, moveCard, moveMarker, moveMusic, moveVideo, pieceEnd, pieceSeconds, shiftClips, snapPoints, snapTo, timeTrack, trimAudioEnd, trimAudioStart, trimCardEnd, trimCardStart, trimVideoEnd, trimVideoStart } from "@heroic/voiceover";
 import type { GameApi, GameInfo } from "../api";
 import { fmtSeconds } from "../api";
 import { footageName, stripUrl } from "./footage";
@@ -29,7 +35,8 @@ import { ROW, Wave, dragPayload, stem } from "./widgets";
 /** `overlay` is the one row of cards. */
 export type Kind = "video" | "audio" | "overlay";
 export type Focus = { kind: Kind; track: number };
-export type Picked = { clips: string[]; marker?: string; word?: { take: number; word: number } };
+/** `cell`: with one container picked, which of the videos inside it (its place, 0 first). */
+export type Picked = { clips: string[]; marker?: string; word?: { take: number; word: number }; cell?: number };
 export type Context = { kind: Kind | "ruler" | "music"; track: number; at: number; x: number; y: number };
 export type RecState = { state: "idle" } | { state: "count"; n: number; at: number; track: number } | { state: "on"; at: number; track: number } | { state: "saving" } | { state: "words" };
 
@@ -39,8 +46,8 @@ type Drag =
   | { on: "marker"; id: string; x0: number; at0: number; base: Sequence; moved: boolean }
   | { on: "music"; x0: number; at0: number; base: Sequence; moved: boolean };
 
-/** Something from the library held over a track. */
-type Ghost = { kind: Kind; track: number; at: number; seconds: number };
+/** Something from the library held over a track. `into`: footage held over a container with room, which it would go inside. */
+type Ghost = { kind: Kind; track: number; at: number; seconds: number; into?: string };
 
 /** How close (px) an edge has to come to snap. */
 const SNAP_PX = 10;
@@ -101,8 +108,16 @@ export const Timeline: React.FC<{
   onDropFootage: (file: string, track: number, at: number) => void;
   onDropTake: (take: number, track: number, at: number) => void;
   onDropCard: (card: Card, at: number) => void;
+  /** A new container dropped on a video track. */
+  onDropContainer: (track: number, at: number) => void;
+  /** A new text box dropped on a video track. */
+  onDropText: (track: number, at: number) => void;
+  /** Footage dropped on a container: it goes inside. */
+  onDropInto: (file: string, clip: string) => void;
+  /** A double-click on a container (open its window) or a text box (to its words). */
+  onOpenClip: (clip: string) => void;
   onMusic: () => void;
-}> = ({ game, api, names, seq, laneSeconds, total, t, playing, pps, ppsRange, locked, snap, picked, focus, rec, words, editing, peaks, musicSeconds, musicLead, onPps, onWidth, onSeek, onPause, onPick, onFocus, onLive, onDrop, onContext, onEditWord, onRetype, onAddVideoTrack, onAddAudioTrack, onToggleVideoTrack, onToggleAudioTrack, onMuteClip, onDropFootage, onDropTake, onDropCard, onMusic }) => {
+}> = ({ game, api, names, seq, laneSeconds, total, t, playing, pps, ppsRange, locked, snap, picked, focus, rec, words, editing, peaks, musicSeconds, musicLead, onPps, onWidth, onSeek, onPause, onPick, onFocus, onLive, onDrop, onContext, onEditWord, onRetype, onAddVideoTrack, onAddAudioTrack, onToggleVideoTrack, onToggleAudioTrack, onMuteClip, onDropFootage, onDropTake, onDropCard, onDropContainer, onDropText, onDropInto, onOpenClip, onMusic }) => {
   const scroller = useRef<HTMLDivElement>(null);
   const lane = useRef<HTMLDivElement>(null);
   const rows = useRef(new Map<string, HTMLDivElement>());
@@ -126,7 +141,7 @@ export const Timeline: React.FC<{
   const selected = new Set(picked.clips);
   const setGhost = (g: Ghost | null) => {
     const cur = ghostRef.current;
-    if (cur === g || (cur && g && cur.kind === g.kind && cur.track === g.track && Math.abs(cur.at - g.at) < 1e-6)) return;
+    if (cur === g || (cur && g && cur.kind === g.kind && cur.track === g.track && cur.into === g.into && Math.abs(cur.at - g.at) < 1e-6)) return;
     ghostRef.current = g;
     setGhostState(g);
   };
@@ -218,7 +233,8 @@ export const Timeline: React.FC<{
     onEditWord(null);
   };
   const onRowDown = (kind: Kind, track: number) => () => onFocus({ kind, track });
-  const onClipDown = (kind: Kind, track: number, id: string) => (e: React.MouseEvent) => {
+  /** `strips`: a container's piece, which is that many strips tall: the one under the pointer is picked with it. */
+  const onClipDown = (kind: Kind, track: number, id: string, strips = 0) => (e: React.MouseEvent) => {
     if (e.button !== 0 || !idle()) return;
     e.stopPropagation();
     onPause();
@@ -229,8 +245,11 @@ export const Timeline: React.FC<{
       onPick({ clips: selected.has(id) ? picked.clips.filter((x) => x !== id) : [...picked.clips, id] });
       return;
     }
+    const r = e.currentTarget.getBoundingClientRect();
+    const cell = strips ? Math.max(0, Math.min(strips - 1, Math.floor(((e.clientY - r.top) / Math.max(1, r.height)) * strips))) : undefined;
     const ids = selected.has(id) ? picked.clips : [id];
-    if (!selected.has(id)) onPick({ clips: [id] });
+    if (!selected.has(id)) onPick({ clips: [id], ...(cell !== undefined ? { cell } : {}) });
+    else if (ids.length === 1 && cell !== undefined && cell !== picked.cell) onPick({ clips: ids, cell });
     onSeek(timeAtX(e.clientX));
     drag.current = { on: "move", kind, ids, primary: id, x0: e.clientX, base: seqRef.current, moved: false, track };
   };
@@ -375,7 +394,7 @@ export const Timeline: React.FC<{
     const p = dragPayload.current;
     if (!p || locked) return;
     e.preventDefault();
-    const kind: Kind = p.kind === "footage" ? "video" : p.kind === "take" ? "audio" : "overlay";
+    const kind: Kind = p.kind === "footage" || p.kind === "container" || p.kind === "text" ? "video" : p.kind === "take" ? "audio" : "overlay";
     const track = trackAtY(kind, e.clientY);
     if (track === undefined) {
       e.dataTransfer.dropEffect = "none";
@@ -383,6 +402,9 @@ export const Timeline: React.FC<{
     }
     e.dataTransfer.dropEffect = "copy";
     const want = timeAtX(e.clientX);
+    // Footage held over a container that has room goes inside it.
+    const under = p.kind === "footage" ? seqRef.current.video[track]?.clips.find((c) => c.container && c.container.cells.length < MAX_CELLS && want >= c.at && want < clipEnd(c)) : undefined;
+    if (under) return setGhost({ kind, track, at: under.at, seconds: under.end - under.start, into: under.id });
     const at = snapTo(want, p.seconds, snapPoints(seqRef.current, [], tRef.current), reachFor(e.altKey));
     setGhost({ kind, track, at, seconds: p.seconds });
   };
@@ -395,15 +417,29 @@ export const Timeline: React.FC<{
     e.preventDefault();
     setGhost(null);
     if (!p || !g || locked) return;
-    if (p.kind === "footage") onDropFootage(p.file, g.track, g.at);
+    if (p.kind === "footage" && g.into) onDropInto(p.file, g.into);
+    else if (p.kind === "footage") onDropFootage(p.file, g.track, g.at);
+    else if (p.kind === "container") onDropContainer(g.track, g.at);
+    else if (p.kind === "text") onDropText(g.track, g.at);
     else if (p.kind === "take") onDropTake(p.take, g.track, g.at);
     else onDropCard(p.card, g.at);
   };
 
-  /** A clip's filmstrip: its recording's strip, sized so its slice lines up. Zoomed in, a denser one (in doubling steps) is layered over the coarse one. */
-  const stripOf = (c: Clip): string => {
+  /** How a video clip arrives on its track, drawn on its left: the overlap with the clip before as wide as it is long (a hatch for a slide, a ramp for a fade), or the line of a hard cut. */
+  const fadeJoin = joinOf(seq) === "fade";
+  const joinMarks = (tm: Timed) =>
+    tm.arrive === "slide" ? (
+      <span className={`fslide${fadeJoin ? " fade" : ""}`} style={{ width: px(tm.overlap) }}>
+        {px(tm.overlap) > 44 ? <i>{fadeJoin ? "fade" : "slide"} {tm.overlap.toFixed(1)}s</i> : null}
+      </span>
+    ) : tm.arrive === "cut" ? (
+      <span className="fcut" />
+    ) : null;
+
+  /** A clip's filmstrip: its recording's strip, sized so its slice lines up. Zoomed in, a denser one (in doubling steps) is layered over the coarse one. `height`: how tall it's drawn (a container's strips are shorter, so they take more pictures across). */
+  const stripOf = (c: Pick<Clip, "src" | "sourceSeconds" | "aspect">, height = ROW.video): string => {
     const coarse = Math.max(24, Math.min(96, Math.ceil(c.sourceSeconds / 0.75)));
-    const want = Math.ceil((c.sourceSeconds * pxPerSec) / (ROW.video * Math.min(4, c.aspect)));
+    const want = Math.ceil((c.sourceSeconds * pxPerSec) / (height * Math.min(4, c.aspect)));
     const dense = Math.min(1024, 2 ** Math.ceil(Math.log2(Math.max(1, want))));
     return [...(dense > coarse ? [dense] : []), coarse].map((n) => `url("${stripUrl(api, game, c.src, n)}")`).join(", ");
   };
@@ -536,24 +572,79 @@ export const Timeline: React.FC<{
               <div key={track.id} ref={setRow(`v${i}`)} className={`vrow clip${i > 0 ? " upper" : ""}${track.muted ? " off" : ""}`} style={{ height: ROW.video }} onMouseDown={onRowDown("video", i)} onContextMenu={onMenu("video", i)}>
                 {clips.map((c, k) => {
                   const tm = timed[k]!;
+                  const gfx = c.graphic;
+                  if (gfx) {
+                    // A text box or a picture: a slim piece (it's over the footage, not footage), named by its words or showing its picture.
+                    const words = gfx.kind === "text";
+                    return (
+                      <div
+                        key={c.id}
+                        className={`fpiece gfx ${gfx.kind}${selected.has(c.id) ? " on" : ""}`}
+                        style={{ left: px(c.at), width: px(c.end - c.start), ...(words ? {} : { backgroundImage: `url("${api.publicUrl(c.src)}")` }) }}
+                        title={`${words ? `A text box: “${graphicLabel(c)}”` : `A picture: ${graphicLabel(c)}`} · ${fmtSeconds(c.end - c.start)} long, at ${fmtSeconds(c.at)}. Over the footage on every track. Drag to move it, its edges for how long it shows; drag it in the preview to put it where you want it${words ? "; double-click to change the words" : ""}.`}
+                        onMouseDown={onClipDown("video", i, c.id)}
+                        onDoubleClick={(e) => {
+                          e.stopPropagation();
+                          if (idle()) onOpenClip(c.id);
+                        }}
+                      >
+                        <span className="fname">
+                          <b>{words ? "T" : "▣"}</b> {graphicLabel(c)}
+                        </span>
+                        <div className="edge l" onMouseDown={onEdgeDown("video", i, c.id, "start")} />
+                        <div className="edge r" onMouseDown={onEdgeDown("video", i, c.id, "end")} />
+                      </div>
+                    );
+                  }
+                  const box = c.container;
+                  if (box) {
+                    // A container: a strip per video inside it, top to bottom in their order.
+                    const n = box.cells.length;
+                    const on = selected.has(c.id);
+                    return (
+                      <div
+                        key={c.id}
+                        className={`fpiece box${on ? " on" : ""}${c.muted ? " mute" : ""}${n ? "" : " empty"}${ghost?.into === c.id ? " drop" : ""}`}
+                        style={{ left: px(c.at), width: px(c.end - c.start) }}
+                        title={`A container${n ? ` of ${n}: ${box.cells.map((x) => footageName(game, x.src, names)).join(", ")}` : " with nothing in it yet"} · ${fmtSeconds(c.end - c.start)} long, at ${fmtSeconds(c.at)}${c.muted ? " · silenced" : ""}. Double-click it to choose what's inside${n < MAX_CELLS ? ", or drag footage onto it" : ""}. It moves, trims and splits like any clip; over the end of the clip before, it ${fadeJoin ? "fades" : "slides"} in for as long as they overlap.`}
+                        onMouseDown={onClipDown("video", i, c.id, n)}
+                        onDoubleClick={(e) => {
+                          e.stopPropagation();
+                          if (idle()) onOpenClip(c.id);
+                        }}
+                      >
+                        {box.cells.map((x, j) => (
+                          <div
+                            key={j}
+                            className={`fstrip${on && picked.clips.length === 1 && picked.cell === j ? " on" : ""}${x.muted ? " mute" : ""}`}
+                            style={{ top: `${(j / n) * 100}%`, height: `${100 / n}%`, backgroundImage: stripOf(x, ROW.video / n), backgroundSize: `${x.sourceSeconds * pxPerSec}px 100%`, backgroundPosition: `${-cellStart(c, x) * pxPerSec}px 0` }}
+                          />
+                        ))}
+                        <span className="fname">▦ {n ? `${n} at once` : "empty container"}</span>
+                        {muteButton("video", c.id, Boolean(c.muted), Boolean(track.muted), c.volume)}
+                        {joinMarks(tm)}
+                        <div className="edge l" onMouseDown={onEdgeDown("video", i, c.id, "start")} />
+                        <div className="edge r" onMouseDown={onEdgeDown("video", i, c.id, "end")} />
+                      </div>
+                    );
+                  }
                   return (
                     <div
                       key={c.id}
                       className={`fpiece${selected.has(c.id) ? " on" : ""}${c.muted ? " mute" : ""}`}
                       style={{ left: px(c.at), width: px(c.end - c.start), backgroundImage: stripOf(c), backgroundSize: `${c.sourceSeconds * pxPerSec}px 100%`, backgroundPosition: `${-c.start * pxPerSec}px 0` }}
-                      title={`${footageName(game, c.src, names)} · ${fmtSeconds(c.start)} → ${fmtSeconds(c.end)} of the recording, at ${fmtSeconds(c.at)}${c.muted ? " · silenced" : ""}. Drag to move it (shift-click to select several), its edges to take more or less.`}
+                      title={`${footageName(game, c.src, names)} · ${fmtSeconds(c.start)} → ${fmtSeconds(c.end)} of the recording, at ${fmtSeconds(c.at)}${c.muted ? " · silenced" : ""}. Drag to move it (shift-click to select several), its edges to take more or less. Over the end of the clip before, it ${fadeJoin ? "fades" : "slides"} in for as long as they overlap.`}
                       onMouseDown={onClipDown("video", i, c.id)}
                     >
                       <span className="fname">{footageName(game, c.src, names)}</span>
                       {muteButton("video", c.id, Boolean(c.muted), Boolean(track.muted), c.volume)}
-                      {tm.arrive === "slide" ? <span className="fslide" style={{ width: `${(tm.overlap / (c.end - c.start)) * 100}%` }} title={`Slides in over ${tm.overlap.toFixed(2)}s`} /> : null}
-                      {tm.arrive === "cut" ? <span className="fcut" title={seq.layers === "cover" ? "A hard cut (the clips touch). Drag it over the clip before for a crossfade." : "A hard cut (the clips touch). Drag it over the clip before for a slide."} /> : null}
+                      {joinMarks(tm)}
                       <div className="edge l" onMouseDown={onEdgeDown("video", i, c.id, "start")} />
                       <div className="edge r" onMouseDown={onEdgeDown("video", i, c.id, "end")} />
                     </div>
                   );
                 })}
-                {ghost?.kind === "video" && ghost.track === i ? <div className="fghost" style={{ left: px(ghost.at), width: px(ghost.seconds) }} /> : null}
+                {ghost?.kind === "video" && ghost.track === i && !ghost.into ? <div className="fghost" style={{ left: px(ghost.at), width: px(ghost.seconds) }} /> : null}
                 {!clips.length && !(ghost?.kind === "video" && ghost.track === i) ? <div className="vempty">{i === 0 ? "Nothing here yet: click a recording in the library, or drag one here." : seq.layers === "cover" ? "An empty track. Drag a clip up here and it covers the tracks below while it plays." : "An empty track. Drag a clip up here and it plays stacked over the track below."}</div> : null}
               </div>
             );

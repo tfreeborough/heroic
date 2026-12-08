@@ -33,7 +33,7 @@ import { z } from "zod";
 import { CINZEL, SANS, palette as brand } from "./brand";
 import { MusicBed, useFormat } from "./components";
 import { clipSrc } from "./GameplayClip";
-import { GLYPH_FAMILY } from "./glyphs";
+import { GLYPH_FAMILY, terminalLine } from "./glyphs";
 import { Stage, useSequence } from "./stage";
 import { VoiceLayer, useBed, useVoice, voiceProps } from "./voice";
 
@@ -76,8 +76,6 @@ const DIP = 0.5;
 const CHAPTER_COLS = 240;
 /** Glyph columns across the end card's name. */
 const END_COLS = 250;
-/** The band along the foot the terminal line lives in, as a share of the frame's height. */
-const CAPTION_BAND = 0.14;
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 export const Footage: React.FC<FootageProps> = (p) => {
@@ -114,12 +112,10 @@ export const Footage: React.FC<FootageProps> = (p) => {
   const footageLevel = (f: number) => under(f) * out(f);
   const shownTitle = (title || track?.title || "").trim();
 
-  const band = Math.round(height * CAPTION_BAND);
-  // Vertical: the terminal line sits above the platforms' bottom quarter and clear of their button rail, as in Beats. Elsewhere: along the foot.
+  // Vertical: the terminal line sits above the platforms' bottom quarter and clear of their button rail, as in Beats.
+  // Elsewhere: along the foot, above where a player's track bar and buttons draw.
   const tall = format === "vertical";
-  const line = tall
-    ? { size: Math.round(width * 0.042), left: Math.round(width * 0.07), width: Math.round(width * 0.74), bottom: Math.round(height * 0.27) }
-    : { size: Math.round(Math.min(width, height) * 0.036), left: Math.round(width * 0.09), width: Math.round(width * 0.82), bottom: Math.round(band * 0.28) };
+  const line = terminalLine(tall, width, height);
   const short = Math.min(width, height);
   const body = frame - openFrames;
 
@@ -160,7 +156,7 @@ export const Footage: React.FC<FootageProps> = (p) => {
                 );
               })}
               {/* A soft dark floor under the terminal line, so it reads over bright footage. */}
-              {captions === "terminal" && !tall ? <AbsoluteFill style={{ background: `linear-gradient(180deg, transparent ${Math.round(100 - CAPTION_BAND * 140)}%, rgba(0,0,0,0.82) 100%)`, pointerEvents: "none" }} /> : null}
+              {captions === "terminal" && !tall ? <AbsoluteFill style={{ background: line.floor("rgba(0,0,0,0.82)"), pointerEvents: "none" }} /> : null}
               <VoiceLayer voice={spoken} captions={captions === "plain" ? "regular" : "off"} volume={voiceVolume} />
               {captions === "terminal" ? <TerminalCaptions words={words} palette={pal} family={GLYPH_FAMILY} size={line.size} left={line.left} width={line.width} bottom={line.bottom} clearAt={clearAt} /> : null}
             </Stage>

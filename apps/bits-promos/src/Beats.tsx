@@ -34,7 +34,7 @@
  */
 import { BEATS_GLOW, BEATS_LOOK, BEATS_MOTION, CHAPTER_CARD, COLD_OPEN, END_CARD, LOOP_TAIL, PALETTES } from "@heroic/ascii-build";
 import { BUILD_TAIL, BuildLayer, ChapterCard, END_NAME_AT, EndCard, MOVE_KINDS, TerminalCaptions, TextBuild } from "@heroic/ascii-build/remotion";
-import { type Playable, layersAt, placedWords } from "@heroic/voiceover";
+import { type Playable, layersAt, pictureClips, placedWords } from "@heroic/voiceover";
 import { VoiceTrack, useDuck } from "@heroic/voiceover/remotion";
 import { useMemo } from "react";
 import type * as React from "react";
@@ -43,7 +43,8 @@ import { z } from "zod";
 import { CINZEL } from "./brand";
 import { MusicBed, useFormat } from "./components";
 import { clipSrc } from "./GameplayClip";
-import { GLYPH_FAMILY, buildShows } from "./glyphs";
+import { GLYPH_FAMILY, buildShows, terminalLine } from "./glyphs";
+import { GraphicClips } from "./graphics";
 import { Stage, useSequence } from "./stage";
 import { useBed, useVoice, voiceProps } from "./voice";
 
@@ -91,9 +92,6 @@ const UNDER_NOTHING = 2;
 /** Own footage: where its sound sits under the voice, and how dark the frame goes behind a chapter's name. */
 const FOOTAGE = { duck: 0.35, chapterDim: 0.72 } as const;
 
-/** The band along the foot the captions live in, as a share of the frame's height. */
-const CAPTION_BAND = 0.14;
-
 
 export const Beats: React.FC<BeatsProps> = (p) => {
   const { clip, title, durationSeconds, startFrom = 0, palette = "matrix", cols = BEATS_LOOK.cols, music, musicFrom, musicVolume = 0.1, voice, voiceData, captions = "terminal", voiceVolume = 0.7, duck = 1, sequenceData, hook, hookFor = LOOP.hookFor } = p;
@@ -133,22 +131,23 @@ export const Beats: React.FC<BeatsProps> = (p) => {
     const seam = loop ? (s: number) => s >= durationSeconds - LOOP.clearLast : undefined;
     return chapter || seam ? (s: number) => Boolean(chapter?.(s) || seam?.(s)) : undefined;
   }, [chapters, startFrom, loop, durationSeconds]);
-  const hasFootage = Boolean(track?.video.some((t) => t.clips.length));
+  const hasFootage = Boolean(track?.video.some((t) => pictureClips(t.clips).length));
   // A cut of the maker's own footage: the footage is the picture, so the glyph dressing comes off it.
   const footage = track?.layers === "cover";
   const footageLevel = useDuck(spoken.speech, p.footageDuck ?? FOOTAGE.duck);
   const hiddenAt = useMemo(() => (hasFootage && track ? (s: number) => layersAt(track, s).length > 0 : undefined), [hasFootage, track]);
   const shownTitle = (title || track?.title || "").trim();
 
-  const band = Math.round(height * CAPTION_BAND);
   // Vertical (TikTok, Shorts): their top bar covers the top ~10%, their caption, description and buttons the
   // bottom ~25% and a rail down the right, so the picture sits between and the terminal line above the bottom
-  // quarter, clear of the rail (the same safe zone as the other BITS vertical templates). Elsewhere: along the foot.
+  // quarter, clear of the rail (the same safe zone as the other BITS vertical templates). Elsewhere: along the
+  // foot, above where a player's track bar and buttons draw, with the picture stopping above the line.
   const tall = format === "vertical";
+  const line = terminalLine(tall, width, height);
   // A short's picture sits a little higher (16–48% of the frame), leaving the band under it to the hook.
   const layout = tall
-    ? { pic: { x: 0, y: Math.round(height * (loop ? 0.1 : 0.11)), w: width, h: Math.round(height * (loop ? 0.44 : 0.5)) }, size: Math.round(width * 0.042), left: Math.round(width * 0.07), width: Math.round(width * 0.74), bottom: Math.round(height * 0.27) }
-    : { pic: { x: 0, y: 0, w: width, h: height - band }, size: Math.round(Math.min(width, height) * 0.036), left: Math.round(width * 0.09), width: Math.round(width * 0.82), bottom: Math.round(band * 0.28) };
+    ? { ...line, pic: { x: 0, y: Math.round(height * (loop ? 0.1 : 0.11)), w: width, h: Math.round(height * (loop ? 0.44 : 0.5)) } }
+    : { ...line, pic: { x: 0, y: 0, w: width, h: height - line.band } };
   // From the frame's short side, so a tall frame sets its titles the size a wide one does.
   const nameFont = `700 ${Math.round(Math.min(width, height) * 0.15)}px ${CINZEL}`;
 
@@ -191,8 +190,10 @@ export const Beats: React.FC<BeatsProps> = (p) => {
             </Sequence>
           );
         })}
+        {/* The edit's text boxes and pictures: over the footage and over the glyph pictures alike. */}
+        {track ? <GraphicClips seq={track} offset={offset} /> : null}
         {/* A soft dark floor under the terminal line, so it reads over a picture's lower edge. */}
-        {tall || (footage && captions === "off") ? null : <AbsoluteFill style={{ background: `linear-gradient(180deg, transparent ${Math.round(100 - CAPTION_BAND * 140)}%, ${footage ? "rgba(0,0,0,0.82)" : pal.bg} 100%)`, pointerEvents: "none" }} />}
+        {tall || (footage && captions === "off") ? null : <AbsoluteFill style={{ background: line.floor(footage ? "rgba(0,0,0,0.82)" : pal.bg), pointerEvents: "none" }} />}
         <Sequence durationInFrames={bodyEnd} layout="none">
           {spoken.spoken ? <VoiceTrack voice={spoken.spoken} pieces={spoken.pieces} volume={voiceVolume} /> : null}
           {captions !== "off" ? <TerminalCaptions words={words} palette={pal} family={FAMILY} size={layout.size} left={layout.left} width={layout.width} bottom={layout.bottom} clearAt={clearAt} /> : null}
@@ -308,7 +309,7 @@ const Footage: React.FC<{ seq: Playable; src: string; startFrom: number; muted?:
   const on = layersAt(seq, (frame + startFrom) / fps).length > 0;
   return (
     <AbsoluteFill style={{ opacity: on ? 1 : 0 }}>
-      <Stage src={src} startFrom={startFrom} muted={muted} volume={volume} aspect={16 / 9} sequence={seq} glyphCards={false} />
+      <Stage src={src} startFrom={startFrom} muted={muted} volume={volume} aspect={16 / 9} sequence={seq} glyphCards={false} graphics={false} />
     </AbsoluteFill>
   );
 };

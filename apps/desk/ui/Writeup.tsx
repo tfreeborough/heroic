@@ -7,17 +7,96 @@
  * cover into the site's content folder for him to commit. Render builds it.
  * The pictures go in as the video shows them (glyphs in BEATS_LOOK), not the
  * stills they were made from: the page draws each one with the real engine
- * (glyphStill, thumbStill) and sends it up just before the save.
+ * (glyphStill, coverStill) and sends it up just before the save.
+ *
+ * Stills from the video (§ 6 of the doc): a line `![what it shows](video:1:23)`
+ * in the article is that frame of the finished long video. Claude puts them
+ * in where the words need one; each shows here as a card (the frame, its
+ * words, its moment to nudge) and Tom can add his own at the cursor.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { GameApi, Script } from "./api";
 import { Markdown } from "./markdown";
 import { GlyphPicture, type Palette, glyphStill } from "./Pictures";
-import { thumbStill } from "./Thumbnails";
+import { coverStill } from "./Thumbnails";
 
-import { type Writeup, articlePictures, slugify, youtubeId } from "../lib/scripts";
+import { type ArticleStill, type Writeup, addStillAt, articlePictures, articleStills, setStill, slugify, stillClock, stillTime, youtubeId } from "../lib/scripts";
 
 type Busy = "" | string;
+type StillSource = { key: string; name: string; seconds: number; renderedAt: string };
+
+/**
+ * A frame of the finished video: the quick one straight off the file at once
+ * (subtitles and all), then the same frame drawn again without them when
+ * it's ready (a few seconds; asked for once the moment has stopped moving).
+ */
+const StillFrame: React.FC<{ api: GameApi; id: string; at: number; source: StillSource }> = ({ api, id, at, source }) => {
+  const [clean, setClean] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const first = useRef(true);
+  useEffect(() => {
+    let live = true;
+    setClean(null);
+    setFailed(false);
+    const url = api.stillUrl(id, at, source.key);
+    const t = setTimeout(
+      () => {
+        const img = new Image();
+        img.onload = () => live && setClean(url);
+        img.onerror = () => live && setFailed(true);
+        img.src = url;
+      },
+      first.current ? 0 : 1200,
+    );
+    first.current = false;
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
+  }, [api, id, at, source.key]);
+  return (
+    <div className="still-frame">
+      <img src={clean ?? api.stillUrl(id, at, source.key, true)} alt="" />
+      {clean ? null : <span className={`still-note${failed ? " warn" : ""}`}>{failed ? "couldn't draw it without the subtitles" : "drawing it without the subtitles…"}</span>}
+    </div>
+  );
+};
+
+/** One still: its frame, what it shows (the alt text) and its moment in the video, each Tom's to change. */
+const StillCard: React.FC<{ api: GameApi; id: string; still: ArticleStill; source: StillSource | null; onChange: (to: { alt?: string; at?: number } | null) => void }> = ({ api, id, still, source, onChange }) => {
+  const [alt, setAlt] = useState(still.alt);
+  const [clock, setClock] = useState(stillClock(still.at));
+  useEffect(() => setAlt(still.alt), [still.alt]);
+  useEffect(() => setClock(stillClock(still.at)), [still.at]);
+  const to = (at: number) => onChange({ at: Math.max(0, Math.min(source ? source.seconds - 0.1 : Infinity, Math.round(at * 10) / 10)) });
+  const typed = () => {
+    const t = stillTime(clock);
+    if (t === undefined) setClock(stillClock(still.at));
+    else if (t !== still.at) to(t);
+  };
+  const step = (by: number, label: string, title: string) => (
+    <button className="ghost small" onClick={() => to(still.at + by)} title={title}>
+      {label}
+    </button>
+  );
+  return (
+    <div className="still-card">
+      {source ? <StillFrame api={api} id={id} at={still.at} source={source} /> : <div className="still-frame" />}
+      <textarea rows={3} className="small" value={alt} onChange={(e) => setAlt(e.target.value)} onBlur={() => alt.trim() !== still.alt && onChange({ alt })} onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), e.currentTarget.blur())} placeholder="What the picture shows (read out to someone who can't see it)" style={{ resize: "vertical" }} />
+      <div className="still-time small">
+        {step(-1, "−1s", "A second earlier")}
+        {step(-0.1, "−0.1", "A tenth of a second earlier")}
+        <input type="text" value={clock} onChange={(e) => setClock(e.target.value)} onBlur={typed} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} title="Where it is in the video, as YouTube counts it (m:ss)" />
+        {step(0.1, "+0.1", "A tenth of a second later")}
+        {step(1, "+1s", "A second later")}
+        <span style={{ flex: 1 }} />
+        <button className="link small" onClick={() => onChange(null)} title="Take this still out of the article">
+          remove
+        </button>
+      </div>
+    </div>
+  );
+};
 
 /** A thumbnail picture as the cover will be saved: glyphs, full bleed, no words. */
 const CoverStill: React.FC<{ api: GameApi; src: string; height?: number }> = ({ api, src: picture, height = 72 }) => {
@@ -26,7 +105,7 @@ const CoverStill: React.FC<{ api: GameApi; src: string; height?: number }> = ({ 
     let live = true;
     let made: string | null = null;
     setSrc(null);
-    void thumbStill(api.publicUrl(picture), "", "red")
+    void coverStill(api.publicUrl(picture))
       .then((blob) => {
         made = URL.createObjectURL(blob);
         if (live) setSrc(made);
@@ -49,14 +128,32 @@ export const WriteupStep: React.FC<{
   busy: Busy;
   onChange: (w: Writeup) => void;
   onWrite: (instruction: string) => void;
+  /** Stills from the video found for the article as it stands (the words are left alone). */
+  onFind: (instruction: string) => void;
   /** `prepare` draws and sends the glyph stills; the save runs after it. */
   onSave: (prepare: () => Promise<void>) => void;
-}> = ({ s, api, claude, palette, busy, onChange, onWrite, onSave }) => {
+}> = ({ s, api, claude, palette, busy, onChange, onWrite, onFind, onSave }) => {
   const [ask, setAsk] = useState("");
   const [preview, setPreview] = useState(false);
   const [link, setLink] = useState("");
   const [drawing, setDrawing] = useState("");
   const [dating, setDating] = useState(false);
+  // The finished long video the stills are frames of (null: not in the library; undefined: not asked yet).
+  const [source, setSource] = useState<StillSource | null | undefined>(undefined);
+  const [want, setWant] = useState("");
+  const [addAt, setAddAt] = useState("");
+  // Where the cursor last was in the article, for a still added by hand.
+  const caret = useRef<number | null>(null);
+  useEffect(() => {
+    let live = true;
+    void api
+      .stillSource(s.id)
+      .then((r) => live && setSource(r.source))
+      .catch(() => live && setSource(null));
+    return () => {
+      live = false;
+    };
+  }, [api, s.id]);
   // The video's publish date off YouTube, into the date field (the dev log orders by it).
   const dateFrom = (video: string) => {
     setDating(true);
@@ -87,11 +184,26 @@ export const WriteupStep: React.FC<{
       }
       if (cover) {
         setDrawing("drawing the cover…");
-        await api.siteStill(s.id, "cover", await thumbStill(api.publicUrl(cover), "", "red"));
+        await api.siteStill(s.id, "cover", await coverStill(api.publicUrl(cover)));
       }
       setDrawing("");
     });
-  const words = w ? w.body.split(/\s+/).filter(Boolean).length : 0;
+  const stills = w ? articleStills(w.body) : [];
+  const stillLines = new Set(stills.map((x) => x.line));
+  const addTime = stillTime(addAt);
+  const addStill = () => {
+    if (!w || addTime === undefined) return;
+    set({ body: addStillAt(w.body, caret.current ?? w.body.length, "", addTime) });
+    setAddAt("");
+  };
+  const words = w
+    ? w.body
+        .split("\n")
+        .filter((_, i) => !stillLines.has(i))
+        .join(" ")
+        .split(/\s+/)
+        .filter(Boolean).length
+    : 0;
   const headings = w ? w.body.split("\n").filter((l) => /^##\s+\S/.test(l)).length : 0;
   const pics = w ? articlePictures(s, w.body) : [];
   const unsaved = w?.saved && w.saved.at < w.writtenAt;
@@ -211,14 +323,67 @@ export const WriteupStep: React.FC<{
               <strong>The article</strong>
               <span className="row" style={{ gap: 10 }}>
                 <span className="muted">
-                  {words} words · {headings ? `${headings} heading${headings === 1 ? "" : "s"}, ${pics.length === headings ? "a picture under each" : `pictures under ${pics.length} of them`}` : "no headings, so no pictures"}
+                  {words} words · {headings ? `${headings} heading${headings === 1 ? "" : "s"}, ${pics.length === headings ? "a picture under each" : pics.length ? `pictures under ${pics.length} of them` : "no glyph pictures to go under them"}` : "no headings, so no glyph pictures"}
+                  {stills.length ? ` · ${stills.length} still${stills.length === 1 ? "" : "s"} from the video` : ""}
                 </span>
                 <button className="link small" onClick={() => setPreview(!preview)}>
                   {preview ? "edit" : "preview"}
                 </button>
               </span>
             </div>
-            {preview ? <Markdown text={w.body} className="panel" /> : <textarea rows={22} value={w.body} onChange={(e) => set({ body: e.target.value })} style={{ fontFamily: "inherit", lineHeight: 1.5 }} />}
+            {preview ? (
+              <Markdown
+                text={w.body}
+                className="panel"
+                image={(src) => {
+                  const t = src.startsWith("video:") ? stillTime(src.slice(6)) : undefined;
+                  return source && t !== undefined ? api.stillUrl(s.id, t, source.key) : undefined;
+                }}
+              />
+            ) : (
+              <textarea
+                rows={22}
+                value={w.body}
+                onChange={(e) => {
+                  caret.current = e.target.selectionStart;
+                  set({ body: e.target.value });
+                }}
+                onSelect={(e) => (caret.current = e.currentTarget.selectionStart)}
+                style={{ fontFamily: "inherit", lineHeight: 1.5 }}
+              />
+            )}
+          </div>
+          <div className="stack" style={{ gap: 8 }}>
+            <div className="row between small" style={{ flexWrap: "wrap", gap: 8 }}>
+              <strong>Stills from the video</strong>
+              <span className="muted">
+                {source
+                  ? `frames of "${source.name}", drawn again without the subtitles; in the article each is a line like ![what it shows](video:1:23)`
+                  : source === null
+                    ? "the finished long video isn't in the library, and the stills are frames of it: render it and they can go in"
+                    : ""}
+              </span>
+            </div>
+            {source ? (
+              <div className="row" style={{ gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+                <button className="small" onClick={() => onFind(want)} disabled={!claude || Boolean(busy)} title="Claude reads the article for places where the words depend on something the video showed, and picks the frame for each. The words are left as they are.">
+                  {busy === "writeup-stills" ? "looking through the video…" : stills.length ? "Find more" : "Find stills"}
+                </button>
+                <input type="text" value={want} onChange={(e) => setWant(e.target.value)} onKeyDown={(e) => e.key === "Enter" && claude && !busy && onFind(want)} placeholder="What you want a picture of, or leave blank" style={{ flex: 1, minWidth: 200, maxWidth: 320 }} />
+                <span className="small muted">or your own:</span>
+                <input type="text" value={addAt} onChange={(e) => setAddAt(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addStill()} placeholder="m:ss" title="Where it is in the video, as YouTube counts it" style={{ width: 70, textAlign: "center" }} />
+                <button className="ghost small" onClick={addStill} disabled={addTime === undefined || addTime >= source.seconds} title="Puts a still of that moment after the paragraph the cursor was last in (on the end if it hasn't been in the article)">
+                  Add at the cursor
+                </button>
+              </div>
+            ) : null}
+            {stills.length ? (
+              <div className="row" style={{ gap: 12, flexWrap: "wrap", alignItems: "flex-start" }}>
+                {stills.map((st, n) => (
+                  <StillCard key={n} api={api} id={s.id} still={st} source={source ?? null} onChange={(to) => set({ body: setStill(w.body, st.line, to) })} />
+                ))}
+              </div>
+            ) : null}
           </div>
           {pics.length ? (
             <div className="stack" style={{ gap: 6 }}>
@@ -236,7 +401,7 @@ export const WriteupStep: React.FC<{
             </div>
           ) : null}
           <div className="row" style={{ gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-            <button onClick={save} disabled={Boolean(busy) || !w.title.trim() || !w.body.trim()} title="Draws the pictures as glyphs, then writes the markdown, the pictures and the cover into the site's content folder. Then commit and push: Render builds the page.">
+            <button onClick={save} disabled={Boolean(busy) || !w.title.trim() || !w.body.trim()} title="Draws the pictures as glyphs, then writes the markdown, the pictures, the stills and the cover into the site's content folder. Then commit and push: Render builds the page.">
               {busy === "writeup-save" ? drawing || "saving…" : w.saved ? "Save to the site again" : "Save to the site"}
             </button>
             {w.saved ? (

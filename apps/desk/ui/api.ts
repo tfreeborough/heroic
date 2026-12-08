@@ -13,7 +13,7 @@ export type ScoreState = { seq: string; file: string; seed: number; state: "maki
 export type ScoreListing = { file: string; seq: string; seed: number; label?: string; at: string };
 import type { Platform, Post, Schedule } from "../lib/schedule";
 import type { CleanupSpec, FootageSidecar } from "../lib/sidecar";
-import { type Sequence, type Take, type VoiceOver, bankIdOf } from "@heroic/voiceover";
+import { type Sequence, type Take, type VoiceOver, bankIdOf, cellStart, clipSources } from "@heroic/voiceover";
 import type { VoiceSummary } from "../lib/voice";
 import type { WhisperStatus } from "../lib/whisper";
 
@@ -112,6 +112,9 @@ export const gameApi = (game: string) => {
     transcribeTake: (id: string, take: Take) => post(`${base}/sequences/${enc(id)}/transcribe`, take).then((r) => j<Take>(r)),
     /** The edit's takes made to sound another way: tidied or not, the background noise down (0–3) or not. */
     sequenceSound: (id: string, takes: Take[], want: { tidy: boolean; denoise?: number }) => post(`${base}/sequences/${enc(id)}/sound`, { takes, ...want }).then((r) => j<Take[]>(r)),
+    /** A picture for an edit's timeline (docs/design/desk-sequence-editor.md § Text boxes and pictures): kept beside the game's files. Answers with what its clip's `src` is. */
+    sequencePicture: (id: string, file: File) =>
+      fetch(`${base}/sequences/${enc(id)}/pictures?ext=${enc(file.name.split(".").pop() ?? "png")}`, { method: "POST", headers: { "content-type": "application/octet-stream" }, body: file }).then((r) => j<{ src: string }>(r)),
     saveSequence: (seq: Sequence) => fetch(`${base}/sequences/${enc(seq.id)}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(seq) }).then((r) => j<SavedSequence>(r)),
     trashSequence: (id: string) => fetch(`${base}/sequences/${enc(id)}`, { method: "DELETE" }).then((r) => j<{ ok: true }>(r)),
 
@@ -163,9 +166,9 @@ export const gameApi = (game: string) => {
     /** `pending`: beats whose sketch is being made right now. */
     script: (id: string) => fetch(`${base}/scripts/${enc(id)}`).then((r) => j<Script & { pending: string[]; castMaking: string[]; score: ScoreState | null; researching: ResearchState | null; planning: PlanState | null; finding: ShortsState | null; rendering: Record<string, ShortRender> }>(r)),
     /** The Google Docs in the game's scripts folder (docs/design/desk-docs.md). */
-    docs: (fresh = false) => fetch(`${base}/docs${fresh ? "?fresh=1" : ""}`).then((r) => j<{ docs: DocEntry[] }>(r)),
+    docs: (fresh = false) => fetch(`${base}/docs${fresh ? "?fresh=1" : ""}`).then((r) => j<{ docs: DocEntry[]; stale?: boolean }>(r)),
     /** A Doc's tabs, in the order Docs shows them (none when it only has the one). */
-    docTabs: (doc: string) => fetch(`${base}/docs/${enc(doc)}/tabs`).then((r) => j<{ tabs: DocTab[] }>(r)),
+    docTabs: (doc: string) => fetch(`${base}/docs/${enc(doc)}/tabs`).then((r) => j<{ name?: string; tabs: DocTab[] }>(r)),
     /** Pull a Doc into a script (`doc` links it, only its `tab` if one's named; without, the latest of the one it's linked to). */
     pullDoc: (id: string, doc?: string, tab?: { id: string; name: string }) => post(`${base}/scripts/${enc(id)}/doc`, doc ? { id: doc, ...(tab ? { tab: { id: tab.id, name: tab.name } } : {}) } : {}).then((r) => j<Script>(r)),
     unlinkDoc: (id: string) => fetch(`${base}/scripts/${enc(id)}/doc`, { method: "DELETE" }).then((r) => j<Script>(r)),
@@ -200,7 +203,7 @@ export const gameApi = (game: string) => {
     makePictures: (id: string, only?: { beat: string; k: number }[]) => post(`${base}/scripts/${enc(id)}/pictures`, { only }).then((r) => j<{ started: number }>(r)),
     /** One picture's prompt written again by Claude (to an instruction, or blank for just a better idea). */
     newPicturePrompt: (id: string, beat: string, k: number, instruction: string) => post(`${base}/scripts/${enc(id)}/prompt`, { beat, k, instruction }).then((r) => j<Script>(r)),
-    /** Three more thumbnail ideas (docs/design/desk-thumbnails.md), to an instruction or none. */
+    /** A thumbnail idea for each title (docs/design/desk-thumbnails.md), to an instruction or none; the server starts their pictures. */
     planThumbnails: (id: string, instruction = "") => post(`${base}/scripts/${enc(id)}/thumbnails/plan`, { instruction }).then((r) => j<Script>(r)),
     /** Three more YouTube titles to test, to an instruction or none. */
     planTitles: (id: string, instruction = "") => post(`${base}/scripts/${enc(id)}/titles/plan`, { instruction }).then((r) => j<Script>(r)),
@@ -211,6 +214,12 @@ export const gameApi = (game: string) => {
     siteStill: (id: string, key: string, png: Blob) => fetch(`${base}/scripts/${enc(id)}/writeup/still?key=${enc(key)}`, { method: "POST", headers: { "content-type": "application/octet-stream" }, body: png }).then((r) => j<{ ok: true }>(r)),
     /** When the YouTube video went live, for the post's date ("" if YouTube doesn't say). */
     videoDate: (id: string, video: string) => fetch(`${base}/scripts/${enc(id)}/writeup/video?v=${enc(video)}`).then((r) => j<{ date: string }>(r)),
+    /** The finished long video the article's stills are frames of (docs/design/desk-writeup.md § 6), or null when it isn't in the library. */
+    stillSource: (id: string) => fetch(`${base}/scripts/${enc(id)}/writeup/source`).then((r) => j<{ source: { key: string; name: string; seconds: number; renderedAt: string } | null }>(r)),
+    /** A frame of that video, `t` seconds in: as it is (quick, subtitles and all), or drawn again without the subtitles. `key` names the render, so a re-render is never shown an old frame. */
+    stillUrl: (id: string, t: number, key: string, quick = false) => `${base}/scripts/${enc(id)}/writeup/frame?t=${t.toFixed(1)}&v=${enc(key)}${quick ? "&quick=1" : ""}`,
+    /** Stills from the video found for the article as it stands (Claude says where, then picks each frame), to an instruction or none. */
+    findStills: (id: string, instruction = "") => post(`${base}/scripts/${enc(id)}/writeup/stills`, { instruction }).then((r) => j<Script>(r)),
     /** Write the article and its cover into the site for Tom to commit. */
     saveArticle: (id: string) => post(`${base}/scripts/${enc(id)}/writeup/save`).then((r) => j<Script>(r)),
     writeYouTube: (id: string, instruction = "") => post(`${base}/scripts/${enc(id)}/youtube`, { instruction }).then((r) => j<Script>(r)),
@@ -248,13 +257,17 @@ export const gameApi = (game: string) => {
 };
 export type GameApi = ReturnType<typeof gameApi>;
 
-/** The clip that opens an edit (the earliest on the bottom track), for its picture. */
-export const firstClipOf = (s: Pick<Sequence, "video">) => [...(s.video[0]?.clips ?? [])].sort((a, b) => a.at - b.at)[0];
+/** The clip that opens an edit (the earliest on the bottom track), for its picture: its recording and the stretch of it that plays. A container gives its first video. */
+export const firstClipOf = (s: Pick<Sequence, "video">): { src: string; start: number; end: number } | undefined => {
+  const first = [...(s.video[0]?.clips ?? [])].sort((a, b) => a.at - b.at).find((c) => clipSources(c).length);
+  const cell = first?.container?.cells[0];
+  return first && cell ? { src: cell.src, start: cellStart(first, cell), end: cellStart(first, cell) + (first.end - first.start) } : first;
+};
 export const clipCount = (s: Pick<Sequence, "video">) => s.video.reduce((n, t) => n + t.clips.length, 0);
-export const sourceCount = (s: Pick<Sequence, "video">) => new Set(s.video.flatMap((t) => t.clips.map((c) => c.src))).size;
+export const sourceCount = (s: Pick<Sequence, "video">) => new Set(s.video.flatMap((t) => t.clips.flatMap(clipSources))).size;
 export const isVoiced = (s: Pick<Sequence, "audio">) => s.audio.some((t) => !t.muted && t.clips.some((c) => !c.muted));
 /** Which recordings an edit uses. */
-export const usesRecording = (s: Pick<Sequence, "video">, src: string) => s.video.some((t) => t.clips.some((c) => c.src === src));
+export const usesRecording = (s: Pick<Sequence, "video">, src: string) => s.video.some((t) => t.clips.some((c) => clipSources(c).includes(src)));
 
 /** Edits as library entries: file `seq:<id>`, the first clip's recording for the picture. */
 export const asClips = (api: GameApi, game: GameInfo, edits: (SavedSequence & { seconds: number })[]): Clip[] =>

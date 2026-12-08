@@ -49,7 +49,10 @@ const proxy = (a: Asset) => r2.signed(mediaPath(a.id, "proxy.mp4"), 1);
 
 /** `frames` pictures from across the video in one JPEG, 120 tall. */
 export const stripFile = (a: Asset, frames: number): Promise<string> => {
-  const n = Math.max(1, Math.min(1024, Math.round(frames)));
+  // A JPEG is 65,535 pixels wide at most, so a widescreen video's strip can't hold as many pictures as a phone's (512 of them
+  // failed outright). The timeline stretches whatever it gets across the clip, so fewer than it asked for still line up.
+  const each = Math.ceil((120 * (a.facts.width || 16)) / (a.facts.height || 9) / 2) * 2 + 2;
+  const n = Math.max(1, Math.min(1024, Math.floor(65000 / each), Math.round(frames)));
   return once(join(STILLS, `${a.id}-strip${n}.jpg`), () => makeStrip(proxy(a), join(STILLS, `${a.id}-strip${n}.jpg`), a.facts.seconds, n, 120));
 };
 

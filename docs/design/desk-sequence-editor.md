@@ -90,13 +90,44 @@ Nothing is stored about how two clips meet; it falls out of where they are:
 
 | On one video track | What plays |
 |---|---|
-| Two clips overlap | a slide, lasting the overlap (the next clip comes in from the right as the first leaves left) |
+| Two clips overlap | a transition, lasting the overlap: a **slide** (the next clip comes in from the right as the first leaves left) or a **fade** (the next fades up over the first). Which one is the edit's choice, see below |
 | They touch | a hard cut |
 | They touch, same recording, nothing taken out between | no join at all (a split); framed differently either side, the camera glides |
 | A gap | the track below shows through; nothing on any track = the template's backdrop |
 
 The sequence keeps a `slide` length (0.4s) only as the default: how far
 **+ Add footage** overlaps the clip before it, and the second snap point.
+
+**Slide or fade (2026-12-05).** Tom asked for two clips on one track to
+overlap and "transition from one clip to the next slowly". The overlap was
+already there; what a normal edit did with it was a slide, and only a
+covering cut faded. So the edit now carries the choice: `Sequence.join`
+(`"slide" | "fade"`), read through `joinOf(seq)`. Unset, it's what each
+kind of edit always did (a slide; a fade in a covering cut), so nothing
+already made changes. How long the transition takes is still only the
+overlap: drag further over the clip before for a slower one.
+
+- The player (`stage.tsx`): a fade is the arriving clip's opacity going
+  0 → 1 over the overlap, the clip under it staying whole (a true
+  dissolve when both cards are the same shape). When the next card is
+  another shape and wouldn't hide the one leaving, the one leaving fades
+  out under it over the second half. The blurred fill behind fades too.
+  The sound crossfades as it did under a slide.
+- The editor: the choice ("Overlaps in this edit: Slide · Fade") sits
+  under the picked clip's join line in the Clip tab (containers have that
+  line now too) and in the Edit tab. The timeline draws the overlap on
+  the arriving clip's left: a hatch for a slide, a ramp for a fade, with
+  its seconds when there's room.
+- Saved by `writeSequence` (a Desk started before this drops it: restart).
+- Checked 12-05 in a spare Desk on a copy of Tom's containers edit:
+  dragging the second container over the first overlaps it; Fade saves,
+  undoes, and renders as a dissolve (HookClip landscape + vertical);
+  a covering cut still fades by default and slides when told to.
+- Worth knowing: a clip already at its recording's full length (a
+  container as long as its shortest video) can't be stretched into its
+  neighbour by an edge, there's no more footage. Move the clip itself
+  over the one before. That leaves a gap behind it: shift-click the
+  clips after it and drag them along.
 
 ## Tracks on top of each other
 
@@ -264,3 +295,207 @@ unchanged, the lane 1486→1667px); clip 🔊 and V1 🔊; Snap toggle; a
 library click and a library drag onto V1 past the end each added a clip;
 every inspector tab; the tracks bar dragged taller; a voice clip's click
 turned the inspector to it; the page doesn't scroll.
+
+## Containers (2026-12-05)
+
+Tom's ask: "a new type of clip called a container... lets me put footage
+inside of it (up to 4 clips) that then show equally split across the
+screen", for when two or more clips should show at the same time, cut to
+the same length and arranged on one screen. Once placed he edits its
+options, clicks it to pick and replace the clips inside, and after that
+splits, clicks and drags it "exactly as I do with other video clips".
+
+**What it is.** A container is a clip on a video track (`Clip.container`)
+that holds up to four videos (`Cell`s) instead of one recording. Alone it
+takes the frame a clip would; stacked with another track it takes its
+half; either way it shares its space out equally between its videos.
+Everything inside plays for as long as the container is.
+
+**Why split, drag and trim needed no new code.** A container keeps its own
+clock in the fields a clip keeps a recording's (`start`, `end`,
+`sourceSeconds`), and each video inside says where it is on that clock
+(`cell.from`: at clock time `c` it shows `from + c` of its recording).
+`settle` keeps the clock so 0 is the earliest moment every video has
+footage for and `sourceSeconds` the latest. So a clip's own rules are a
+container's: an edge can't be dragged out past the shortest video, a split
+gives two halves that carry straight on, and moving, snapping, group
+moves and overlaps (a slide, or a crossfade in a covering cut) are the
+same functions. An empty container sits in the middle of an hour-long
+clock so both its edges drag freely.
+
+**The decisions (mine, Tom's verdict owed):**
+
+- *Same length = the shortest.* A video shorter than the container cuts
+  the container down to it (a toast says so) rather than freezing or
+  going black. "Starts from" slides one video along its recording and
+  stops where it would run short.
+- *Layout.* Auto by default: side by side in a wide frame, one over
+  another in a tall one, two rows of two for four. Side by side, Stacked
+  and Grid can be forced. Auto goes by the whole frame's shape, not the
+  container's own space, so it doesn't flip mid-morph when a second track
+  comes in.
+- *Each video fills its space* (cut to fit, from the middle), or the
+  container can be set to show all of each picture with bars. What a
+  space looks at is one setting per video (`focus`: a middle and a zoom),
+  the same for every shape and layout, unlike a clip's per-shape framing
+  boxes: a container's spaces change shape with the count and the layout,
+  so a box drawn for one would be wrong for the next.
+- *Sound.* The first video in is heard, the rest go in silent (two
+  recordings' sound at once is mud); each has its own switch and level,
+  and the container's 🔊 and level sit over all of them.
+- *An empty container* isn't picture (`layersAt` skips it, so nothing
+  splits for it). A render draws nothing; the Desk's preview draws a
+  dashed box where it will be.
+- *Delete* with a container picked takes the whole container (like any
+  clip); "Take it out" removes one video.
+
+**How it's used.** + Container in the library's Footage tab (click: at the
+playhead; drag: onto a track), or right-click a video track → Add a
+container here. A container is worked on in **its own window** (Tom,
+12-05, on the first build: the inspector "is quite thin", and he'd rather
+pick footage "with a thumbnail as well like our footage finder" than from
+a select). It opens when a container is added, on a double-click of one
+on the timeline, and from the inspector, which now only shows a summary,
+the frame in miniature and the button. In the window: the frame, large,
+each video in its place and cut the way it will show (click one to pick
+it); under it the picked video's settings (where it starts, what its
+space shows, its sound, swap it earlier or later, take it out) and the
+container's (layout, fill, gap, sound); on the right the edit's footage
+as the finder's cards (hover plays, a filter box, Find more footage…
+opens the finder over it). A card clicked goes into the picked place:
+instead of the video there, or as the next one, after which the next free
+place is picked so clicks fill the container. A card can be dragged onto
+a place too. Esc or Done shuts it; ⌘Z works inside. While a container is
+picked with its window shut, footage clicked in the library goes into its
+next free place, and footage dragged onto it on the timeline goes in. Two to four
+ordinary clips shift-selected → right-click → "Show these N at once":
+they become one container where the earliest was, as long as the shortest,
+each from where it was.
+
+**Where.** Model and edits (`putCell`, `slipCell`, `removeCell`,
+`swapCells`, `updateCell`, `updateContainer`, `containClips`, `cellRects`,
+`cellBox`/`focusOf`, `clipSources`): `packages/voiceover/src/sequence.ts`,
+10 tests. Drawn by `TrackLayer` in `apps/bits-promos/src/stage.tsx`.
+Editor: the window (`ContainerEditor.tsx`), the inspector's summary
+(`ContainerPanel` in `panels.tsx`), the striped piece, its double-click
+and drops (`Timeline.tsx`), the wiring (`Editor.tsx`), the button
+(`Library.tsx`).
+`writeSequence` cleans a container's insides; the bank's "is it on a
+timeline" check and an edit's footage list count videos inside containers
+(`clipSources`).
+
+Found on the way: a widescreen video's filmstrip of 512+ pictures failed
+(a JPEG is 65,535px wide at most), so zoomed-in strips of wide footage
+were never the sharp ones. `stripFile` now caps the count by the video's
+shape.
+
+Tested 12-05: 124 package tests; the three packages typecheck. Headless
+Chrome on a second Desk (port 3411, started from `apps/desk` so its
+`.env` loads), a throwaway edit: + Container by click, by drag and from
+the menu; three library clicks fill it; footage dragged onto it and onto
+a place; a strip click picks that video; starts-from, zoom and the
+framing window; swap; Grid and whole-picture; a 6-minute video in place
+of a 14s one; the right edge dragged out stops at the shortest; split at
+4s, the right half moved, a video taken out of that half only; ⌘Z back
+through all of it; two clips on two tracks made into a container; Delete
+and undo; play (the videos advance together). One-frame renders through
+the real pipeline: two videos in landscape and vertical (HookClip), four
+in a covering cut (Beats). Not tested: a full-length render, sound by
+ear, a container stacked against a second track, and Tom's own run.
+
+The window (12-05, later the same day), headless Chrome at 1728×1050:
++ Container opens it; three cards clicked fill three places; a place
+picked and another card clicked changes that video; starts-from, zoom,
+Grid; a card dragged onto a place; the filter; ⌘Z; Done; a double-click
+on the second strip reopens it on video 2; Find more footage… over it,
+Esc shutting only the finder, Esc again the window; the container still
+drags on the timeline afterwards.
+
+## Text boxes and pictures (2026-12-05)
+
+Tom: "add text overlays onto a video, text boxes with whatever I want and
+treat them like a video clip… the same for images too."
+
+The cards row already had text and pictures, but not these: a card sits in
+a fixed slot, wears the template's look, shows one at a time, and its
+pictures come from a script. What Tom asked for is free: any words, any
+place, any size, several at once, his own image files.
+
+**What it is.** A GRAPHIC is a clip on a video track (`Clip.graphic`, the
+way a container is `Clip.container`), so everything a clip does it does
+with no new code: drag along a track or to another, trim either edge,
+split, shift-pick and drag together, snap, undo. Its clock is open (like
+an empty container's), so it runs as long as it's dragged out.
+
+**It isn't picture.** `layersAt` leaves graphics out, so one never fills
+the frame, never splits it, never counts as footage (`clipSources` gives
+nothing for it, the bin ignores it, the Beats template's "is there
+footage" doesn't see it). `timeTrack` gives it `arrive: "alone"`: it joins
+to nothing, and footage either side of it on the same track meets as if it
+weren't there.
+
+**Where it's drawn.** Over all the footage, always: every graphic on
+every track is drawn after every track's picture, a higher track's
+graphic over a lower one's (`apps/bits-promos/src/graphics.tsx`,
+`GraphicClips`). Under the template's own captions and chrome. In Beats
+it's drawn over the glyph pictures too, so a text box shows where there's
+no footage.
+
+**The model** (`Graphic` in `packages/voiceover/src/sequence.ts`):
+`kind` text or image; `x`, `y` its middle as fractions of the frame;
+`size` as a fraction of the frame's WIDTH (the height of a text box's
+type, a picture's width); `opacity`; `fade` (seconds in and out, default
+0.2, 0 cuts). Text: `text` (set exactly as typed, a new line is a new
+line, nothing wraps), `font` (plain / display / typewriter), `color`,
+`align`, `look` (shadow / outline / plate / nothing) and `plate`. Picture:
+the clip's `src` is the file, `aspect` its shape, `round` its corners.
+
+**The editor.**
+- Library, Footage tab: **+ Text** (click: at the playhead; or drag onto
+  a track) and **+ Picture** (a PNG, JPG or WebP off the Mac). Right-click
+  a video track: "Add a text box here", "Add a picture here…".
+- It lands on the focused track if nothing's in the way there, else the
+  first track above with room, else a new track (`placeGraphic`): text
+  goes over footage, so footage under it pushes it up, not along.
+- On the timeline it's a slim piece: purple with its first line for text,
+  the picture itself for a picture. Double-click a text box for its words.
+- In the preview: press on one and it's picked; drag it to move it (its
+  middle catches on the frame's middle, ⌥ stops that); the picked one has
+  an outline with a handle on each corner, drag one to resize
+  (`ui/edit/GraphicHandles.tsx`, which reads the `data-graphic` marks the
+  player draws). A click on the preview that isn't on a graphic still
+  plays and pauses.
+- Clip tab (`GraphicPanel`): the words, size, type, colour, what's behind
+  the letters, line alignment, see-through, fade, back to the middle; for
+  a picture, change it for another.
+
+**Pictures on disk.** `POST /api/:game/sequences/:id/pictures` saves the
+file to `<public>/graphics/<edit id>/<random>.<ext>` and the clip's `src`
+is that path, so a render reads it like any public file. They aren't in
+the bank (the bank is video). The folder isn't git-ignored: an edit needs
+its pictures.
+
+**The decisions (mine, Tom's verdict owed):**
+- Clips on the video tracks, not a new kind of row and not the cards row.
+- Always over the footage, whatever track they're on.
+- One place and size for every output shape (sized by the frame's width so
+  it fits them all). A place per shape, as footage framing has, isn't built.
+- Text doesn't wrap by itself: lines break where they're typed.
+- Fades in and out over 0.2s unless told otherwise.
+- The cards row is left as it is.
+
+**Not built:** per-shape placement, rotation, animation beyond the fade,
+pictures from the bank, GIFs, keyboard nudging, slimmer rows for tracks
+that hold only graphics.
+
+**Checked 12-05** (spare Desk on a copy of Tom's containers edit, headless
+Chrome): + Text, typing, a drag and a corner resize in the preview,
+outline + colour + left-aligned, + Picture through the file chooser, a
+drag in the preview, a trim and a move on the timeline, ⌘Z, a library drag
+onto a track with footage (it went up a track), split, delete; a click on
+footage in the preview still plays. One-frame renders through the real
+pipeline: HookClip landscape and vertical, Beats as a covering cut, and a
+text box past the footage's end in Beats. Not tested: a full-length
+render, a second game's templates (Autosave has no Stage of its own), and
+Tom's own run.
+

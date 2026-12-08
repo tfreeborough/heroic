@@ -20,7 +20,7 @@ export const stem = (file: string) => file.replace(/\.[^.]+$/, "");
 export const ROW = { ruler: 22, cards: 30, video: 58, audio: 56, words: 30, music: 24 };
 
 /** What's being dragged out of the library over the timeline (the browser's drag data can't be read until the drop, so it sits here). */
-export type DragPayload = { kind: "footage"; file: string; seconds: number } | { kind: "take"; take: number; seconds: number } | { kind: "card"; card: Card; seconds: number };
+export type DragPayload = { kind: "footage"; file: string; seconds: number } | { kind: "take"; take: number; seconds: number } | { kind: "card"; card: Card; seconds: number } | { kind: "container"; seconds: number } | { kind: "text"; seconds: number };
 export const dragPayload: { current: DragPayload | null } = { current: null };
 
 /** One audio clip's sound, drawn. Re-draws only when its slice or size changes. */

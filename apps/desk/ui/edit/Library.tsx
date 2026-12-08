@@ -8,7 +8,7 @@
  */
 import { useMemo, useState } from "react";
 import type * as React from "react";
-import { type Card, type Sequence, bankSrc, cardLabel, cardOf } from "@heroic/voiceover";
+import { CONTAINER_SECONDS, GRAPHIC_SECONDS, type Card, type Sequence, bankSrc, cardLabel, cardOf, clipSources } from "@heroic/voiceover";
 import type { AssetLite } from "../../lib/bank/types";
 import { type Clip as LibraryClip, type GameApi, type GameInfo, fmtDate, fmtSeconds, thumbOf } from "../api";
 import { bank } from "../bank";
@@ -47,8 +47,16 @@ export const Library: React.FC<{
   onGoCard: (card: Card) => void;
   /** Open the footage picker: the whole footage bank, to add to this edit's list. */
   onFind: () => void;
+  /** A new, empty container at the playhead (several videos at once: desk-sequence-editor.md § Containers). */
+  onAddContainer: () => void;
+  /** A new text box at the playhead, over the footage (desk-sequence-editor.md § Text boxes and pictures). */
+  onAddText: () => void;
+  /** A picture off this Mac, at the playhead, over the footage. */
+  onAddPicture: () => void;
+  /** A container is picked on the timeline: clicked footage goes into it (its `place`, 1 first) rather than onto a track. */
+  into?: { place: number; full: boolean };
   sketches: Sketch[];
-}> = ({ api, game, footage, gone, clips, seq, focus, t, locked, onAddFootage, onDrop, onAddTake, onAddCard, onGoCard, onFind, sketches }) => {
+}> = ({ api, game, footage, gone, clips, seq, focus, t, locked, onAddFootage, onDrop, onAddTake, onAddCard, onGoCard, onFind, onAddContainer, onAddText, onAddPicture, into, sketches }) => {
   const [tab, setTab] = useState<Tab>(() => (remember("library") === "takes" ? "takes" : remember("library") === "cards" ? "cards" : "footage"));
   const pick = (next: Tab) => {
     setTab(next);
@@ -56,7 +64,7 @@ export const Library: React.FC<{
   };
 
   // What's on the timeline, by `src`.
-  const used = useMemo(() => new Set(seq.video.flatMap((tr) => tr.clips.map((c) => c.src))), [seq.video]);
+  const used = useMemo(() => new Set(seq.video.flatMap((tr) => tr.clips.flatMap(clipSources))), [seq.video]);
   // An edit from before the bank: the game's recordings it uses, so they can be added again. The rest aren't offered any more.
   const older = useMemo(() => clips.filter((c) => !c.path && !c.file.startsWith("seq:") && used.has(`${game.footagePublic}/${c.file}`)), [clips, used, game.footagePublic]);
   const takeUses = useMemo(() => {
@@ -92,11 +100,46 @@ export const Library: React.FC<{
       </div>
       {tab === "footage" ? (
         <>
-          <button className="small lib-find" disabled={locked} onClick={onFind} title="The whole footage bank, searched by name, tags, subject and what happens in it. Tick the ones you want for this edit; they play straight from the bank.">
-            Find footage…
-          </button>
-          <div className="lib-hint">
-            {footage.length || older.length ? `This edit's footage. Click: at the playhead (${fmtSeconds(t)}) on V${videoTrack + 1}. Drag onto a track to place it.` : "Nothing picked for this edit yet. Find footage… looks through the bank."}
+          <div className="lib-top">
+            <button className="small" disabled={locked} onClick={onFind} title="The whole footage bank, searched by name, tags, subject and what happens in it. Tick the ones you want for this edit; they play straight from the bank.">
+              Find footage…
+            </button>
+            <button
+              className="small ghost"
+              disabled={locked}
+              draggable={!locked}
+              onDragStart={startDrag({ kind: "container", seconds: CONTAINER_SECONDS }, "container")}
+              onDragEnd={endDrag}
+              onClick={() => !locked && onAddContainer()}
+              title={`A container: a clip that plays up to four videos at once, the frame shared equally between them and all cut to one length. Click: an empty one at the playhead on V${videoTrack + 1}, and its window opens to pick the videos. Or drag it onto a track.`}
+            >
+              + Container
+            </button>
+          </div>
+          <div className="lib-top over">
+            <button
+              className="small ghost"
+              disabled={locked}
+              draggable={!locked}
+              onDragStart={startDrag({ kind: "text", seconds: GRAPHIC_SECONDS }, "text box")}
+              onDragEnd={endDrag}
+              onClick={() => !locked && onAddText()}
+              title="A text box over the footage: any words, any size and colour, anywhere on the frame. Click: one at the playhead, on a track above the footage. Or drag it onto a track. It moves, trims and splits like any clip; drag it about in the preview."
+            >
+              + Text
+            </button>
+            <button className="small ghost" disabled={locked} onClick={() => !locked && onAddPicture()} title="A picture off this Mac (PNG, JPG or WebP) over the footage, at the playhead, on a track above the footage. It moves, trims and splits like any clip; drag it about in the preview, and a corner to resize it.">
+              + Picture
+            </button>
+          </div>
+          <div className={`lib-hint${into ? " into" : ""}`}>
+            {into
+              ? into.full
+                ? "The container is full (four videos). Double-click it to change one of them, or press Esc to put footage on a track again."
+                : `A container is picked: click a video and it goes in as its video ${into.place}. Esc lets go of the container.`
+              : footage.length || older.length
+                ? `This edit's footage. Click: at the playhead (${fmtSeconds(t)}) on V${videoTrack + 1}. Drag onto a track to place it.`
+                : "Nothing picked for this edit yet. Find footage… looks through the bank."}
           </div>
           <div className="lib-list">
             {footage.map((a) => {
@@ -110,7 +153,7 @@ export const Library: React.FC<{
                   onDragStart={startDrag({ kind: "footage", file: src, seconds: a.facts.seconds }, a.name)}
                   onDragEnd={endDrag}
                   onClick={() => !locked && onAddFootage(src)}
-                  title={`${a.name}\n${fmtSeconds(a.facts.seconds)}${a.subject ? ` · ${a.subject}` : ""} · ${a.kind}${a.description ? `\n${a.description}` : ""}\n\nClick to add it at the playhead on V${videoTrack + 1}; drag it onto a track.`}
+                  title={`${a.name}\n${fmtSeconds(a.facts.seconds)}${a.subject ? ` · ${a.subject}` : ""} · ${a.kind}${a.description ? `\n${a.description}` : ""}\n\n${into ? "Click to put it in the picked container" : `Click to add it at the playhead on V${videoTrack + 1}`}; drag it onto a track, or onto a container.`}
                 >
                   <img src={bank.thumb(a.id)} alt="" loading="lazy" className="wide" />
                   <div className="what">

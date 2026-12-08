@@ -18,14 +18,20 @@ import {
   type AudioTrack,
   type Box,
   type Card,
+  type Cell,
   type Clip,
+  type Container,
+  type Graphic,
   type LegacySequence,
   type LegacyShot,
   type Sequence,
   type Take,
   type VideoTrack,
+  GRAPHIC_SIZES,
+  MAX_CELLS,
   MIN_CARD,
   WHOLE,
+  clipSources,
   cropBox,
   emptySequence,
   isLegacySequence,
@@ -125,12 +131,84 @@ const safeSrc = (s: unknown) =>
     .replace(/(^|\/)\.\.(?=\/|$)/g, "")
     .replace(/^\/+/, "");
 
+/** A container's insides (docs/design/desk-sequence-editor.md § Containers), made safe the same way. */
+const cleanContainer = (b: Container | undefined): Container | undefined => {
+  if (!b || typeof b !== "object" || !Array.isArray(b.cells)) return undefined;
+  const cells = b.cells.slice(0, MAX_CELLS).flatMap((x): Cell[] => {
+    const src = safeSrc(x?.src);
+    if (!src) return [];
+    const sourceSeconds = num(x.sourceSeconds, 0.1, 1e6, 1);
+    const crop = box(x.crop);
+    const f = x.focus;
+    return [
+      {
+        src,
+        from: num(x.from, 0, sourceSeconds, 0),
+        sourceSeconds,
+        aspect: num(x.aspect, 0.1, 10, 16 / 9),
+        ...(crop && (crop.x || crop.y || crop.w < 1 || crop.h < 1) ? { crop } : {}),
+        ...(f && typeof f === "object" ? { focus: { x: num(f.x, 0, 1, 0.5), y: num(f.y, 0, 1, 0.5), zoom: num(f.zoom, 1, 8, 1) } } : {}),
+        ...(x.muted ? { muted: true } : {}),
+        ...(x.volume !== undefined && Number(x.volume) !== 1 ? { volume: num(x.volume, 0, 2, 1) } : {}),
+      },
+    ];
+  });
+  return {
+    cells,
+    ...(b.layout === "columns" || b.layout === "rows" || b.layout === "grid" ? { layout: b.layout } : {}),
+    ...(b.fit === "whole" ? { fit: "whole" } : {}),
+    ...(b.gap !== undefined ? { gap: num(b.gap, 0, 0.1, 0.012) } : {}),
+  };
+};
+
+const hexOf = (c: unknown): string | undefined => (typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c) ? c.toLowerCase() : undefined);
+/** A text box or a picture (docs/design/desk-sequence-editor.md § Text boxes and pictures), made safe the same way. */
+const cleanGraphic = (g: Graphic | undefined): Graphic | undefined => {
+  if (!g || typeof g !== "object" || (g.kind !== "text" && g.kind !== "image")) return undefined;
+  const [lo, hi] = GRAPHIC_SIZES[g.kind];
+  const color = hexOf(g.color);
+  const plate = hexOf(g.plate);
+  return {
+    kind: g.kind,
+    x: num(g.x, 0, 1, 0.5),
+    y: num(g.y, 0, 1, 0.5),
+    size: num(g.size, lo, hi, lo),
+    ...(g.opacity !== undefined && Number(g.opacity) !== 1 ? { opacity: num(g.opacity, 0, 1, 1) } : {}),
+    ...(g.fade !== undefined ? { fade: num(g.fade, 0, 5, 0) } : {}),
+    ...(g.kind === "text"
+      ? {
+          text: String(g.text ?? "").slice(0, 2000),
+          ...(g.font === "display" || g.font === "mono" ? { font: g.font } : {}),
+          ...(color ? { color } : {}),
+          ...(g.align === "left" || g.align === "right" ? { align: g.align } : {}),
+          ...(g.look === "outline" || g.look === "plate" || g.look === "plain" ? { look: g.look } : {}),
+          ...(plate ? { plate } : {}),
+        }
+      : { ...(g.round ? { round: num(g.round, 0, 0.5, 0) } : {}) }),
+  };
+};
+
+/** The kinds of picture a graphic can be. */
+const PICTURE_EXTS = ["png", "jpg", "jpeg", "webp"];
+/** A picture for an edit's timeline (the bytes of an image file) → kept under the public dir beside the game's other files. Answers with what a clip's `src` is for it. */
+export const saveGraphicPicture = (g: GameConfig, seqId: string, bytes: Uint8Array, ext: string): { src: string } => {
+  const e = ext.toLowerCase().replace(/^\./, "");
+  if (!PICTURE_EXTS.includes(e)) throw new Error(`a picture has to be one of: ${PICTURE_EXTS.join(", ")}`);
+  const dir = join(publicDir(g), "graphics", seqSlug(seqId));
+  mkdirSync(dir, { recursive: true });
+  const name = `${freshId()}.${e === "jpeg" ? "jpg" : e}`;
+  writeFileSync(join(dir, name), bytes);
+  return { src: `graphics/${seqSlug(seqId)}/${name}` };
+};
+
 /** Whatever the page sent, made safe to write: no path walking out of the public dir, numbers in range. */
 const cleanClip = (c: Clip): Clip => {
   const sourceSeconds = num(c.sourceSeconds, 0.1, 1e6, 1);
   const start = num(c.start, 0, sourceSeconds, 0);
   const frames = Object.fromEntries(Object.entries(c.frames ?? {}).flatMap(([k, v]) => (box(v) ? [[k, box(v)!]] : [])));
   const crop = box(c.crop);
+  const graphic = cleanGraphic(c.graphic);
+  const container = graphic ? undefined : cleanContainer(c.container);
   return {
     id: String(c.id || freshId()),
     src: safeSrc(c.src),
@@ -143,6 +221,8 @@ const cleanClip = (c: Clip): Clip => {
     ...(Object.keys(frames).length ? { frames } : {}),
     ...(c.muted ? { muted: true } : {}),
     ...(c.volume !== undefined && Number(c.volume) !== 1 ? { volume: num(c.volume, 0, 2, 1) } : {}),
+    ...(container ? { container } : {}),
+    ...(graphic ? { graphic } : {}),
   };
 };
 const cleanAudio = (c: AudioClip, takes: number): AudioClip | undefined => {
@@ -210,7 +290,7 @@ export const writeSequence = (g: GameConfig, seq: Sequence): Sequence => {
       .sort((a, b) => a.at - b.at),
   }));
   // The edit's footage: asset ids, each once. What's on the timeline is on the list whether the page sent it or not.
-  const bin = [...new Set([...(Array.isArray(seq.bin) ? seq.bin.map(String) : []), ...video.flatMap((t) => t.clips.flatMap((c) => bankIdOf(c.src) ?? []))])].filter((b) => /^[a-z0-9]+$/.test(b));
+  const bin = [...new Set([...(Array.isArray(seq.bin) ? seq.bin.map(String) : []), ...video.flatMap((t) => t.clips.flatMap((c) => clipSources(c).flatMap((src) => bankIdOf(src) ?? [])))])].filter((b) => /^[a-z0-9]+$/.test(b));
   const next: Sequence = {
     id,
     name: String(seq.name || id).slice(0, 120),
@@ -242,6 +322,7 @@ export const writeSequence = (g: GameConfig, seq: Sequence): Sequence => {
     ...(seq.markers?.length ? { markers: seq.markers.map((m) => ({ id: String(m.id || freshId()), at: num(m.at, 0, 1e6, 0) })).sort((a, b) => a.at - b.at) } : {}),
     slide: num(seq.slide, 0.1, 2, 0.4),
     ...(seq.layers === "cover" ? { layers: "cover" as const } : {}),
+    ...(seq.join === "slide" || seq.join === "fade" ? { join: seq.join } : {}),
     ...(seq.origin ? { origin: seq.origin } : {}),
     createdAt: prev?.createdAt ?? seq.createdAt ?? new Date().toISOString(),
     updatedAt: new Date().toISOString(),

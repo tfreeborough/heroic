@@ -16,6 +16,13 @@ import { thumbnail } from "./ffmpeg";
  */
 export const deskOrigin = (): string => `http://localhost:${Number(process.env.DESK_PORT ?? 3400)}`;
 
+/**
+ * How long a render waits on any one thing before giving up. Remotion's own 30 seconds is too short for footage from
+ * the bank: it fetches the WHOLE file before it reads a frame of it, and a long recording is a gigabyte or two, so the
+ * first frame that shows it waits out the download (a 1.7 GB one failed here at 30s on a fast line, 2026-12-06).
+ */
+const PATIENCE_MS = 15 * 60_000;
+
 export const rendersDir = (g: GameConfig) => {
   const d = join(g.root, g.rendersDir);
   mkdirSync(d, { recursive: true });
@@ -134,6 +141,7 @@ export const startRender = (g: GameConfig, req: { template: string; props: Recor
         outputLocation: out,
         inputProps,
         imageFormat: "jpeg",
+        timeoutInMilliseconds: PATIENCE_MS,
         onProgress: ({ progress }) => (job.progress = 0.2 + progress * 0.8),
       });
       const manifest: RenderManifest = {
@@ -163,10 +171,22 @@ export const startRender = (g: GameConfig, req: { template: string; props: Recor
   return job;
 };
 
-/** One PNG frame of a template — a thumbnail or a Reddit image. */
-export const renderStillTo = async (g: GameConfig, req: { template: string; props: Record<string, unknown>; format: string; frame: number; out: string }) => {
+/**
+ * One frame of a template: a thumbnail or a Reddit image (PNG), or a still of a finished video for the write-up
+ * (`seconds` into it instead of a frame number, as a JPEG).
+ */
+export const renderStillTo = async (g: GameConfig, req: { template: string; props: Record<string, unknown>; format: string; frame?: number; seconds?: number; out: string; imageFormat?: "png" | "jpeg"; jpegQuality?: number }) => {
   const serveUrl = await getBundle(g, () => {});
   const inputProps = { ...req.props, format: req.format, desk: deskOrigin() };
   const composition = await selectComposition({ serveUrl, id: req.template, inputProps });
-  await renderStill({ composition, serveUrl, output: req.out, inputProps, frame: Math.min(req.frame, composition.durationInFrames - 1) });
+  const frame = req.seconds !== undefined ? Math.round(req.seconds * composition.fps) : (req.frame ?? 0);
+  await renderStill({
+    composition,
+    serveUrl,
+    output: req.out,
+    inputProps,
+    frame: Math.max(0, Math.min(frame, composition.durationInFrames - 1)),
+    timeoutInMilliseconds: PATIENCE_MS,
+    ...(req.imageFormat === "jpeg" ? { imageFormat: "jpeg" as const, jpegQuality: req.jpegQuality ?? 90 } : {}),
+  });
 };
